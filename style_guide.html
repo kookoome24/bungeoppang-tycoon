@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>노을빛 붕어빵 타이쿤 — 도트 스타일 견본 v1</title>
+<style>
+  @font-face { font-family: 'DungGeunMo'; src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff'); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #efe2c8; color: #4a2e1c; font-family: 'DungGeunMo', monospace; }
+  .page { width: 1180px; margin: 0 auto; padding: 28px 24px 60px; }
+  h1 { font-size: 30px; margin: 0 0 4px; color: #3a2418; }
+  .sub { color: #8a5a32; margin-bottom: 22px; font-size: 15px; }
+  h2 { font-size: 21px; margin: 34px 0 12px; padding: 6px 12px; background: #3a2418; color: #fbe8c0; display: inline-block;
+       clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px); }
+  .note { font-size: 14px; color: #6a4a32; margin: 0 0 12px; line-height: 1.6; }
+  .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .rule { background: #fbf3e2; border: 3px solid #3a2418; padding: 10px 12px; font-size: 14px; line-height: 1.5;
+          box-shadow: inset 0 -4px 0 #ead8b4; }
+  .rule b { display: block; font-size: 15px; color: #c8582a; margin-bottom: 3px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .box { background: #fbf3e2; border: 3px solid #3a2418; padding: 12px; box-shadow: inset 0 -4px 0 #ead8b4; }
+  .box.before { background: #f2e6d2; }
+  .tag { display: inline-block; font-size: 14px; padding: 3px 9px; margin-bottom: 10px; color: #fff; }
+  .tag.b { background: #9a7a62; } .tag.a { background: #c8582a; }
+  .box p { font-size: 13px; margin: 8px 0 0; line-height: 1.55; color: #6a4a32; }
+  canvas { image-rendering: pixelated; display: block; }
+  .row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+  .lbl { font-size: 12px; text-align: center; margin-top: 4px; color: #8a5a32; }
+  .pal { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .sw { background: #fbf3e2; border: 3px solid #3a2418; padding: 6px; }
+  .sw .strip { display: flex; height: 28px; }
+  .sw .strip i { flex: 1; }
+  .sw .nm { font-size: 13px; margin-top: 5px; text-align: center; }
+  /* ===== UI 견본 ===== */
+  .ui-demo { display: flex; gap: 18px; align-items: flex-start; }
+  .px-win { width: 380px; background: #b47a46; padding: 6px; position: relative;
+            clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+            box-shadow: inset 0 0 0 3px #3a2418, inset 3px 3px 0 3px #d49a62, inset -3px -3px 0 3px #8a5a32; }
+  .px-win .title { background: #3a2418; color: #fbe8c0; font-size: 16px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; }
+  .px-win .inner { background: #fbf1dc; margin-top: 6px; padding: 12px; box-shadow: inset 0 0 0 3px #3a2418, inset 0 -6px 0 3px #ead8b4; }
+  .px-line { display: flex; justify-content: space-between; align-items: center; font-size: 15px; padding: 6px 2px; border-bottom: 2px dashed #e0c898; }
+  .px-line:last-of-type { border-bottom: 0; }
+  .px-line img, .title img, .px-btn img { width: 32px; height: 32px; image-rendering: pixelated; }
+  .btns { display: flex; gap: 10px; margin-top: 12px; }
+  .px-btn { flex: 1; border: 0; font-family: inherit; font-size: 16px; padding: 10px 8px 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+            clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px); }
+  .px-btn.main { background: #f08a4b; color: #3a2418; box-shadow: inset 0 0 0 3px #3a2418, inset 0 -6px 0 3px #c4583a, inset 0 3px 0 3px #ffb878; }
+  .px-btn.sub { background: #f6ecd6; color: #4a2e1c; box-shadow: inset 0 0 0 3px #3a2418, inset 0 -6px 0 3px #d8c4a0, inset 0 3px 0 3px #fffaf0; }
+  .ui-rules { font-size: 14px; line-height: 1.8; background: #fbf3e2; border: 3px solid #3a2418; padding: 12px 16px; flex: 1; }
+  .ui-rules b { color: #c8582a; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>🐟 노을빛 붕어빵 타이쿤 · 도트 스타일 견본 v1</h1>
+  <div class="sub">지금 그림(전)과 새 공통 규칙으로 다시 그린 그림(후)을 비교하는 한 장짜리 견본입니다. 게임에는 아직 적용하지 않았어요.</div>
+
+  <h2>1. 앞으로 모든 그림이 지킬 규칙 7가지</h2>
+  <div class="rules">
+    <div class="rule"><b>① 외곽선 하나</b>짙은 갈색 한 가지 · 굵기 1칸. 새까만 선은 쓰지 않아요.</div>
+    <div class="rule"><b>② 빛은 왼쪽 위</b>모든 물건·사람이 같은 방향에서 빛을 받고, 오른쪽 아래가 그늘이에요.</div>
+    <div class="rule"><b>③ 명암 5단</b>진그늘·그늘·기본·밝음·반짝. 그늘은 보랏빛, 밝은 쪽은 노란빛으로 살짝 물들어요.</div>
+    <div class="rule"><b>④ 안쪽 선은 연하게</b>주름·무늬·경계선은 외곽선보다 연한 그 물건의 진그늘색으로.</div>
+    <div class="rule"><b>⑤ 대칭은 수식으로</b>둥근 물건은 반듯한 수식 모양으로 그려 위아래·좌우가 항상 맞아요.</div>
+    <div class="rule"><b>⑥ 한 화면 = 한 도트 크기</b>같은 화면 안에서 굵은 도트·가는 도트를 섞지 않아요.</div>
+    <div class="rule"><b>⑦ 바닥 그림자 통일</b>납작한 타원 하나, 같은 색·같은 투명도.</div>
+    <div class="rule"><b>⑧ 캐릭터 2등신</b>몸보다 큰 네모 머리 · 검은 테두리 없이 색으로 모양 잡기 · 1칸 세로 눈 · 한 손을 뻗은 자세. 손님과 사장님이 같은 몸 틀을 써요.</div>
+  </div>
+
+  <h2>2. 색 팔레트 (명암 5단)</h2>
+  <p class="note">지금의 노을·보랏빛 밤 색감은 그대로 살렸어요. 색마다 진그늘 → 그늘 → 기본 → 밝음 → 반짝 5단이 자동으로 만들어져, 어떤 물건이든 같은 느낌의 명암이 들어가요.</p>
+  <div class="pal" id="pal"></div>
+
+  <h2>3. 캐릭터 — 손님과 사장님 그림체 통일 (2등신)</h2>
+  <div class="cmp">
+    <div class="box before"><span class="tag b">전</span>
+      <div class="row" id="charBefore"></div>
+      <p>손님은 2등신, 트럭 안 사장님은 얼굴만 따로 그려져 있어 그림체가 달라요. 외곽선 색도 손님(보라 검정)·사장님(갈색)이 서로 달라요.</p>
+    </div>
+    <div class="box"><span class="tag a">후</span>
+      <div class="row" id="charAfter"></div>
+      <p>몸보다 큰 머리, 얼굴 밖으로 부푼 머리카락, 앞머리 바로 밑의 작은 눈, 팔이 따로 보이는 다부진 몸. 같은 몸 틀에 머리 모양·옷·소품만 바꿔 끼웠어요.</p>
+    </div>
+  </div>
+
+  <h2>4. 반죽 화면 — 한 화면 한 도트 크기</h2>
+  <div class="cmp">
+    <div class="box before"><span class="tag b">전 (지금 게임 화면 그대로)</span>
+      <canvas id="prepBefore" width="540" height="360" style="width:540px;height:360px"></canvas>
+      <p>밀가루 포대는 굵은 도트(4배), 볼과 거품은 가는 도트(1배)라 한 화면에 굵기가 섞여 있어요. 볼은 위는 둥근데 아래가 평평하게 잘려 있고, 거품 크기도 제각각이에요.</p>
+    </div>
+    <div class="box"><span class="tag a">후 (같은 크기로 다시 그린 견본)</span>
+      <canvas id="prepAfter" width="540" height="360" style="width:540px;height:360px"></canvas>
+      <p>모든 것을 같은 4배 도트로 그렸어요. 볼은 테두리와 몸통이 같은 타원 규칙이라 아래도 둥글고 받침굽이 있어요. 거품은 모두 같은 크기예요.</p>
+    </div>
+  </div>
+
+  <h2>5. 대표 소품 — 같은 세밀함으로</h2>
+  <div class="cmp">
+    <div class="box before"><span class="tag b">전</span>
+      <div class="row" id="propBefore"></div>
+      <p>짤주머니·거품기는 단순하고, 붕어빵은 외곽선·명암 방식이 다른 도구와 달라요.</p>
+    </div>
+    <div class="box"><span class="tag a">후</span>
+      <div class="row" id="propAfter"></div>
+      <p>모두 같은 명암 5단·같은 외곽선. 짤주머니는 묶은 입구·주름·비치는 속재료·금속 깍지까지, 붕어빵은 비늘·아가미를 진그늘 선으로 넣었어요.</p>
+    </div>
+  </div>
+  <div class="box" style="margin-top:14px"><span class="tag a">후 · 믹싱볼 상태 변화</span>
+    <div class="row" id="bowlStates"></div>
+  </div>
+
+  <h2>6. 화면 UI — 창·버튼·아이콘 통일 (방향 견본)</h2>
+  <div class="ui-demo">
+    <div class="px-win">
+      <div class="title"><img id="icoTitle" alt="">오늘 장사 결과</div>
+      <div class="inner">
+        <div class="px-line"><span>판매 금액</span><span><img class="ico-coin" alt=""> 48,200원</span></div>
+        <div class="px-line"><span>손님 만족</span><span><img class="ico-heart" alt=""> 92점</span></div>
+        <div class="px-line"><span>✨ 오늘 순수익</span><b style="color:#c8582a">31,600원</b></div>
+        <div class="btns"><button class="px-btn sub">차고 가기</button><button class="px-btn main"><img class="ico-coin" alt="">다음 날</button></div>
+      </div>
+    </div>
+    <div class="ui-rules">
+      <b>창</b> — 나무 테두리 + 크림색 종이 속지, 모서리는 도트로 깎은 모양 하나로 통일<br>
+      <b>제목줄</b> — 짙은 갈색 띠 + 크림색 글씨<br>
+      <b>버튼</b> — 주요 버튼은 노을 주황, 보조 버튼은 크림색. 둘 다 아래쪽이 두꺼운 입체 버튼<br>
+      <b>아이콘</b> — 이모지 대신 같은 규칙으로 찍은 16칸 도트 아이콘(동전·하트처럼)<br>
+      <b>글씨</b> — 둥근모꼴 하나, 크기는 제목 / 본문 / 작은 글씨 3단계만<br>
+      <b>밤 화면</b> — 같은 모양에 보랏빛 밤 색만 바꿔 씀
+    </div>
+  </div>
+</div>
+
+<!-- 지금 게임 그림(전)을 그대로 그리기 위한 최소 준비 -->
+<script>
+  window.GameState = { currentCityKey: 'rural', truck: { tier: 3 }, isWarmSeason: () => false };
+  window.PrepScene = {}; window.ShopScene = {};
+</script>
+<script src="js/art.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/prep_art.js"></script>
+<script src="js/cook_art.js"></script>
+<script src="js/pixel_kit.js"></script>
+<script>
+const S = 4;
+function cv(w, h, s = S) { const c = document.createElement('canvas'); c.width = w * s; c.height = h * s; c.style.width = (w * s) + 'px'; c.style.height = (h * s) + 'px'; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; }
+function cell(parent, canvas, label) { const d = document.createElement('div'); d.appendChild(canvas); if (label) { const l = document.createElement('div'); l.className = 'lbl'; l.textContent = label; d.appendChild(l); } parent.appendChild(d); }
+
+// ---------- 2. 팔레트 ----------
+const palEl = document.getElementById('pal');
+PX.PALETTE.forEach(([nm, col]) => {
+  const r = PX.ramp(col), d = document.createElement('div'); d.className = 'sw';
+  d.innerHTML = `<div class="strip">${['d', 's', 'b', 'l', 'h'].map((k) => `<i style="background:${r[k]}"></i>`).join('')}</div><div class="nm">${nm}</div>`;
+  palEl.appendChild(d);
+});
+
+// ---------- 3. 캐릭터 ----------
+(() => {
+  const host = document.getElementById('charBefore');
+  [11, 23, 37, 52, 64].forEach((seed, i) => {
+    const look = Art.randomLook(seed); if (i === 4) look.kid = true;
+    const b = document.createElement('canvas'); b.width = 14; b.height = 22; const bg = b.getContext('2d');
+    Art.person(bg, 2, 20, look, 0);
+    const [c, g] = cv(14, 22); g.drawImage(b, 0, 0, 14 * S, 22 * S); cell(host, c, i === 4 ? '어린이' : '손님');
+  });
+  // 트럭 판매창 속 사장님 (지금 그림)
+  const t = Art.layer(480, 270), tg = t.getContext('2d');
+  Art.drawTruck(tg, 20, 264, Art.PALETTES.day, { tier: 3 });
+  const [c, g] = cv(30, 22); g.drawImage(t, 20 + 6 + 22 + 2, 213 + 6, 30, 22, 0, 0, 30 * S, 22 * S); cell(host, c, '트럭 속 사장님');
+})();
+(() => {
+  const host = document.getElementById('charAfter');
+  const looks = [
+    [{ hairStyle: 'band', apron: true, top: '#f08a4b', hair: '#4a2e2a', band: '#e2483a', pants: '#5a4a6a', flip: true }, '사장님'],
+    [{ hairStyle: 'short', top: '#5a86c8', hair: '#2e2430', pants: '#3e3a5c' }, '직장인'],
+    [{ hairStyle: 'long', top: '#e8789a', hair: '#6a3a2a', pants: '#5a4a8a', skin: '#f6d2b0' }, '대학생'],
+    [{ hairStyle: 'bun', top: '#6aa84f', hair: '#b0a8b8', pants: '#6a4a3a', skin: '#e8b890' }, '할머니'],
+    [{ hairStyle: 'cap', top: '#f6ecd6', capColor: '#5a86c8', hair: '#3a2a2a', pants: '#3e3a5c', skin: '#d9a47a' }, '운동하는 손님'],
+    [{ hairStyle: 'bob', top: '#7a5ab0', hair: '#c98a4a', scarf: '#e2483a', pants: '#2f2a5a' }, '겨울 손님'],
+    [{ hairStyle: 'pony', top: '#f2c860', hair: '#4a2e2a', pants: '#5a86c8', kid: true }, '어린이'],
+    [{ hairStyle: 'short', top: '#4a9a6a', hair: '#7a4a2a', jacket: true }, '점퍼 손님']
+  ];
+  looks.forEach(([lk, nm]) => { const img = PX.character(lk); const [c, g] = cv(12, 18); PX.blit(g, img, 0, 0, S); cell(host, c, nm); });
+})();
+
+// ---------- 4. 반죽 화면 전/후 ----------
+(() => {
+  const c = document.getElementById('prepBefore'), g = c.getContext('2d');
+  Object.assign(PrepScene, {
+    bowl: { flourG: 120, waterMl: 90, maxVolume: 300, mixProgress: 40, isFailed: false },
+    getBowlViscosity() { return 52; }, getMixingStatusMessage() { return '🥄 거품기로 잘 섞어 주세요!'; },
+    canUseToolNow() { return true; }, activeTool: 'flour', pointerX: 196, pointerY: 104, offX: 0, offY: 0
+  });
+  const draw = () => {
+    g.drawImage(PrepScene.buildKitchenBg(540, 360, 0, 0), 0, 0);
+    PrepScene.drawBatterWorkbench(g, c, 40);
+  };
+  if (document.fonts && document.fonts.load) document.fonts.load('12px DungGeunMo').then(draw, draw); else draw();
+})();
+(() => {
+  // 135×90 도트를 4배 → 540×360 (같은 화면 크기)
+  const W = 135, H = 90, buf = PX.layer(W, H), [b, g] = buf;
+  const wall = PX.ramp('#efd9bc'), tile = PX.ramp('#f8eedc'), wood = PX.ramp('#c48a56'), dark = PX.ramp('#8a5a32');
+  PX.rect(g, 0, 0, W, 52, wall.b);
+  for (let x = 2; x < W; x += 5) PX.rect(g, x, 0, 1, 34, wall.s);          // 벽지 줄무늬 (안쪽 선 = 그늘색)
+  for (let y = 34; y < 52; y += 4) for (let x = ((y / 4) % 2) * 2; x < W; x += 4) { PX.rect(g, x, y, 4, 4, tile.b); PX.put(g, x, y, tile.l); PX.rect(g, x + 3, y, 1, 4, tile.s); PX.rect(g, x, y + 3, 4, 1, tile.s); }
+  PX.rect(g, 0, 33, W, 1, PX.O); PX.rect(g, 0, 32, W, 1, dark.b);
+  // 왼쪽 벽 선반 2칸 (병 · 화분)
+  const pot = (x, y, col) => { PX.paint(g, W, H, PX.roundBox(x, y, 7, 6, 1.5), PX.ramp(col)); PX.paint(g, W, H, PX.union(PX.ellipse(x + 2, y - 1.5, 2.5, 2.5), PX.ellipse(x + 5, y - 3, 2.5, 3), PX.ellipse(x + 3.5, y - 4.5, 2, 2)), PX.ramp('#6aa84f')); };
+  const shelf = (x, y, w) => { PX.rect(g, x, y, w, 1, dark.l); PX.rect(g, x, y + 1, w, 2, dark.b); PX.rect(g, x, y + 3, w, 1, PX.O); PX.rect(g, x + 2, y + 4, 1, 2, PX.O); PX.rect(g, x + w - 3, y + 4, 1, 2, PX.O); };
+  const jar = (x, y, w, h, col, lid) => { PX.paint(g, W, H, PX.roundBox(x, y + 2, w, h - 2, 1.5), PX.ramp(col)); PX.paint(g, W, H, PX.roundBox(x + 0.5, y, w - 1, 2, 0.5), PX.ramp(lid)); PX.rect(g, x + 1, y + 4, w - 2, 2, '#f6ecd6'); };
+  shelf(3, 14, 30); jar(5, 6, 6, 8, '#e2483a', '#f2c860'); jar(13, 8, 5, 6, '#7a2e24', '#e2483a'); pot(22, 8, '#c86a4a');
+  shelf(3, 28, 30); jar(5, 21, 5, 7, '#f2c860', '#7a2e24'); jar(12, 22, 6, 6, '#6aa84f', '#f6ecd6'); jar(21, 20, 5, 8, '#5a86c8', '#e2483a'); jar(28, 23, 4, 5, '#f6ecd6', '#5a86c8');
+  // 걸이 막대 + 국자 · 뒤집개 · 프라이팬 (타일 위)
+  const steel = PX.ramp('#b9bfcc');
+  PX.rect(g, 3, 35, 30, 1, PX.O); PX.rect(g, 3, 36, 30, 1, steel.s);
+  PX.rect(g, 8, 37, 1, 7, PX.O); PX.paint(g, W, H, PX.ellipse(8.5, 46, 2.6, 2.2), steel);
+  PX.rect(g, 15, 37, 1, 5, PX.O); PX.paint(g, W, H, PX.roundBox(13, 42, 5, 6, 1), PX.ramp('#c48a56'));
+  PX.rect(g, 25, 37, 1, 3, PX.O); PX.paint(g, W, H, PX.ellipse(25.5, 44.5, 4.6, 4.6), PX.ramp('#4a4458')); PX.paint(g, W, H, PX.ellipse(25.5, 44.5, 2.6, 2.6), PX.ramp('#5a5470'), { outline: null, invert: true });
+  // 창문 + 체크 커튼
+  PX.paint(g, W, H, PX.roundBox(104, 7, 24, 24, 1), dark, { flat: true });
+  const sky = ['#f6b88a', '#f8c89a', '#fbd8aa', '#fde6be'];
+  for (let y = 0; y < 20; y++) PX.rect(g, 106, 9 + y, 20, 1, sky[Math.min(3, (y / 5) | 0)]);
+  PX.paint(g, W, H, PX.ellipse(111, 24, 3.5, 3.5), PX.ramp('#fff0c8'), { outline: null });
+  PX.rect(g, 106, 25, 20, 4, '#8aa860'); PX.rect(g, 106, 25, 20, 1, '#a8c47a'); PX.rect(g, 110, 24, 7, 1, '#8aa860');
+  PX.rect(g, 115, 9, 2, 20, dark.b); PX.rect(g, 106, 18, 20, 2, dark.b); PX.put(g, 108, 11, '#fffbe8'); PX.put(g, 109, 12, '#fffbe8');
+  const ck = PX.ramp('#e2584a');
+  for (let y = 0; y < 4; y += 2) for (let x = 0; x < 28; x += 2) PX.rect(g, 102 + x, 4 + y, 2, 2, ((x + y) / 2) % 2 ? '#fbf1dc' : ck.b);
+  PX.rect(g, 102, 3, 28, 1, PX.O); PX.rect(g, 102, 8, 28, 1, ck.s);
+  PX.rect(g, 102, 31, 28, 1, dark.l); PX.rect(g, 102, 32, 28, 1, PX.O);
+  pot(118, 25, '#e8a050');
+  // 조리대 (나무판)
+  PX.rect(g, 0, 52, W, 1, PX.O);
+  for (let y = 53, i = 0; y < 82; y += 6, i++) { const pl = PX.ramp(['#c48a56', '#bb8250', '#c9925c'][i % 3]); PX.rect(g, 0, y, W, 6, pl.b); PX.rect(g, 0, y, W, 1, pl.l); PX.rect(g, 0, y + 5, W, 1, pl.s); for (let k = 0; k < 4; k++) PX.rect(g, (i * 37 + k * 41) % W, y + 3, 9, 1, pl.s); }
+  PX.rect(g, 0, 82, W, 2, dark.b); PX.rect(g, 0, 84, W, 1, PX.O); PX.rect(g, 0, 85, W, 5, dark.d);
+  g.fillStyle = 'rgba(42,20,8,0.12)'; g.fillRect(0, 53, W, 3);  // 조리대 위 물병
+  const glass = PX.ramp('#bfe4f4');
+  PX.paint(g, W, H, PX.roundBox(26, 57, 8, 11, 2), (x, y) => (y > 60 ? PX.ramp('#7cc8f0') : glass), { spec: [[27, 60], [27, 61], [27, 62]] });
+  PX.rect(g, 34, 59, 2, 1, PX.O); PX.rect(g, 36, 60, 1, 4, PX.O); PX.rect(g, 34, 64, 2, 1, PX.O);
+  // 하부장 서랍
+  for (let k = 0; k < 4; k++) { const dx = 4 + k * 34; PX.rect(g, dx, 86, 28, 4, dark.s); PX.rect(g, dx, 86, 28, 1, dark.b); PX.rect(g, dx + 12, 87, 4, 1, '#f2c860'); }
+  // 소품 (모두 같은 도트 크기)
+  PX.blit(g, PX.mixingBowl('mixing', 20), 34, 40);
+  PX.blit(g, PX.flourSack(), 4, 52);
+  PX.blit(g, PX.whisk(), 104, 46);
+  PX.blit(g, PX.pipingBag('#7a2e24'), 113, 50);
+  // 안내 카드 · 섞임 게이지 (같은 종이 규칙)
+  const card = (x, y, w, h) => { g.fillStyle = 'rgba(42,20,8,0.24)'; g.fillRect(x + 1, y + 1, w, h); PX.rect(g, x, y, w, h, PX.O); PX.rect(g, x + 1, y + 1, w - 2, h - 2, '#fbf1dc'); PX.rect(g, x + 1, y + h - 2, w - 2, 1, '#ead8b4'); };
+  card(36, 3, 64, 9);
+  card(44, 15, 48, 9);
+  PX.rect(g, 59, 18, 30, 3, PX.O); PX.rect(g, 60, 19, 28, 1, '#ead8b4'); PX.rect(g, 60, 19, 17, 1, '#6ac07a'); PX.rect(g, 84, 17, 1, 5, PX.O);  const c = document.getElementById('prepAfter'), cg = c.getContext('2d'); cg.imageSmoothingEnabled = false;
+  const finish = () => {
+    cg.drawImage(b, 0, 0, 540, 360);
+    cg.font = '14px DungGeunMo'; cg.fillStyle = '#5a3a22'; cg.textAlign = 'center'; cg.fillText('거품기로 잘 섞어 주세요!', 272, 36); cg.font = '12px DungGeunMo'; cg.textAlign = 'left'; cg.fillText('섞임', 188, 84);
+  };
+  if (document.fonts && document.fonts.load) document.fonts.load('14px DungGeunMo').then(finish, finish); else finish();
+})();
+
+// ---------- 5. 소품 전/후 ----------
+(() => {
+  const host = document.getElementById('propBefore');
+  [['pipingBag', '짤주머니'], ['whisk', '거품기'], ['flour', '밀가루']].forEach(([n, nm]) => { const [c, g] = cv(16, 16); Sprites.draw(g, n, 0, 0, S); cell(host, c, nm); });
+  const im = new Image(); im.onload = () => { const [c, g] = cv(34, 24); g.drawImage(im, 0, 0, 34 * S, 24 * S); cell(host, c, '붕어빵'); }; im.src = CookArt.foodIcon('redbean');
+})();
+(() => {
+  const host = document.getElementById('propAfter');
+  [[PX.pipingBag('#7a2e24'), '짤주머니(팥)'], [PX.pipingBag('#f2c860'), '짤주머니(슈크림)'], [PX.whisk(), '거품기'], [PX.flourSack(), '밀가루'], [PX.fishBread(), '붕어빵']].forEach(([img, nm]) => {
+    const [c, g] = cv(img.width, img.height, 3); PX.blit(g, img, 0, 0, 3); cell(host, c, nm);
+  });
+  const ic = document.createElement('div'); ic.style.display = 'flex'; ic.style.gap = '6px';
+  ['coin', 'heart'].forEach((n) => { const img = PX.icon(n); const [c, g] = cv(16, 16, 3); PX.blit(g, img, 0, 0, 3); ic.appendChild(c); });
+  cell(host, ic, 'UI 아이콘');
+})();
+(() => {
+  const host = document.getElementById('bowlStates');
+  [['empty', '빈 볼'], ['flour', '밀가루 부음'], ['mixing', '섞는 중'], ['ready', '완성 반죽']].forEach(([st, nm]) => { const img = PX.mixingBowl(st, 20); const [c, g] = cv(img.width, img.height); PX.blit(g, img, 0, 0, S); cell(host, c, nm); });
+})();
+
+// ---------- 6. UI 아이콘 ----------
+(() => {
+  const url = (n) => { const img = PX.icon(n), c = document.createElement('canvas'); c.width = 16; c.height = 16; c.getContext('2d').drawImage(img, 0, 0); return c.toDataURL(); };
+  document.querySelectorAll('.ico-coin').forEach((e) => (e.src = url('coin')));
+  document.querySelectorAll('.ico-heart').forEach((e) => (e.src = url('heart')));
+  document.getElementById('icoTitle').src = url('coin');
+})();
+</script>
+</body>
+</html>

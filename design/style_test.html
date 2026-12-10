@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>노을빛 스타일 테스트</title>
+<style>
+  @font-face {
+    font-family: 'DungGeunMo';
+    src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
+  }
+  html, body { margin: 0; height: 100%; background: #0d0b14; overflow: hidden; }
+  #c { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); image-rendering: pixelated; }
+  .title { position: fixed; top: 6%; left: 50%; transform: translateX(-50%); text-align: center; font-family: 'DungGeunMo', monospace; pointer-events: none; white-space: nowrap; }
+  .title h1 { margin: 0; font-size: clamp(22px, 4.6vw, 46px); color: #fff3cf; font-weight: normal; letter-spacing: 2px; text-shadow: 0 3px 0 #b5497f, 0 6px 0 #2a1a4e, 0 0 24px rgba(255, 190, 120, 0.55); }
+  .title p { margin: 8px 0 0; font-size: clamp(11px, 1.7vw, 16px); color: #ffd9b0; text-shadow: 2px 2px 0 #2a1a4e; }
+  .ui { position: fixed; top: 12px; right: 12px; display: flex; gap: 6px; font-family: 'DungGeunMo', monospace; flex-wrap: wrap; justify-content: flex-end; max-width: 60vw; }
+  .ui button { font-family: inherit; font-size: 13px; padding: 7px 11px; cursor: pointer; color: #fff3cf; background: rgba(30, 22, 52, 0.82); border: 2px solid #f4866a; box-shadow: 3px 3px 0 #0d0b14; }
+  .ui button.on { background: #b5497f; border-color: #fdd28c; }
+  #clock { position: fixed; top: 12px; left: 12px; font-family: 'DungGeunMo', monospace; color: #fff3cf; background: rgba(30, 22, 52, 0.82); border: 2px solid #fdd28c; padding: 6px 10px; font-size: 14px; display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="title">
+  <h1>노을빛 붕어빵 타이쿤</h1>
+  <p>— 아트 키트 테스트 —</p>
+</div>
+<div id="clock">⏰ 06:00</div>
+<div class="ui">
+  <button data-m="dawn">🌅 새벽</button>
+  <button data-m="day">☀️ 낮</button>
+  <button data-m="dusk" class="on">🌇 노을</button>
+  <button data-m="night">🌙 밤</button>
+  <button data-m="flow">⏩ 시간 흐름</button>
+</div>
+
+<script src="../js/art.js"></script>
+<script>
+// 아트 키트(js/art.js)만으로 그린 테스트 장면
+const cvs = document.getElementById('c');
+cvs.width = Art.W; cvs.height = Art.H;
+const ctx = cvs.getContext('2d');
+const fit = () => Art.fitCanvas(cvs); addEventListener('resize', fit); fit();
+
+const scene = Art.createStreet({
+  seed: 20261201,
+  truck: { x: 196, body: '#f4ebd0', stripe: '#0B4094', sign: null },
+  customers: [
+    { x: 214, legs: '#2b2f5a', top: '#2f4c8a', skin: '#f3c9a0', hair: '#1e1626', bag: '#d24a4a', phase: 0 },
+    { x: 228, legs: '#3a2a3a', top: '#d9b48a', skin: '#f6d2b0', hair: '#6a3a2a', longHair: true, holding: true, phase: 1 },
+    { x: 180, legs: '#3a3a6a', top: '#ff9a4d', skin: '#f3c9a0', hair: '#2b1d2e', hat: '#ffd23a', kid: true, phase: 0.5 }
+  ]
+});
+
+let mode = 'dusk', flowMin = 360, lastBuild = 0;
+scene.setPalette(Art.PALETTES.dusk);
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.ui button').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+  document.getElementById('clock').style.display = m === 'flow' ? 'block' : 'none';
+  if (m === 'flow') { flowMin = 360; scene.setPalette(Art.paletteForTime(flowMin)); }
+  else scene.setPalette(Art.PALETTES[m]);
+}
+document.querySelectorAll('.ui button').forEach((b) => (b.onclick = () => setMode(b.dataset.m)));
+
+let tick = 0;
+function frame(now) {
+  tick++;
+  // 시간 흐름 모드: 06:00 → 23:00 를 약 34초에 훑어보기 (실제 게임에선 영업 시간에 맞춰 천천히)
+  if (mode === 'flow') {
+    flowMin += 0.5;
+    if (flowMin > 1380) flowMin = 360;
+    if (now - lastBuild > 400) { scene.setPalette(Art.paletteForTime(flowMin)); lastBuild = now; }
+    const h = Math.floor(flowMin / 60), mm = Math.floor(flowMin % 60);
+    document.getElementById('clock').textContent = `⏰ ${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  }
+  scene.draw(ctx, tick);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="붕어빵 타이쿤" />
+  <meta name="theme-color" content="#24174a" />
+  <title>노을빛 붕어빵 타이쿤</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* 모바일 스크롤 및 터치 밀림 원천 차단 */
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden !important;
+      background-color: #0d0b14;
+      overscroll-behavior: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;          /* 길게 누르기 메뉴 막기 (아이폰) */
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 100% 풀스크린 가변 가로폭 반응형 컨테이너 (검은 여백 제거 & 하단 잘림 방지) */
+    #gameViewport.viewport-16-9 {
+      height: 608px !important;
+      max-width: none !important;
+      max-height: none !important;
+      aspect-ratio: auto !important;
+      position: fixed !important;
+      left: 50% !important;
+      top: 50% !important;
+      transform-origin: center center !important;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 휴대폰 화면 비율에 맞춰 가로폭이 100% 꽉 차는 게임 컨테이너 -->
+  <div class="viewport-16-9" id="gameViewport">
+
+    <!-- 상단 공통 HUD 바 (전체화면 버튼 삭제 완료) -->
+    <header class="global-top-bar hidden" id="globalTopBar">
+      <div class="top-left-info">
+        <div class="pixel-badge date-badge" id="topDateText">🍂 가을 1일 (월)</div>
+        <div class="pixel-badge clock-badge" id="topClockText">⏰ 06:00</div>
+        <div class="pixel-badge weather-badge" id="topWeatherText">☀️ 맑음 (보너스)</div>
+        <div class="pixel-badge phase-badge" id="topPhaseText">🛒 마트 장보기</div>
+      </div>
+
+      <div class="top-right-info">
+        <div class="pixel-badge money-badge">🪙 <span id="topMoneyText">10,000</span>원</div>
+        <button class="pixel-badge top-util-btn" id="btnSoundToggle" onclick="SoundManager.toggleMute()">
+          🔊 소리 켜짐
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 스테이지 -->
+    <main class="stage-container" id="stageContainer"></main>
+
+  </div>
+
+  <!-- 분리된 자바스크립트 모듈 순서대로 불러오기 -->
+  <script src="js/mobile.js"></script>
+  <script src="js/pixel_kit.js"></script>
+  <script src="js/ui_skin.js"></script>
+  <script src="js/pixel_icons.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/intro.js"></script>
+  <script src="js/mart.js"></script>
+  <script src="js/prep.js"></script>
+  <script src="js/prep_art.js"></script>
+  <script src="js/drive.js"></script>
+  <script src="js/drive_art.js"></script>
+  <script src="js/drive_cockpit.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/shop_art.js"></script>
+  <script src="js/cook_art.js"></script>
+  <script src="js/night.js"></script>
+  <script src="js/night_ui.js"></script>
+  <script src="js/night_art.js"></script>
+  <script>
+    function fitGameToScreen() {
+      const vp = document.getElementById('gameViewport');
+      if (!vp) return;
+
+      const screenW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+      const screenH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+
+      const baseH = 608;
+      const scale = screenH / baseH;
+      const dynamicW = Math.max(960, Math.ceil(screenW / scale));
+
+      vp.style.width = `${dynamicW}px`;
+      vp.style.height = `${baseH}px`;
+      vp.style.transform = `translate(-50%, -50%) scale(${scale})`;
+
+      GameState.viewportWidth = dynamicW;
+      GameState.viewportHeight = baseH;
+      GameState.viewportScale = scale;
+    }
+
+    window.addEventListener('resize', fitGameToScreen);
+    window.addEventListener('orientationchange', () => setTimeout(fitGameToScreen, 150));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', fitGameToScreen);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      fitGameToScreen();
+      SceneManager.changeScene('intro');
+    });
+  </script>
+</body>
+</html>
