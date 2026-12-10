@@ -2,7 +2,7 @@
    sw.js — 오프라인 캐시 (한 번 열면 인터넷 없이도 실행)
    - 게임 파일을 고치면 CACHE 이름의 숫자를 올려야 폰에도 새 버전이 받아집니다
    ========================================================= */
-const CACHE = 'bungeo-tycoon-v8';
+const CACHE = 'bungeo-tycoon-v9';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './js/pixel_kit.js', './js/ui_skin.js', './js/pixel_icons.js', './js/art.js', './js/sprites.js', './js/state.js',
