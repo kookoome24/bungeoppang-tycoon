@@ -148,7 +148,7 @@ Object.assign(ShopScene, {
     // 줄 선 손님 (주문 말풍선 + 인내심 게이지)
     this._custRects = [];
     this.customers.forEach((c, idx) => {
-      const qx = Math.round(toB((this.myTruckX - 108) + idx * 82));
+      const qx = Math.round(toB(this.queueX(idx)));
       c._look = c._look || Object.assign(Art.randomLook(Math.round(c.id * 1000) % 100000), { top: c.coatColor });
       Art.person(g, qx - 5, L.NS_FEET, c._look, tick + idx * 13);
       const ready = !c.isGivingUp && this.canFulfillOrder(c.order);

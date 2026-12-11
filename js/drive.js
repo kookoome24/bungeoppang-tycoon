@@ -229,14 +229,14 @@ const DriveScene = {
       return `
         <button class="city-select-btn ${active}" style="${isLocked ? 'opacity:0.6;' : ''}" onclick="DriveScene.selectCity('${c.key}')">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:12px; font-weight:bold;">${isLocked ? '🔒' : c.icon} ${c.name}</span>
+            <span style="font-size:calc(12px * var(--fs, 1)); font-weight:bold;">${isLocked ? '🔒' : c.icon} ${c.name}</span>
             ${isHere
               ? '<span class="here-pin-badge">📍현재위치(무료)</span>'
               : (isLocked
-                  ? '<span style="font-size:10px; color:var(--tx-bad);">허가증 필요</span>'
-                  : `<span style="font-size:10px; color:var(--tx-gold);">⛽${estCost.toLocaleString()}원~</span>`)}
+                  ? '<span style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-bad);">허가증 필요</span>'
+                  : `<span style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-gold);">⛽${estCost.toLocaleString()}원~</span>`)}
           </div>
-          <div style="font-size:10px; color:var(--tx-cool); margin-top:2px;">선호: ${c.prefLabel}</div>
+          <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-cool); margin-top:2px;">선호: ${c.prefLabel}</div>
         </button>
       `;
     }).join('');
@@ -259,17 +259,17 @@ const DriveScene = {
 
           <div class="city-detail-box">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-size:13px; color:var(--tx-gold);">${targetCity.icon} ${targetCity.name}</strong>
-              <span style="font-size:10px; color:${isSameCity ? 'var(--tx-good)' : 'var(--tx-warn)'};">
+              <strong style="font-size:calc(13px * var(--fs, 1)); color:var(--tx-gold);">${targetCity.icon} ${targetCity.name}</strong>
+              <span style="font-size:calc(10px * var(--fs, 1)); color:${isSameCity ? 'var(--tx-good)' : 'var(--tx-warn)'};">
                 ${isSameCity ? '🏠 현재 동네 (이동비 0원!)' : '🚚 타지 원정 이동'}
               </span>
             </div>
-            <div style="font-size:11px; color:var(--tx-good); margin:3px 0;">${specialBuff}</div>
-            <div style="font-size:10px; color:var(--tx-gold); margin-bottom:2px;">
+            <div style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-good); margin:3px 0;">${specialBuff}</div>
+            <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-gold); margin-bottom:2px;">
               👥 오늘 손님 유입 ×${this.getCityDemandMult(targetCity.key).toFixed(2)} · 💰 판매가 ×${this.getCityPriceMult(targetCity.key).toFixed(2)}
             </div>
-            <div style="font-size:10px; color:var(--tx-cool); margin-bottom:2px;">선호 식감: ${targetCity.prefLabel}</div>
-            <p style="font-size:10px; color:var(--tx-sub); line-height:1.35;">${targetCity.desc}</p>
+            <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-cool); margin-bottom:2px;">선호 식감: ${targetCity.prefLabel}</div>
+            <p style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-sub); line-height:1.35;">${targetCity.desc}</p>
           </div>
 
           <div class="route-btn-stack" style="display:flex; flex-direction:column; gap:5px;">
@@ -278,22 +278,22 @@ const DriveScene = {
                 ${this.getCityLockText(targetCity.key)}
               </div>
             ` : isSameCity ? `
-              <button class="pixel-btn green" style="width:100%; padding:10px; font-size:13px;"
+              <button class="pixel-btn green" style="width:100%; padding:10px; font-size:calc(13px * var(--fs, 1));"
                 onclick="DriveScene.departToStreet('local', ${localMins}, 0)">
                 🏘️ 현재 지역 안에서 무료로 출발하기 (⏰+${localMins}분 / 🪙0원) ▶
               </button>
             ` : `
-              <button class="pixel-btn primary" style="width:100%; padding:8px; font-size:12px;"
+              <button class="pixel-btn primary" style="width:100%; padding:8px; font-size:calc(12px * var(--fs, 1));"
                 onclick="DriveScene.departToStreet('highway', ${hwMins}, ${hwCost})">
                 🛣️ 고속도로 출발 (⏰+${hwMins}분 / 🪙${hwCost.toLocaleString()}원) ▶
               </button>
-              <button class="pixel-btn green" style="width:100%; padding:8px; font-size:12px;"
+              <button class="pixel-btn green" style="width:100%; padding:8px; font-size:calc(12px * var(--fs, 1));"
                 onclick="DriveScene.departToStreet('national', ${nrMins}, ${nrCost})">
                 🛤️ 국도 출발(통행료 없음) (⏰+${nrMins}분 / 🪙${nrCost.toLocaleString()}원) ▶
               </button>
             `}
 
-            <button class="pixel-btn" style="width:100%; padding:7px; font-size:11px;"
+            <button class="pixel-btn" style="width:100%; padding:7px; font-size:calc(11px * var(--fs, 1));"
               onclick="DriveScene.goBackToPrep()">
               ◀ 이전 화면(재료 손질 / 마트)으로 돌아가기
             </button>
@@ -464,7 +464,7 @@ const DriveScene = {
         </div>
 
         <div class="street-hud-bottom-center">
-          <button class="pixel-btn green" id="btnParkHere" style="font-size:16px; padding:12px 28px;"
+          <button class="pixel-btn green" id="btnParkHere" style="font-size:calc(16px * var(--fs, 1)); padding:12px 28px;"
             onclick="DriveScene.parkAndOpenShop()">
             🅿️ 여기에 주차하고 장사 개시! ▶
           </button>

@@ -2,13 +2,13 @@
    sw.js — 오프라인 캐시 (한 번 열면 인터넷 없이도 실행)
    - 게임 파일을 고치면 CACHE 이름의 숫자를 올려야 폰에도 새 버전이 받아집니다
    ========================================================= */
-const CACHE = 'bungeo-tycoon-v9';
+const CACHE = 'bungeo-tycoon-v25';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './js/pixel_kit.js', './js/ui_skin.js', './js/pixel_icons.js', './js/art.js', './js/sprites.js', './js/state.js',
   './js/sound.js', './js/intro.js', './js/mart.js',
-  './js/prep.js', './js/prep_art.js', './js/drive.js', './js/drive_art.js', './js/drive_cockpit.js',
-  './js/shop.js', './js/shop_art.js', './js/cook_art.js', './js/night.js', './js/night_ui.js', './js/night_art.js', './js/mobile.js',
+  './js/prep.js', './js/prep_art.js', './js/drive.js', './js/drive_art.js', './js/drive_cockpit.js', './js/cab_art.js',
+  './js/shop.js', './js/shop_art.js', './js/fish_sprite.js', './js/cook_art.js', './js/night.js', './js/night_ui.js', './js/night_art.js', './js/opening.js', './js/cat_pixel.js', './js/minigame.js', './js/story_scenes.js', './js/story.js', './img/cats/cat_cheese.png', './img/cats/cat_tuxedo.png', './img/cats/cat_calico.png', './js/mobile.js',
   './icons/icon-192.png', './icons/icon-512.png'
 ];
 

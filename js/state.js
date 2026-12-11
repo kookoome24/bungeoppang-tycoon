@@ -191,6 +191,7 @@ const GameState = {
 
   // 새 게임 시작 시 초기화
   resetForNewGame() {
+    this.playerName = '';
     this.date = { year: 1, seasonIndex: 0, day: 1, dayCount: 1 };
     this.timeMinutes = 360;
     this.money = 10000;
@@ -199,6 +200,7 @@ const GameState = {
     this.totalEarned = 0;
     this.masterEndingSeen = false;
     this.resumeScene = 'morning';
+    this.story = null;
     this.tomorrowWeather = null;
     this.currentCity = '정겨운 농촌 마을';
     this.currentCityKey = 'rural';
@@ -703,7 +705,7 @@ const ModalManager = {
         <canvas id="upgPopupTruckCanvas" width="260" height="125"></canvas>
         <div class="upg-benefit-box">${listHTML}</div>
         <div class="pixel-modal-footer" style="margin-top:12px;">
-          <button class="pixel-btn green" id="modalBtnCelebOk" style="width:100%; padding:12px; font-size:15px;">
+          <button class="pixel-btn green" id="modalBtnCelebOk" style="width:100%; padding:12px; font-size:calc(15px * var(--fs, 1));">
             👍 멋져요! 계속하기
           </button>
         </div>
@@ -790,10 +792,10 @@ const ModalManager = {
         style="position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); margin:0;">
         <div style="font-size:34px; margin-bottom:6px;">🌅</div>
         <h3 style="font-size:21px; color:var(--tx-gold); margin-bottom:8px;">${nextDayTitle}</h3>
-        <p style="font-size:13px; color:var(--tx-sub); line-height:1.6; margin-bottom:16px;">
+        <p style="font-size:calc(13px * var(--fs, 1)); color:var(--tx-sub); line-height:1.6; margin-bottom:16px;">
           ${nextDayBody.replace(/\n/g, '<br/>')}
         </p>
-        <button class="pixel-btn primary" id="btnWakeUpConfirm" style="width:100%; font-size:16px; padding:13px;">
+        <button class="pixel-btn primary" id="btnWakeUpConfirm" style="width:100%; font-size:calc(16px * var(--fs, 1)); padding:13px;">
           ☀️ 상쾌하게 아침 일과 시작하기 ▶
         </button>
       </div>
@@ -862,6 +864,7 @@ const SaveManager = {
         totalServed: GameState.totalServed,
         totalEarned: GameState.totalEarned,
         masterEndingSeen: GameState.masterEndingSeen,
+        playerName: GameState.playerName || '',
         currentCity: GameState.currentCity,
         currentCityKey: GameState.currentCityKey,
         unlocks: GameState.unlocks,
@@ -878,7 +881,8 @@ const SaveManager = {
         selectedSpot: GameState.selectedSpot,
         weather: GameState.weather,
         tomorrowWeather: GameState.tomorrowWeather,
-        marketMultiplier: GameState.marketMultiplier
+        marketMultiplier: GameState.marketMultiplier,
+        story: GameState.story || null
       };
       localStorage.setItem(this.SAVE_KEY, JSON.stringify(payload));
     } catch (e) {
@@ -897,6 +901,7 @@ const SaveManager = {
       if (typeof data.totalServed === 'number') GameState.totalServed = data.totalServed;
       if (typeof data.totalEarned === 'number') GameState.totalEarned = data.totalEarned;
       if (typeof data.masterEndingSeen === 'boolean') GameState.masterEndingSeen = data.masterEndingSeen;
+      GameState.playerName = typeof data.playerName === 'string' ? data.playerName : '';
       if (data.currentCity) GameState.currentCity = data.currentCity;
       if (data.currentCityKey) GameState.currentCityKey = data.currentCityKey;
       if (data.unlocks) GameState.unlocks = data.unlocks;
@@ -918,6 +923,7 @@ const SaveManager = {
       if (data.weather) GameState.weather = data.weather;
       if (data.tomorrowWeather) GameState.tomorrowWeather = data.tomorrowWeather;
       if (data.marketMultiplier) GameState.marketMultiplier = data.marketMultiplier;
+      GameState.story = data.story && typeof data.story === 'object' ? data.story : null;
       GameState.ensureNewMenuSchema();
       SignboardManager.rebuildStamp();
       return true;
@@ -1008,7 +1014,7 @@ const UIHeader = {
     }
 
     const wEl = document.getElementById('topWeatherText');
-    if (wEl) wEl.textContent = `${w.icon} ${w.name} (${w.bonusText})`;
+    if (wEl) wEl.innerHTML = `${w.icon} ${w.name}<small>${w.bonusText}</small>`;
 
     const mEl = document.getElementById('topMoneyText');
     if (mEl) mEl.textContent = GameState.money.toLocaleString();

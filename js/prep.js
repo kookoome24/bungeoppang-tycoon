@@ -122,17 +122,17 @@ const PrepScene = {
         <!-- 좌측: 메인 철판 선택 + 공정 4탭 + 재료 선반 -->
         <aside class="prep-left-shelf">
           <div class="ui-card" style="padding:5px; margin-bottom:6px;">
-            <div style="font-size:10px; color:var(--tx-gold); text-align:center; margin-bottom:4px;">
+            <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-gold); text-align:center; margin-bottom:4px;">
               🔥 오늘 장착할 메인 철판 선택
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
               <button class="pixel-btn ${GameState.prepared.mainPanType === 'bungeo' ? 'primary' : ''}"
-                id="panBtn_bungeo" style="font-size:11px; padding:5px 2px;"
+                id="panBtn_bungeo" style="font-size:calc(11px * var(--fs, 1)); padding:5px 2px;"
                 onclick="PrepScene.selectMainPan('bungeo')">
                 🐟 붕어빵 틀
               </button>
               <button class="pixel-btn ${GameState.prepared.mainPanType === 'takoyaki' ? 'primary' : ''}"
-                id="panBtn_takoyaki" style="font-size:11px; padding:5px 2px;"
+                id="panBtn_takoyaki" style="font-size:calc(11px * var(--fs, 1)); padding:5px 2px;"
                 onclick="PrepScene.selectMainPan('takoyaki')">
                 ${GameState.isRecipeUnlocked('takoyaki') ? '🐙' : '🔒'} 타코야끼 판
               </button>
@@ -168,11 +168,11 @@ const PrepScene = {
             style="display:flex; flex-direction:column; overflow:hidden; flex:1;"></div>
 
           <div class="prep-footer-btns">
-            <button class="pixel-btn" style="width:100%; padding:9px; font-size:12px;"
+            <button class="pixel-btn" style="width:100%; padding:9px; font-size:calc(12px * var(--fs, 1));"
               onclick="PrepScene.goBackToMart()">
               🛒 마트로 다시 이동하기 (재료 구매/판매)
             </button>
-            <button class="pixel-btn green" style="width:100%; padding:11px; font-size:13px;"
+            <button class="pixel-btn green" style="width:100%; padding:11px; font-size:calc(13px * var(--fs, 1));"
               onclick="PrepScene.finishPrepAndDrive()">
               🚚 손질 완료! 운전석으로 출발 ▶
             </button>
@@ -362,22 +362,22 @@ const PrepScene = {
         <div class="shelf-item-card tool-card ${this.selectedTool === 'water' ? 'selected' : ''}"
           onpointerdown="PrepScene.startShelfDrag(event, 'water', null)">
           <div><strong>🚰 정수기 물 주전자</strong></div>
-          <div style="font-size:10px; color:var(--tx-cool);">스텐볼 위에서 누르면 물 붓기</div>
+          <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-cool);">스텐볼 위에서 누르면 물 붓기</div>
         </div>
         <div class="shelf-item-card tool-card ${this.selectedTool === 'whisk' ? 'selected' : ''}"
           onpointerdown="PrepScene.startShelfDrag(event, 'whisk', null)">
           <div><strong>🥄 스텐 거품기 (반죽 도구)</strong></div>
-          <div style="font-size:10px; color:var(--tx-gold);">볼 안에서 좌우로 저어주기!</div>
+          <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-gold);">볼 안에서 좌우로 저어주기!</div>
         </div>
 
         ${isReady ? `
-          <button class="pixel-btn green" style="width:100%; margin-top:4px; padding:8px; font-size:11px;"
+          <button class="pixel-btn green" style="width:100%; margin-top:4px; padding:8px; font-size:calc(11px * var(--fs, 1));"
             onclick="PrepScene.pourBowlIntoKettle()">
             🫖 완성된 반죽 주전자에 담기 (+${Math.floor(this.bowl.flourG / 2)}회분)
           </button>
         ` : ''}
         ${this.bowl.isFailed ? `
-          <button class="pixel-btn danger" style="width:100%; margin-top:4px; font-size:11px; padding:8px;"
+          <button class="pixel-btn danger" style="width:100%; margin-top:4px; font-size:calc(11px * var(--fs, 1)); padding:8px;"
             onclick="PrepScene.discardFailedBowl()">
             🗑️ 망친 반죽 버리고 볼 비우기
           </button>
@@ -394,11 +394,11 @@ const PrepScene = {
         shelf.innerHTML = `
           <div class="shelf-sec-title">🐟 붕어빵 앙금 3종 선택</div>
           <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:3px; margin-bottom:6px;">
-            <button class="pixel-btn ${this.fillingType === 'redbean' ? 'primary' : ''}" style="font-size:10px; padding:5px 2px;"
+            <button class="pixel-btn ${this.fillingType === 'redbean' ? 'primary' : ''}" style="font-size:calc(10px * var(--fs, 1)); padding:5px 2px;"
               onclick="PrepScene.selectFillingType('redbean')">🫘통팥</button>
-            <button class="pixel-btn ${this.fillingType === 'cream' ? 'primary' : ''}" style="font-size:10px; padding:5px 2px;"
+            <button class="pixel-btn ${this.fillingType === 'cream' ? 'primary' : ''}" style="font-size:calc(10px * var(--fs, 1)); padding:5px 2px;"
               onclick="PrepScene.selectFillingType('cream')">🍮슈크림</button>
-            <button class="pixel-btn ${this.fillingType === 'pizza' ? 'primary' : ''}" style="font-size:10px; padding:5px 2px;"
+            <button class="pixel-btn ${this.fillingType === 'pizza' ? 'primary' : ''}" style="font-size:calc(10px * var(--fs, 1)); padding:5px 2px;"
               onclick="PrepScene.selectFillingType('pizza')">${GameState.isRecipeUnlocked('pizza') ? '🍕' : '🔒'}피자</button>
           </div>
 
@@ -425,7 +425,7 @@ const PrepScene = {
               <div class="g-amount">냉장고 잔량: <strong style="color:${(fObj.high || 0) > 0 ? 'var(--tx-good)' : 'var(--tx-bad)'};">${fObj.high || 0}g</strong></div>
             </div>
           `}
-          <div style="font-size:10px; color:var(--tx-sub); margin-top:4px; line-height:1.35;">
+          <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-sub); margin-top:4px; line-height:1.35;">
             💡 잔량이 있는 짤주머니를 잡고 중앙 스텐통 위에서 누르면 앙금이 짜집니다!
           </div>
         `;
@@ -438,9 +438,9 @@ const PrepScene = {
         shelf.innerHTML = `
           <div class="shelf-sec-title">🐙 타코야끼 속재료 2종 선택</div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:6px;">
-            <button class="pixel-btn ${tKey === 'octopus' ? 'primary' : ''}" style="font-size:11px; padding:6px 4px;"
+            <button class="pixel-btn ${tKey === 'octopus' ? 'primary' : ''}" style="font-size:calc(11px * var(--fs, 1)); padding:6px 4px;"
               onclick="PrepScene.selectFillingType('octopus')">🐙 문어</button>
-            <button class="pixel-btn ${tKey === 'shrimp' ? 'primary' : ''}" style="font-size:11px; padding:6px 4px;"
+            <button class="pixel-btn ${tKey === 'shrimp' ? 'primary' : ''}" style="font-size:calc(11px * var(--fs, 1)); padding:6px 4px;"
               onclick="PrepScene.selectFillingType('shrimp')">🦐 새우</button>
           </div>
 
@@ -449,7 +449,7 @@ const PrepScene = {
             <div><strong>${fName} 팩 (타코용)</strong></div>
             <div class="g-amount">냉장고 잔량: <strong style="color:${remainG > 0 ? 'var(--tx-good)' : 'var(--tx-bad)'};">${remainG}g</strong></div>
           </div>
-          <div style="font-size:10px; color:var(--tx-sub); margin-top:6px; line-height:1.4;">
+          <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-sub); margin-top:6px; line-height:1.4;">
             💡 카드를 잡고 중앙 스텐통 위에서 누르고 있으면 문어·새우가 채워집니다!
           </div>
         `;
@@ -471,7 +471,7 @@ const PrepScene = {
             <div><strong>★상급 부산어묵 (12개입)</strong></div>
             <div class="g-amount">냉장고 보유: <strong style="color:${o.high > 0 ? 'var(--tx-good)' : 'var(--tx-bad)'};">${o.high}봉지</strong></div>
           </div>
-          <button class="pixel-btn primary" style="width:100%; margin-top:8px; padding:10px; font-size:12px;"
+          <button class="pixel-btn primary" style="width:100%; margin-top:8px; padding:10px; font-size:calc(12px * var(--fs, 1));"
             ${this.odengWork.packLoaded ? 'disabled' : ''} onclick="PrepScene.openOdengPack()">
             ${this.odengWork.packLoaded ? '👇 중앙의 노란 손잡이를 내리세요!' : '✂️ 1봉지(12꼬치) 도마에 올리기'}
           </button>
@@ -489,11 +489,11 @@ const PrepScene = {
 
           <div class="shelf-sec-title" style="margin-top:6px;">🍧 2. 과일빙수 시럽 3맛 채우기</div>
           <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:3px; margin-bottom:5px;">
-            <button class="pixel-btn ${this.bingsuFlavor === 'melonSyrup' ? 'primary' : ''}" style="font-size:10px; padding:5px 2px;"
+            <button class="pixel-btn ${this.bingsuFlavor === 'melonSyrup' ? 'primary' : ''}" style="font-size:calc(10px * var(--fs, 1)); padding:5px 2px;"
               onclick="PrepScene.selectBingsuFlavor('melonSyrup')">🍈메론</button>
-            <button class="pixel-btn ${this.bingsuFlavor === 'strawSyrup' ? 'primary' : ''}" style="font-size:10px; padding:5px 2px;"
+            <button class="pixel-btn ${this.bingsuFlavor === 'strawSyrup' ? 'primary' : ''}" style="font-size:calc(10px * var(--fs, 1)); padding:5px 2px;"
               onclick="PrepScene.selectBingsuFlavor('strawSyrup')">${GameState.isRecipeUnlocked('strawSyrup') ? '🍓' : '🔒'}딸기</button>
-            <button class="pixel-btn ${this.bingsuFlavor === 'chocoSyrup' ? 'primary' : ''}" style="font-size:10px; padding:5px 2px;"
+            <button class="pixel-btn ${this.bingsuFlavor === 'chocoSyrup' ? 'primary' : ''}" style="font-size:calc(10px * var(--fs, 1)); padding:5px 2px;"
               onclick="PrepScene.selectBingsuFlavor('chocoSyrup')">${GameState.isRecipeUnlocked('chocoSyrup') ? '🍫' : '🔒'}초코</button>
           </div>
           <div class="shelf-item-card ${this.selectedTool === 'bingsuSyrup' ? 'selected' : ''}"
@@ -509,7 +509,7 @@ const PrepScene = {
         shelf.innerHTML = `
           <div class="ui-warn">
             🔒 ${isWarm ? '🍦 여름 소프트콘 급속냉각기' : '🥞 겨울 호떡 철판 & 누르개 세트'}가 아직 해금되지 않았습니다.<br/>
-            <span style="color:var(--tx-sub); font-size:11px;">심야 차고 → [📦 2. 설비 해금 · 보관통 확장] 탭에서 해금하세요.</span>
+            <span style="color:var(--tx-sub); font-size:calc(11px * var(--fs, 1));">심야 차고 → [📦 2. 설비 해금 · 보관통 확장] 탭에서 해금하세요.</span>
           </div>
         `;
         return;
@@ -528,7 +528,7 @@ const PrepScene = {
             <div><strong>★상급 씨앗 호떡꿀설탕</strong></div>
             <div class="g-amount">냉장고 잔량: <strong style="color:${(hs.high || 0) > 0 ? 'var(--tx-good)' : 'var(--tx-bad)'};">${hs.high || 0}g</strong></div>
           </div>
-          <div style="font-size:10px; color:var(--tx-sub); margin-top:6px; line-height:1.4;">
+          <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-sub); margin-top:6px; line-height:1.4;">
             💡 중앙 호떡 설탕통으로 드래그해 채우세요! (영업 시 반죽 1회 + 꿀설탕 1개로 호떡을 굽습니다)
           </div>
         `;
@@ -542,7 +542,7 @@ const PrepScene = {
             <div><strong>🍦 목장 우유원액 팩 (드래그!)</strong></div>
             <div class="g-amount">냉장고 잔량: <strong style="color:${remainMilk > 0 ? 'var(--tx-good)' : 'var(--tx-bad)'};">${remainMilk}g</strong></div>
           </div>
-          <div style="font-size:10px; color:var(--tx-sub); margin-top:6px; line-height:1.4;">
+          <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-sub); margin-top:6px; line-height:1.4;">
             💡 우유원액을 중앙 냉각 탱크로 드래그하면 소프트 아이스크림 원액이 채워집니다!
           </div>
         `;
@@ -1001,10 +1001,10 @@ const PrepScene = {
       const h = (obj && obj.high) || 0;
       return `
         <div class="ui-card" style="padding:4px 6px;">
-          <div style="font-size:11px; color:var(--tx-gold); font-weight:bold; border-bottom:1px dashed var(--ui-line); padding-bottom:2px; margin-bottom:3px;">
+          <div style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-gold); font-weight:bold; border-bottom:1px dashed var(--ui-line); padding-bottom:2px; margin-bottom:3px;">
             ${title}
           </div>
-          <div style="font-size:10px; line-height:1.4;">
+          <div style="font-size:calc(10px * var(--fs, 1)); line-height:1.4;">
             <div style="display:flex; justify-content:space-between; color:${l > 0 ? 'var(--tx-main)' : 'var(--tx-off)'};"><span>하 :</span><strong>${l}${unit}</strong></div>
             <div style="display:flex; justify-content:space-between; color:${m > 0 ? 'var(--tx-cool)' : 'var(--tx-off)'};"><span>중 :</span><strong>${m}${unit}</strong></div>
             <div style="display:flex; justify-content:space-between; color:${h > 0 ? 'var(--tx-good)' : 'var(--tx-off)'};"><span>상 :</span><strong>${h}${unit}</strong></div>
@@ -1055,7 +1055,7 @@ const PrepScene = {
 
         <div class="prep-raw-card" style="padding:7px 8px; display:flex; flex-direction:column; flex:1; min-height:0; overflow:hidden;">
           <div style="flex-shrink:0;">
-            <div style="display:flex; justify-content:space-between; font-size:11px;">
+            <div style="display:flex; justify-content:space-between; font-size:calc(11px * var(--fs, 1));">
               <span>냉장고 적재 무게:</span>
               <strong style="color:var(--tx-good);">${curFridgeW}g / ${maxFridgeW}g (${fridgePct}%)</strong>
             </div>
@@ -1079,12 +1079,12 @@ const PrepScene = {
             ${makeFridgeItemCard('🍦 우유원액', rm.milkMix, 'g')}
 
             <div class="ui-card" style="padding:4px 6px;">
-              <div style="font-size:11px; color:var(--tx-gold); font-weight:bold; border-bottom:1px dashed var(--ui-line); padding-bottom:2px; margin-bottom:3px;">🪵 참나무 장작</div>
-              <div style="font-size:11px; display:flex; justify-content:space-between; color:var(--tx-gold);"><span>보유 :</span><strong>${rm.firewood || 0}개</strong></div>
+              <div style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-gold); font-weight:bold; border-bottom:1px dashed var(--ui-line); padding-bottom:2px; margin-bottom:3px;">🪵 참나무 장작</div>
+              <div style="font-size:calc(11px * var(--fs, 1)); display:flex; justify-content:space-between; color:var(--tx-gold);"><span>보유 :</span><strong>${rm.firewood || 0}개</strong></div>
             </div>
             <div class="ui-card" style="padding:4px 6px;">
-              <div style="font-size:11px; color:var(--tx-cool); font-weight:bold; border-bottom:1px dashed var(--ui-line); padding-bottom:2px; margin-bottom:3px;">🧊 각얼음</div>
-              <div style="font-size:11px; display:flex; justify-content:space-between; color:var(--tx-cool);"><span>보유 :</span><strong>${rm.ice || 0}개</strong></div>
+              <div style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-cool); font-weight:bold; border-bottom:1px dashed var(--ui-line); padding-bottom:2px; margin-bottom:3px;">🧊 각얼음</div>
+              <div style="font-size:calc(11px * var(--fs, 1)); display:flex; justify-content:space-between; color:var(--tx-cool);"><span>보유 :</span><strong>${rm.ice || 0}개</strong></div>
             </div>
           </div>
         </div>

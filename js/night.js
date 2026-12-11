@@ -42,10 +42,10 @@ ModalManager.runSleepTransition = function (nextDayTitle, nextDayBody, onComplet
       style="position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); margin:0;">
       <div style="font-size:34px; margin-bottom:6px;">🌅</div>
       <h3 style="font-size:21px; color:var(--tx-gold); margin-bottom:8px;">${nextDayTitle}</h3>
-      <p style="font-size:13px; color:var(--tx-sub); line-height:1.6; margin-bottom:16px;">
+      <p style="font-size:calc(13px * var(--fs, 1)); color:var(--tx-sub); line-height:1.6; margin-bottom:16px;">
         ${nextDayBody.replace(/\n/g, '<br/>')}
       </p>
-      <button class="pixel-btn primary" id="btnWakeUpConfirm" style="width:100%; font-size:16px; padding:13px;">
+      <button class="pixel-btn primary" id="btnWakeUpConfirm" style="width:100%; font-size:calc(16px * var(--fs, 1)); padding:13px;">
         ☀️ 상쾌하게 아침 일과 시작하기 ▶
       </button>
     </div>
@@ -330,7 +330,7 @@ const NightScene = {
             <span>${leftoverLabel}</span>
             <strong>약 ${leftoverTotalCost.toLocaleString()}원어치</strong>
           </div>
-          <div class="receipt-row" style="font-size:11px; opacity:.8;">
+          <div class="receipt-row" style="font-size:calc(11px * var(--fs, 1)); opacity:.8;">
             <span>ℹ️ 버린 재료는 아침 장보기 비용에 이미 들어 있어서, 순수익에서 한 번 더 빼지 않아요</span>
           </div>
 
@@ -342,13 +342,13 @@ const NightScene = {
               ${netProfit >= 0 ? '+' : ''}${netProfit.toLocaleString()}원
             </strong>
           </div>
-          <div class="receipt-row" style="margin-top:6px; font-size:14px;">
+          <div class="receipt-row" style="margin-top:6px; font-size:calc(14px * var(--fs, 1));">
             <span>🏦 정산 후 현재 총 보유 자금</span>
-            <strong style="color:#d95d39; font-size:16px;">🪙 ${GameState.money.toLocaleString()}원</strong>
+            <strong style="color:#d95d39; font-size:calc(16px * var(--fs, 1));">🪙 ${GameState.money.toLocaleString()}원</strong>
           </div>
 
           <div style="margin-top:14px;">
-            <button class="pixel-btn primary" style="width:100%; font-size:16px; padding:12px;"
+            <button class="pixel-btn primary" style="width:100%; font-size:calc(16px * var(--fs, 1)); padding:12px;"
               onclick="SoundManager.playSFX('click'); NightScene.goToGarage(); NightScene.checkMasterEnding();">
               🛠️ 심야 차고로 이동
             </button>
@@ -394,27 +394,27 @@ const NightScene = {
         <aside class="garage-right-1-3">
           <div class="truck-preview-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <span style="font-size:12px; color:var(--tx-gold); font-weight:bold;">🚚 내 푸드트럭 실시간 모습</span>
-              <span style="font-size:10px; color:var(--tx-cool);">❄️냉장고: ${GameState.getMaxFridgeCapacity()}g | 배너: ${GameState.signW}×${GameState.signH}</span>
+              <span style="font-size:calc(12px * var(--fs, 1)); color:var(--tx-gold); font-weight:bold;">🚚 내 푸드트럭 실시간 모습</span>
+              <span style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-cool);">❄️냉장고: ${GameState.getMaxFridgeCapacity()}g | 배너: ${GameState.signW}×${GameState.signH}</span>
             </div>
             <canvas id="garageTruckPreviewCanvas" width="320" height="150"></canvas>
           </div>
 
           <div class="next-day-brief-card">
-            <div style="font-size:12px; color:var(--tx-good); font-weight:bold; margin-bottom:4px;">
+            <div style="font-size:calc(12px * var(--fs, 1)); color:var(--tx-good); font-weight:bold; margin-bottom:4px;">
               🔭 내일(${nextSeason.icon}${nextSeason.name} ${nextDayNum}일) 기상청 예보
             </div>
-            <div class="ui-card" style="padding:7px 9px; font-size:11px; margin-bottom:6px;">
-              <div style="color:var(--tx-gold); font-size:13px;">${tmw.icon} ${tmw.name}</div>
+            <div class="ui-card" style="padding:7px 9px; font-size:calc(11px * var(--fs, 1)); margin-bottom:6px;">
+              <div style="color:var(--tx-gold); font-size:calc(13px * var(--fs, 1));">${tmw.icon} ${tmw.name}</div>
               <div style="color:var(--tx-good); margin-top:2px;">✨ 효과: ${tmw.bonusText}</div>
             </div>
-            <div style="font-size:11px; color:var(--tx-sub); line-height:1.5;">
+            <div style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-sub); line-height:1.5;">
               • ❄️ 트럭 냉장고의 <strong>미개봉 원재료(g)·어묵봉지·얼음·장작</strong>은 내일로 100% 이월됩니다.<br/>
               • 스텐통에 남은 <strong>앙금·타코속·꿀설탕·빙수시럽</strong>은 냉장 보관되어 절반이 이월됩니다.
             </div>
           </div>
 
-          <button class="pixel-btn green" style="width:100%; padding:14px; font-size:15px;"
+          <button class="pixel-btn green" style="width:100%; padding:14px; font-size:calc(15px * var(--fs, 1));"
             onclick="NightScene.sleepAndNextDay()">
             🛌 잠자리에 들기 (${GameState.date.dayCount + 1}일차 아침 맞이하기 ▶)
           </button>
@@ -513,13 +513,13 @@ const NightScene = {
         <div class="garage-upg-card ${isCapReached ? 'maxed' : ''}">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-size:12px; color:var(--tx-gold);">${sp.name}</strong>
+              <strong style="font-size:calc(12px * var(--fs, 1)); color:var(--tx-gold);">${sp.name}</strong>
               <span class="lv-pill">Lv.${curLv} / ${maxPartLvForCurrentTier}</span>
             </div>
-            <div style="font-size:10px; color:var(--tx-sub); margin-top:3px; line-height:1.35;">${sp.desc}</div>
+            <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-sub); margin-top:3px; line-height:1.35;">${sp.desc}</div>
           </div>
 
-          <button class="pixel-btn ${isCapReached ? '' : 'primary'}" style="width:100%; padding:6px; font-size:11px; margin-top:6px;"
+          <button class="pixel-btn ${isCapReached ? '' : 'primary'}" style="width:100%; padding:6px; font-size:calc(11px * var(--fs, 1)); margin-top:6px;"
             ${isCapReached ? 'disabled' : ''}
             onclick="NightScene.upgradeTruckPart('${sp.key}', ${upgCost}, ${maxPartLvForCurrentTier})">
             ${isAbsoluteMax
@@ -545,16 +545,16 @@ const NightScene = {
       nextTruckBannerHTML = `
         <div class="new-truck-banner ${allPartsMaxed ? 'unlocked' : ''}">
           <div>
-            <div style="font-size:13px; color:var(--tx-gold); font-weight:bold;">
+            <div style="font-size:calc(13px * var(--fs, 1)); color:var(--tx-gold); font-weight:bold;">
               🚚 다음 신차 해금: ${nSpec.name}
             </div>
-            <div style="font-size:10px; color:var(--tx-good); margin-top:2px;">
+            <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-good); margin-top:2px;">
               ${allPartsMaxed
                 ? '🎉 6대 부품 풀튜닝 달성! 지금 바로 신차를 출고할 수 있습니다!'
                 : `🔒 조건: 아래 6대 부품을 모두 Lv.${maxPartLvForCurrentTier}까지 풀튜닝하면 해금됩니다!`}
             </div>
           </div>
-          <button class="pixel-btn ${allPartsMaxed ? 'green' : ''}" style="padding:8px 14px; font-size:12px;"
+          <button class="pixel-btn ${allPartsMaxed ? 'green' : ''}" style="padding:8px 14px; font-size:calc(12px * var(--fs, 1));"
             ${allPartsMaxed ? '' : 'disabled'}
             onclick="NightScene.buyNextTierTruck(${nextTier}, ${nSpec.cost})">
             🔑 신차 출고 (🪙${nSpec.cost.toLocaleString()}원)
@@ -564,7 +564,7 @@ const NightScene = {
     } else {
       nextTruckBannerHTML = `
         <div class="new-truck-banner unlocked">
-          <div style="font-size:13px; color:var(--tx-gold); font-weight:bold;">
+          <div style="font-size:calc(13px * var(--fs, 1)); color:var(--tx-gold); font-weight:bold;">
             👑 최종 단계 [Lv.4 2.5톤 메가 드림카] 보유 중! (최고 등급 차량 달성)
           </div>
         </div>
@@ -575,7 +575,7 @@ const NightScene = {
       ${nextTruckBannerHTML}
       <div class="parts-grid-2x3">${partsCardsHTML}</div>
       <div class="color-theme-bar">
-        <span style="font-size:11px; color:var(--tx-cool);">🎨 차체 도색 무료 변경:</span>
+        <span style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-cool);">🎨 차체 도색 무료 변경:</span>
         ${colorBtnsHTML}
       </div>
     `;
@@ -678,16 +678,16 @@ const NightScene = {
       return `
         <div class="container-upg-row ${isMax ? 'maxed' : ''}">
           <div>
-            <div style="font-size:13px; color:var(--tx-gold); font-weight:bold;">
+            <div style="font-size:calc(13px * var(--fs, 1)); color:var(--tx-gold); font-weight:bold;">
               ${sp.name} <span class="lv-pill">Lv.${curLv} / 4</span>
             </div>
-            <div style="font-size:11px; color:var(--tx-sub); margin-top:2px;">${sp.desc}</div>
-            <div style="font-size:11px; color:var(--tx-good); margin-top:2px;">
+            <div style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-sub); margin-top:2px;">${sp.desc}</div>
+            <div style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-good); margin-top:2px;">
               현재 용량: <strong>${curCap}${sp.unit}</strong> ${isMax ? '(최대 확장 완료!)' : `➔ 다음 단계: <strong>${nextCap}${sp.unit}</strong>`}
             </div>
           </div>
 
-          <button class="pixel-btn ${isMax ? '' : 'primary'}" style="min-width:165px; padding:9px 12px; font-size:12px;"
+          <button class="pixel-btn ${isMax ? '' : 'primary'}" style="min-width:165px; padding:9px 12px; font-size:calc(12px * var(--fs, 1));"
             ${isMax ? 'disabled' : ''}
             onclick="NightScene.upgradeContainer('${sp.key}', ${cost})">
             ${isMax ? '★ 최대 용량 달성' : `📦 확장하기 (🪙${cost.toLocaleString()}원)`}
@@ -702,10 +702,10 @@ const NightScene = {
       return `
         <div class="container-upg-row ${owned ? 'maxed' : ''}">
           <div>
-            <div style="font-size:13px; color:var(--tx-gold); font-weight:bold;">${sp.name}</div>
-            <div style="font-size:11px; color:var(--tx-sub); margin-top:2px;">${sp.desc}</div>
+            <div style="font-size:calc(13px * var(--fs, 1)); color:var(--tx-gold); font-weight:bold;">${sp.name}</div>
+            <div style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-sub); margin-top:2px;">${sp.desc}</div>
           </div>
-          <button class="pixel-btn ${owned ? '' : 'primary'}" style="min-width:165px; padding:9px 12px; font-size:12px;"
+          <button class="pixel-btn ${owned ? '' : 'primary'}" style="min-width:165px; padding:9px 12px; font-size:calc(12px * var(--fs, 1));"
             ${owned ? 'disabled' : ''}
             onclick="NightScene.buyUnlock('${sp.key}')">
             ${owned ? '✅ 해금 완료' : `🔓 해금하기 (🪙${sp.cost.toLocaleString()}원)`}
@@ -729,10 +729,10 @@ const NightScene = {
       return `
         <div class="container-upg-row ${owned ? 'maxed' : ''}">
           <div>
-            <div style="font-size:13px; color:var(--tx-gold); font-weight:bold;">${sp.name}</div>
-            <div style="font-size:11px; margin-top:2px;">${owned ? '<span style="color:var(--tx-good);">영업 가능 지역</span>' : `조건: ${condHTML}`}</div>
+            <div style="font-size:calc(13px * var(--fs, 1)); color:var(--tx-gold); font-weight:bold;">${sp.name}</div>
+            <div style="font-size:calc(11px * var(--fs, 1)); margin-top:2px;">${owned ? '<span style="color:var(--tx-good);">영업 가능 지역</span>' : `조건: ${condHTML}`}</div>
           </div>
-          <button class="pixel-btn ${canBuy ? 'green' : ''}" style="min-width:165px; padding:9px 12px; font-size:12px;"
+          <button class="pixel-btn ${canBuy ? 'green' : ''}" style="min-width:165px; padding:9px 12px; font-size:calc(12px * var(--fs, 1));"
             ${canBuy ? '' : 'disabled'}
             onclick="NightScene.buyCityPermit('${sp.key}')">
             ${owned ? '✅ 허가 완료' : (canBuy ? `📜 허가증 발급 (🪙${sp.cost.toLocaleString()}원)` : `🔒 조건 미달 (🪙${sp.cost.toLocaleString()}원)`)}
@@ -741,10 +741,10 @@ const NightScene = {
       `;
     }).join('');
 
-    const secTitle = (t) => `<div style="font-size:12px; color:var(--tx-cool); font-weight:bold; margin:4px 0 2px;">${t}</div>`;
+    const secTitle = (t) => `<div style="font-size:calc(12px * var(--fs, 1)); color:var(--tx-cool); font-weight:bold; margin:4px 0 2px;">${t}</div>`;
 
     box.innerHTML = `
-      <div style="font-size:11px; color:var(--tx-cool); margin-bottom:6px;">
+      <div style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-cool); margin-bottom:6px;">
         💡 설비를 해금하면 새 메뉴 재료를 마트에서 살 수 있고, 허가증이 있어야 다른 도시에서 장사할 수 있습니다!
       </div>
       <div class="container-upg-list">
@@ -889,22 +889,22 @@ const NightScene = {
     box.innerHTML = `
       <div class="sign-top-toolbar">
         <div style="display:flex; align-items:center; gap:4px;">
-          <span style="font-size:12px; color:#5a3a22; white-space:nowrap;" title="새 트럭을 뽑으면 간판도 커져요">🚚 간판 크기 <small style="opacity:.7">(트럭 따라 커짐)</small></span>
+          <span style="font-size:calc(12px * var(--fs, 1)); color:#5a3a22; white-space:nowrap;" title="새 트럭을 뽑으면 간판도 커져요">🚚 간판 크기 <small style="opacity:.7">(트럭 따라 커짐)</small></span>
           ${sizeBtnsHTML}
         </div>
 
         <div style="display:flex; align-items:center; gap:4px;">
-          <button class="pixel-btn ${this.brushSize === 1 ? 'primary' : ''}" style="font-size:10px; padding:4px 7px; white-space:nowrap;"
+          <button class="pixel-btn ${this.brushSize === 1 ? 'primary' : ''}" style="font-size:calc(10px * var(--fs, 1)); padding:4px 7px; white-space:nowrap;"
             onclick="NightScene.setBrush(1)">✏️ 1px</button>
-          <button class="pixel-btn ${this.brushSize === 2 ? 'primary' : ''}" style="font-size:10px; padding:4px 7px; white-space:nowrap;"
+          <button class="pixel-btn ${this.brushSize === 2 ? 'primary' : ''}" style="font-size:calc(10px * var(--fs, 1)); padding:4px 7px; white-space:nowrap;"
             onclick="NightScene.setBrush(2)">🖌️ 2px</button>
-          <button class="pixel-btn ${this.brushSize === 4 ? 'primary' : ''}" style="font-size:10px; padding:4px 7px; white-space:nowrap;"
+          <button class="pixel-btn ${this.brushSize === 4 ? 'primary' : ''}" style="font-size:calc(10px * var(--fs, 1)); padding:4px 7px; white-space:nowrap;"
             onclick="NightScene.setBrush(4)">🖍️ 4px</button>
         </div>
       </div>
 
       <div class="sign-palette-bar" style="display:flex; align-items:center; gap:5px; flex-wrap:nowrap;">
-        <label style="display:flex; align-items:center; gap:4px; background:#fbf3e2; box-shadow:0 0 0 2px #3b2416; padding:2px 6px; cursor:pointer; font-size:10px; color:var(--tx-gold); white-space:nowrap; flex-shrink:0;"
+        <label style="display:flex; align-items:center; gap:4px; background:#fbf3e2; box-shadow:0 0 0 2px #3b2416; padding:2px 6px; cursor:pointer; font-size:calc(10px * var(--fs, 1)); color:var(--tx-gold); white-space:nowrap; flex-shrink:0;"
           title="원하는 색상을 직접 골라보세요!">
           <span>🌈 직접선택</span>
           <input type="color" value="${this.selectedColor}"
@@ -916,11 +916,11 @@ const NightScene = {
         ${paletteHTML}
         ${customSlotsHTML}
 
-        <button class="pixel-btn" style="font-size:10px; padding:4px 7px; margin-left:auto; white-space:nowrap; flex-shrink:0;"
+        <button class="pixel-btn" style="font-size:calc(10px * var(--fs, 1)); padding:4px 7px; margin-left:auto; white-space:nowrap; flex-shrink:0;"
           onclick="NightScene.fillSignboard()">🪣 배경채우기</button>
-        <button class="pixel-btn" style="font-size:10px; padding:4px 7px; white-space:nowrap; flex-shrink:0;"
+        <button class="pixel-btn" style="font-size:calc(10px * var(--fs, 1)); padding:4px 7px; white-space:nowrap; flex-shrink:0;"
           onclick="NightScene.restoreDefaultSignboard()">🐟 기본도안</button>
-        <button class="pixel-btn" style="font-size:10px; padding:4px 7px; white-space:nowrap; flex-shrink:0;"
+        <button class="pixel-btn" style="font-size:calc(10px * var(--fs, 1)); padding:4px 7px; white-space:nowrap; flex-shrink:0;"
           onclick="NightScene.clearSignboard()">🗑️ 지우기</button>
       </div>
 

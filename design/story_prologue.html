@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>이야기 장면 시안 — 프롤로그 「할머니의 차고」</title>
+<style>
+  @font-face { font-family: 'DungGeunMo'; src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff'); }
+  html, body { margin: 0; height: 100%; background: #140e1c; }
+  body { display: flex; align-items: center; justify-content: center; font-family: 'DungGeunMo', monospace; }
+  .stage { position: relative; width: 960px; }
+  canvas { display: block; width: 960px; height: 540px; image-rendering: pixelated; }
+  .talk {
+    position: absolute; left: 36px; right: 36px; bottom: 16px; min-height: 80px;
+    background: #f6ead2; color: #3b2416; font-size: 22px; line-height: 1.55;
+    padding: 18px 26px 16px; box-sizing: border-box;
+    box-shadow: 0 0 0 4px #3a2418, 0 0 0 8px #c8a878, 0 0 0 12px #3a2418, 6px 8px 0 12px rgba(20,8,20,.45);
+  }
+  .name {
+    position: absolute; left: 14px; top: -34px; padding: 4px 14px; font-size: 18px; color: #fff4dc;
+    background: #a8501e; box-shadow: 0 0 0 4px #3a2418;
+  }
+  .next { position: absolute; right: 18px; bottom: 10px; color: #a8501e; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="scene" width="160" height="90"></canvas>
+  <div class="talk"><div class="name">나</div><span id="line"></span><span class="next">▼</span></div>
+</div>
+<script src="../js/pixel_kit.js"></script>
+<script>
+/* 프롤로그 「할머니의 차고」 — 160×90칸, 1칸 = 6px
+   빛은 오른쪽 문틈의 노을에서 들어오므로, 물건은 좌우를 뒤집어 칠해 오른쪽 위에서 빛을 받게 함 */
+const W = 160, H = 90, FLOOR = 71, SH = 9;   // SH: 대사 상자에 가리지 않게 장면을 위로 올리는 칸 수
+const { O, ramp, mix, layer, put, rect, ellipse, roundBox, union, minus, paint } = PX;
+
+// 오른쪽 위에서 빛 받게 칠하기 (마스크를 좌우로 뒤집어 칠한 뒤 다시 뒤집어 붙임)
+function paintR(w, h, mask, rp, opt) {
+  const [c, g] = layer(w, h);
+  paint(g, w, h, (x, y) => mask(w - 1 - x, y), rp, opt);
+  const [c2, g2] = layer(w, h);
+  g2.translate(w, 0); g2.scale(-1, 1); g2.drawImage(c, 0, 0);
+  return c2;
+}
+const inPoly = (pts, x, y) => {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+};
+
+// ───────── 움직이지 않는 배경 (한 번만 그림) ─────────
+const [bg, b] = layer(W, H + SH);
+
+// 바깥 하늘 (크게 열린 셔터 너머)
+const DOOR = { x0: 114, x1: 157, y0: 10, y1: FLOOR };
+const sky = ['#57307e', '#7e3c8a', '#aa4686', '#d45c78', '#f07e6a', '#f89466', '#fcaa6a', '#fec078', '#ffd08a'];
+for (let y = DOOR.y0; y < DOOR.y1; y++) {
+  const t = (y - DOOR.y0 - 6) / (DOOR.y1 - DOOR.y0 - 20);
+  rect(b, DOOR.x0, y, DOOR.x1 - DOOR.x0, 1, sky[Math.max(0, Math.min(sky.length - 1, Math.floor(t * sky.length)))]);
+}
+// 지는 해
+for (let y = 0; y < H; y++) for (let x = DOOR.x0; x < DOOR.x1; x++) {
+  const d = Math.hypot(x + 0.5 - 138, y + 0.5 - 56);
+  if (d <= 7.5) put(b, x, y, d <= 5.5 ? '#fff4d6' : '#ffe0a0');
+}
+// 먼 동네 실루엣과 창문 불빛 · 전봇대
+const town = [[114, 60], [118, 57], [123, 59], [127, 54], [132, 58], [141, 55], [146, 59], [150, 56], [154, 60]];
+for (let x = DOOR.x0; x < DOOR.x1; x++) {
+  let top = 62; town.forEach(([tx, ty], i) => { const nx = (town[i + 1] || [999])[0]; if (x >= tx && x < nx) top = ty; });
+  rect(b, x, top, 1, FLOOR - top, '#6a3466');
+  if (x % 4 === 1 && top < 60) put(b, x, top + 2, '#ffd890');
+}
+rect(b, 150, 28, 1, 34, '#4a2a4e'); rect(b, 147, 31, 7, 1, '#4a2a4e');
+for (let x = DOOR.x0; x < DOOR.x1; x++) put(b, x, Math.round(31 + Math.sin((x - 114) / 40 * Math.PI) * 4), '#4a2a4e');
+rect(b, DOOR.x0, 64, DOOR.x1 - DOOR.x0, FLOOR - 64, '#5a2e5e');   // 골목 길
+
+// 차고 벽: 위는 골함석(세로 골 무늬 철판), 아래는 시멘트 블록
+const WAINS = 50;
+for (let y = 0; y < FLOOR; y++) for (let x = 0; x < W; x++) {
+  if (x >= DOOR.x0 && x < DOOR.x1 && y >= DOOR.y0) continue;
+  let col;
+  if (y < WAINS) {
+    const k = x % 4;
+    col = k === 0 ? '#3e3040' : k === 1 ? '#58465a' : '#4c3c4e';
+    if ((x * 5 + 3) % 31 < 2 && y > 8 && y < 8 + (x * 7) % 30) col = mix(col, '#7a4a3a', 0.35);   // 녹물 자국
+  } else {
+    const row = Math.floor((y - WAINS) / 5), off = row % 2 ? 6 : 0;
+    col = (y - WAINS) % 5 === 0 || (x + off) % 12 === 0 ? '#3a2c38' : '#4e4048';
+  }
+  put(b, x, y, col);
+}
+rect(b, 0, WAINS - 1, DOOR.x0, 1, '#2e2230');
+// 천장 철골
+rect(b, 0, 0, W, 3, '#2e2230'); rect(b, 0, 3, W, 1, '#4a3a4c');
+for (let x = 4; x < DOOR.x0; x += 22) { for (let i = 0; i < 6; i++) put(b, x + i, 3 + Math.floor(i / 2), '#2e2230'); }
+// 셔터 문틀 (철제 레일) + 위로 말려 올라간 셔터
+rect(b, DOOR.x0 - 3, DOOR.y0 - 4, 3, FLOOR - DOOR.y0 + 4, '#5a5262'); rect(b, DOOR.x0 - 1, DOOR.y0, 1, FLOOR - DOOR.y0, '#7a7282');
+rect(b, DOOR.x1, DOOR.y0 - 4, 3, FLOOR - DOOR.y0 + 4, '#5a5262');
+rect(b, DOOR.x0 - 3, DOOR.y0 - 5, DOOR.x1 - DOOR.x0 + 6, 5, '#4a4252'); rect(b, DOOR.x0 - 3, DOOR.y0 - 5, DOOR.x1 - DOOR.x0 + 6, 1, '#6a6272');
+for (let y = DOOR.y0; y < DOOR.y0 + 7; y++) rect(b, DOOR.x0, y, DOOR.x1 - DOOR.x0, 1, y % 2 ? '#7a6a7e' : '#9a8a9a');
+rect(b, DOOR.x0, DOOR.y0 + 7, DOOR.x1 - DOOR.x0, 1, O);
+rect(b, DOOR.x0 + 18, DOOR.y0 + 6, 6, 1, '#5a4a5e');   // 셔터 손잡이
+
+b.save(); b.translate(0, 6);   // 대사 상자 때문에 장면이 위로 올라가므로 벽 소품을 조금 내림
+// 왼쪽 벽: 공구 거는 판(구멍 뚫린 판) + 공구
+rect(b, 4, 9, 30, 20, '#7a5a42'); rect(b, 5, 10, 28, 18, '#9a7452');
+for (let y = 12; y < 27; y += 3) for (let x = 7; x < 32; x += 3) put(b, x, y, '#6a4a36');
+rect(b, 8, 12, 1, 9, '#a8aeb8'); rect(b, 7, 20, 3, 3, '#a8aeb8'); put(b, 8, 21, '#6a707a');                 // 렌치
+rect(b, 13, 12, 1, 8, '#7a4e30'); rect(b, 11, 12, 5, 2, '#8a9098');                                         // 망치
+rect(b, 19, 11, 1, 7, '#9aa0aa'); b.drawImage(paintR(5, 4, ellipse(2.5, 1.5, 2.2, 1.6), ramp('#b8bec8')), 17, 18);  // 국자
+rect(b, 25, 11, 1, 8, '#9aa0aa'); rect(b, 24, 19, 3, 3, '#8a9098');                                         // 뒤집개
+for (let i = 0; i < 7; i++) put(b, 29 + Math.round(Math.sin(i) * 1), 12 + i, '#c8604a');                    // 고무호스
+rect(b, 28, 19, 3, 2, '#c8604a');
+// 옛날 달력 (빛바랜 종이)
+rect(b, 101, 25, 12, 14, '#3a2418'); rect(b, 102, 26, 10, 12, '#d8c8a8'); rect(b, 102, 26, 10, 3, '#b8584a');
+for (let i = 0; i < 9; i++) put(b, 103 + (i % 3) * 3, 31 + Math.floor(i / 3) * 2, '#8a7a6a');
+// 천장 형광등 (꺼져 있음)
+rect(b, 62, -3, 1, 10, "#2e2230"); rect(b, 82, -3, 1, 10, "#2e2230");
+rect(b, 58, 7, 28, 2, '#5a5262'); rect(b, 59, 9, 26, 1, '#c8c0b0');
+b.restore();
+// 벽 선반: 페인트통 · 기름통
+rect(b, 88, 26, 22, 2, '#6a5262'); rect(b, 88, 28, 22, 1, '#3a2c38'); put(b, 90, 29, '#3a2c38'); put(b, 107, 29, '#3a2c38');
+[[89, 19, 5, 7, '#c8604a'], [95, 21, 4, 5, '#5a86c8'], [100, 18, 4, 8, '#d8a050'], [105, 22, 4, 4, '#7aa86a']].forEach(([x, y, w, h, c]) => {
+  b.drawImage(paintR(w + 2, h + 2, roundBox(1, 1, w, h, 0.5), ramp(c)), x - 1, y - 1);
+});
+
+// 바닥 (콘크리트 · 이음 줄 · 기름 얼룩 · 바랜 주차선)
+for (let y = FLOOR; y < H + SH; y++) for (let x = 0; x < W; x++) {
+  let col = (y - FLOOR) < 2 ? '#3a2834' : '#463240';
+  if ((x * 7 + y * 13) % 37 === 0) col = '#3e2c38';
+  const seam = Math.round(x + (y - FLOOR) * ((x - 80) / 40));   // 앞으로 퍼지는 이음 줄
+  if (seam % 40 === 0 && y > FLOOR + 2) col = '#3a2834';
+  put(b, x, y, col);
+}
+rect(b, 0, FLOOR, W, 1, '#2e1c28');
+[[44, FLOOR + 6, 9, 2], [70, FLOOR + 9, 5, 1.4], [30, FLOOR + 12, 4, 1]].forEach(([cx, cy, rx, ry]) => {
+  for (let y = -3; y <= 3; y++) for (let x = -rx - 1; x <= rx + 1; x++) if ((x / rx) ** 2 + (y / ry) ** 2 <= 1) put(b, cx + x, cy + y, '#33232f');
+});
+for (let x = 4; x < 108; x++) if (x % 9 < 6) put(b, x, FLOOR + 16, '#6a5a4e');   // 바랜 노란 주차선
+
+// 왼쪽 구석: 쌓아 둔 타이어
+[0, 1, 2].forEach((i) => {
+  const ty = FLOOR - 5 - i * 5;
+  b.drawImage(paintR(16, 6, roundBox(1, 1, 14, 4, 2), ramp('#5a4a5e')), -2, ty);
+  rect(b, 0, ty + 3, 12, 1, '#2a1c26'); rect(b, 2, ty + 1, 8, 1, '#7a6a7e');
+});
+
+// ───────── 할머니의 붕어빵 트럭 (옆모습 · 왼쪽이 앞 운전석, 오른쪽이 주방 칸) ─────────
+// 86×52칸. 바퀴 아래 끝이 52번째 줄
+const truck = (() => {
+  const w = 86, h = 52, [c, g] = layer(w, h);
+  const CREAM = '#e8d8b4', R = ramp(CREAM);
+  // 앞 운전석: 위가 둥근 캡 + 앞으로 살짝 나온 코
+  const cab = union(roundBox(4, 17, 25, 27, 5), roundBox(1, 29, 12, 15, 2));
+  // 뒤 주방 칸: 운전석보다 높은 네모 상자
+  const box = roundBox(27, 9, 57, 35, 2);
+  g.drawImage(paintR(w, h, union(cab, box), R), 0, 0);
+  // 운전석과 주방 칸 사이 이음매
+  for (let y = 18; y < 43; y++) put(g, 28, y, R.s);
+  // 앞유리 (비스듬한 앞면) + 옆 창문
+  const glass = ramp('#6a5a7e');
+  for (let y = 20; y < 29; y++) for (let x = 5; x < 11; x++) if (x >= 5 + Math.floor((29 - y) * 0.35)) put(g, x, y, y < 23 ? glass.l : glass.s);
+  g.drawImage(paintR(15, 11, roundBox(1, 1, 13, 9, 1), glass, { invert: true }), 12, 19);
+  put(g, 22, 21, '#d8cce8'); put(g, 21, 22, '#d8cce8'); put(g, 20, 23, '#d8cce8');   // 창에 비친 노을빛
+  put(g, 23, 21, '#f0b8a0');
+  // 운전석 문 (문틈 선 · 손잡이) + 사이드 미러
+  for (let y = 19; y < 42; y++) put(g, 11, y, R.s);
+  for (let x = 11; x < 28; x++) put(g, x, 41, R.s);
+  rect(g, 23, 31, 3, 1, '#8a7a7e'); put(g, 23, 32, R.d);
+  rect(g, 1, 22, 2, 4, '#5a4a52'); put(g, 3, 24, '#5a4a52');
+  // 앞 범퍼 · 헤드라이트 · 방향등
+  g.drawImage(paintR(5, 5, ellipse(2.5, 2.5, 2, 2), ramp('#ffe6a0')), 1, 31);
+  rect(g, 1, 36, 2, 1, '#e8a040');
+  rect(g, 0, 40, 14, 3, '#9a92a2'); rect(g, 0, 40, 14, 1, '#c8c0cc'); rect(g, 0, 42, 14, 1, '#6a6070');
+  // 주방 칸: 아래 빨간 띠 (빛바램)
+  for (let x = 28; x < 84; x++) { put(g, x, 36, '#b8583e'); put(g, x, 37, '#9a4a38'); }
+  for (let x = 5; x < 27; x++) { put(g, x, 36, '#b8583e'); put(g, x, 37, '#9a4a38'); }
+  // 판매 창: 차양 + 어두운 안쪽 + 선반
+  g.drawImage(paintR(42, 16, roundBox(1, 1, 40, 14, 1), ramp('#3e2c3a'), { invert: true }), 33, 17);
+  for (let x = 32; x < 76; x++) for (let y = 13; y < 17; y++) put(g, x, y, Math.floor((x - 32) / 4) % 2 ? '#efe2c2' : '#c8604a');
+  for (let x = 32; x < 76; x++) put(g, x, 12, O);
+  for (let x = 32; x < 76; x++) { const k = (x - 32) % 4; if (k === 1 || k === 2) put(g, x, 17, Math.floor((x - 32) / 4) % 2 ? '#c8b894' : '#a84e3e'); }  // 차양 물결 끝
+  for (let x = 32; x < 76; x++) put(g, x, 16, '#3a2418');
+  // 창 안쪽: 꺼진 백열등과 붕어빵 틀
+  rect(g, 44, 18, 1, 2, '#2e1c28'); rect(g, 43, 20, 3, 2, '#8a7a6a');
+  rect(g, 36, 27, 36, 2, '#5a4a52'); for (let k = 0; k < 4; k++) rect(g, 38 + k * 8, 26, 5, 1, '#7a6a72');
+  // 판매대 선반 (창 아래로 튀어나옴)
+  rect(g, 32, 31, 44, 2, '#b89470'); rect(g, 32, 31, 44, 1, '#d8b890'); rect(g, 32, 33, 44, 1, '#6a4a3a');
+  // 뒷문 이음매 · 미등
+  for (let y = 11; y < 42; y++) put(g, 79, y, R.s);
+  rect(g, 82, 33, 2, 3, '#c8483a'); put(g, 82, 33, '#f07a6a');
+  // 빛바랜 얼룩 몇 군데
+  [[34, 40], [35, 40], [60, 39], [61, 40], [16, 38], [70, 10], [71, 10]].forEach(([x, y]) => put(g, x, y, mix(CREAM, '#a8886a', 0.45)));
+  // 지붕 간판 (붕어빵 그림 + 글씨 자리) + 받침대
+  rect(g, 42, 7, 2, 3, O); rect(g, 68, 7, 2, 3, O);
+  g.drawImage(paintR(34, 10, roundBox(1, 1, 32, 8, 2), ramp('#c8603e')), 39, 0);
+  const fish = PX.fishBread('#e0a040');
+  g.drawImage(fish, 0, 0, 34, 22, 42, 1, 15, 9);
+  rect(g, 59, 3, 8, 1, '#f6e2b0'); rect(g, 59, 5, 6, 1, '#f6e2b0');
+  // 차 밑 (어두운 차대) · 가스통
+  rect(g, 6, 43, 76, 3, '#2a1c26');
+  g.drawImage(paintR(12, 6, roundBox(1, 1, 10, 4, 2), ramp('#9aa0aa')), 40, 41);
+  // 바퀴 집(어두운 홈) + 바퀴
+  [[18, 45], [69, 45]].forEach(([cx, cy]) => {
+    for (let y = cy - 9; y <= cy; y++) for (let x = cx - 9; x <= cx + 9; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= 8.5) put(g, x, y, '#2a1c26');
+    g.drawImage(paintR(14, 14, ellipse(7, 7, 6.5, 6.5), ramp('#3e3242')), cx - 7, cy - 7);
+    g.drawImage(paintR(8, 8, ellipse(4, 4, 3, 3), ramp('#a8a0b0')), cx - 4, cy - 4);
+    put(g, cx, cy, '#5a5262');
+  });
+  return c;
+})();
+
+// 작업대 + 레시피 수첩 + 옛날 사진
+const bench = (() => {
+  const w = 26, h = 20, [c, g] = layer(w, h);
+  g.drawImage(paintR(w, 6, roundBox(1, 1, 24, 4, 1), ramp('#8a5a3a')), 0, 8);
+  rect(g, 3, 13, 2, 7, '#5a3a2a'); rect(g, 21, 13, 2, 7, '#5a3a2a'); rect(g, 3, 16, 20, 1, '#4a2e24');
+  // 수첩 (빨간 천 표지, 크림색 이름표)
+  g.drawImage(paintR(12, 5, roundBox(1, 1, 10, 3, 0.5), ramp('#b8483a')), 3, 5);
+  rect(g, 4, 8, 10, 1, '#f0e0c0');                 // 종이 두께
+  rect(g, 6, 6, 4, 1, '#f6e8c8');                  // 이름표
+  put(g, 12, 5, '#e8c878');                        // 책갈피 끈
+  put(g, 12, 4, '#e8c878');
+  // 옛날 사진 액자 (세워 둠)
+  g.drawImage(paintR(9, 9, roundBox(1, 1, 7, 7, 0.5), ramp('#7a4e30')), 16, 0);
+  rect(g, 18, 2, 5, 5, '#d8b890');                 // 빛바랜 사진
+  rect(g, 18, 5, 5, 2, '#c8a07a');                 // 사진 속 트럭
+  put(g, 19, 3, '#8a6a50'); put(g, 19, 4, '#a07a5a');  // 사진 속 할머니
+  put(g, 21, 4, '#8a6a50');                        // 사진 속 아이
+  rect(g, 20, 9, 1, 1, '#5a3a2a');
+  return c;
+})();
+
+// 나무 상자 (고양이 자리)
+const crate = paintR(14, 10, roundBox(1, 1, 12, 8, 0.5), ramp('#7a5236'));
+
+// ───────── 빛줄기 마스크 (문에서 왼쪽 아래로) ─────────
+const BEAM = [[DOOR.x0, DOOR.y0 + 8], [DOOR.x0, FLOOR], [98, H + SH], [56, H + SH], [66, 58]];
+const beamMask = [];
+for (let y = 0; y < H + SH; y++) for (let x = 0; x < DOOR.x0; x++) if (inPoly(BEAM, x + 0.5, y + 0.5)) beamMask.push([x, y]);
+
+// 모서리를 어둡게 (조용한 분위기) — 3단계로 끊어서 도트 느낌 유지
+const vignette = [];
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  const d = Math.hypot((x - 92) / 92, (y - 46) / 58);
+  const lv = d > 1.15 ? 3 : d > 1.0 ? 2 : d > 0.88 ? 1 : 0;
+  if (lv) vignette.push([x, y, lv]);
+}
+
+// 주인공 (뒤쪽에서 작업대를 바라봄) · 고양이 "노을이"
+const hero = PX.character({ hairStyle: 'short', hair: '#4a2e2a', top: '#d88a48', pants: '#3e3a5c', skin: '#f8cf98' });
+const heroBreath = PX.character({ hairStyle: 'short', hair: '#4a2e2a', top: '#d88a48', pants: '#3e3a5c', skin: '#f8cf98', frame: 1 });
+
+function drawCat(g, x, y, tick) {
+  // 앉은 고양이 실루엣, 문 쪽(오른쪽)에 노을빛 테두리
+  const m = union(ellipse(4.5, 6.5, 3.6, 3.2), ellipse(5, 2.6, 2.4, 2.2));
+  const ear = (px, py) => (px === 3 && py === 0) || (px === 6 && py === 0);
+  const body = (px, py) => m(px, py) || ear(px, py);
+  for (let py = 0; py < 10; py++) for (let px = 0; px < 9; px++) {
+    if (!body(px, py)) continue;
+    const rim = !body(px + 1, py) || !body(px, py - 1);
+    put(g, x + px, y + py, rim ? '#e8905a' : '#2e1e2a');
+  }
+  put(g, x + 6, y + 2, '#ffd068');     // 눈 하나가 노을빛에 반짝
+  // 꼬리 (천천히 살랑)
+  const sway = [0, 1, 1, 0, -1, -1][Math.floor(tick / 18) % 6];
+  [[0, 8], [-1, 7], [-2, 6 + sway], [-2, 5 + sway]].forEach(([dx, dy]) => put(g, x + 1 + dx, y + dy, '#2e1e2a'));
+}
+
+// 먼지 (빛줄기 속에서 천천히 떠다님)
+const motes = Array.from({ length: 26 }, (_, i) => ({ x: 66 + Math.random() * 48, y: 20 + Math.random() * 60, s: 0.02 + Math.random() * 0.04, p: Math.random() * 6.28 }));
+
+// ───────── 매 프레임 ─────────
+const cv = document.getElementById('scene'), ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+let tick = 0;
+function frame() {
+  tick++;
+  ctx.save(); ctx.translate(0, -SH);
+  ctx.drawImage(bg, 0, 0);
+  // 트럭 · 천 · 그림자
+  PX.groundShadow(ctx, 57, FLOOR + 2, 44, 2.2);
+  ctx.drawImage(truck, 14, FLOOR + 2 - 52);
+  PX.groundShadow(ctx, 123, FLOOR + 1, 12, 1.4);
+  ctx.drawImage(bench, 110, 52);
+  ctx.drawImage(crate, 140, 62);
+  drawCat(ctx, 142, 53, tick);
+  PX.groundShadow(ctx, 104, FLOOR + 1, 5, 1);
+  ctx.drawImage(Math.floor(tick / 40) % 2 ? heroBreath : hero, 98, 54);
+
+  // 빛줄기: 살짝 일렁이게 (3단계 밝기)
+  const pulse = 0.2 + Math.sin(tick / 50) * 0.02;
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  ctx.fillStyle = `rgba(255,150,90,${pulse})`;
+  beamMask.forEach(([x, y]) => ctx.fillRect(x, y, 1, 1));
+  ctx.fillStyle = 'rgba(255,190,120,0.16)';
+  beamMask.forEach(([x, y]) => { if (y >= FLOOR) ctx.fillRect(x, y, 1, 1); });   // 바닥에 떨어진 빛
+  ctx.restore();
+
+  // 수첩 위 반짝임
+  const tw = Math.floor(tick / 12) % 8;
+  if (tw < 3) { const c = tw === 1 ? '#fffbea' : '#ffe6a0'; put(ctx, 119, 55, c); if (tw === 1) { put(ctx, 118, 55, "#ffe6a0"); put(ctx, 120, 55, "#ffe6a0"); put(ctx, 119, 54, "#ffe6a0"); put(ctx, 119, 56, "#ffe6a0"); } }
+
+  // 먼지
+  motes.forEach((m) => {
+    m.y -= m.s; m.x -= m.s * 0.6; if (m.y < 18) { m.y = 82; m.x = 66 + Math.random() * 48; }
+    const x = Math.round(m.x), y = Math.round(m.y);
+    if (!inPoly(BEAM, x + 0.5, y + 0.5)) return;
+    if (Math.sin(tick / 20 + m.p) > -0.2) put(ctx, x, y, Math.sin(tick / 9 + m.p) > 0.5 ? '#fff4d6' : '#ffd8a0');
+  });
+
+  ctx.restore();
+  // 모서리 어둡게
+  ctx.fillStyle = 'rgba(20,8,28,0.22)';
+  vignette.forEach(([x, y, lv]) => { for (let k = 0; k < lv; k++) ctx.fillRect(x, y, 1, 1); });
+  requestAnimationFrame(frame);
+}
+frame();
+
+// 대사 (한 글자씩)
+const lines = ['할머니의 트럭은… 그 여름 그대로였다.', '작업대 위에, 낡은 수첩 한 권이 놓여 있었다.'];
+let li = 0, ci = 0;
+const el = document.getElementById('line');
+function type() {
+  const s = lines[li];
+  if (ci <= s.length) { el.textContent = s.slice(0, ci++); setTimeout(type, 70); }
+  else setTimeout(() => { li = (li + 1) % lines.length; ci = 0; type(); }, 2600);
+}
+type();
+</script>
+</body>
+</html>

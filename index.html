@@ -6,9 +6,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="붕어빵 타이쿤" />
+  <meta name="apple-mobile-web-app-title" content="추억을 굽습니다" />
   <meta name="theme-color" content="#24174a" />
-  <title>노을빛 붕어빵 타이쿤</title>
+  <title>오늘도 추억을 굽습니다 — 노을빛 트럭 여행일기</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -87,12 +87,19 @@
   <script src="js/drive.js"></script>
   <script src="js/drive_art.js"></script>
   <script src="js/drive_cockpit.js"></script>
+  <script src="js/cab_art.js"></script>
   <script src="js/shop.js"></script>
   <script src="js/shop_art.js"></script>
+  <script src="js/fish_sprite.js"></script>
   <script src="js/cook_art.js"></script>
   <script src="js/night.js"></script>
   <script src="js/night_ui.js"></script>
   <script src="js/night_art.js"></script>
+  <script src="js/opening.js"></script>
+  <script src="js/cat_pixel.js"></script>
+  <script src="js/minigame.js"></script>
+  <script src="js/story_scenes.js"></script>
+  <script src="js/story.js"></script>
   <script>
     function fitGameToScreen() {
       const vp = document.getElementById('gameViewport');
@@ -112,6 +119,12 @@
       GameState.viewportWidth = dynamicW;
       GameState.viewportHeight = baseH;
       GameState.viewportScale = scale;
+      // 휴대폰처럼 화면이 작아 게임판이 많이 줄어들면, 작은 글자만 그만큼 키워서 읽기 쉽게 함
+      // (예: 배율 0.65 → 글자 1.35배 / PC처럼 배율이 1 이상이면 그대로)
+      const fs = Math.min(1.35, Math.max(1, 0.88 / scale));
+      document.documentElement.style.setProperty('--fs', fs.toFixed(3));
+      // 내용이 꽉 찬 화면(밤 정산 영수증 등)은 조금만 키움
+      document.documentElement.style.setProperty('--fs-tight', Math.min(fs, 1.12).toFixed(3));
     }
 
     window.addEventListener('resize', fitGameToScreen);

@@ -56,61 +56,167 @@ const CookArt = {
     const pts = frame ? [[8, 3], [9, 2], [9, 1], [22, 4], [23, 3], [22, 2], [15, 2], [16, 1]] : [[9, 3], [8, 2], [8, 1], [23, 4], [22, 3], [23, 2], [16, 2], [15, 1]];
     pts.forEach(([x, y], i) => { if (heavy || i < 6) this.px(g, x, y, c); });
   },
+  big(g, on, fn) { if (!on) return fn(); g.save(); g.scale(2, 2); fn(); g.restore(); },
   sparkle(g, x, y) {
     const c = '#fffbe6';
     this.px(g, x, y, c); this.px(g, x - 1, y, c); this.px(g, x + 1, y, c); this.px(g, x, y - 1, c); this.px(g, x, y + 1, c);
   },
 
-  /* ---------------- 🐟 붕어빵 ---------------- */
-  fishMask(dx, dy) {
-    return (x, y) => {
-      x -= dx; y -= dy;
-      const body = ((x - 13) / 11) ** 2 + ((y - 10) / 7.5) ** 2 <= 1;
-      const tail = x >= 22 && x <= 30 && Math.abs(y - 10) <= 1.5 + (x - 22) * 0.8 && !(x >= 29 && Math.abs(y - 10) < 2);
-      const fin = x >= 11 && x <= 19 && y >= 1 && y <= 3 && y >= 1 + Math.abs(x - 15) * 0.55;
-      return body || tail || fin;
-    };
+  /* ---------------- 🐟 붕어빵 (고해상도 68×48 · 화면에는 34×24 칸 크기로 보임) ----------------
+     참고: 노릇한 황금색 · 둥근 눈 테두리 · 반달 비늘 · 지느러미 결 · 가장자리 바삭한 날개
+     빛은 왼쪽 위 → 홈(눌린 선)은 위쪽이 어둡고, 바로 오른쪽 아래가 빛을 받아 밝게 */
+  FW: 84, FH: 53, OY: 2,          // 아이콘용 크기 (붕어 도트 80×49 + 여백)
+  PW: 112, PLATE: 92,             // 조리대 그림 가로(판 92 + 손잡이 20) · 무쇠 판 가로
+  plateW(g) { return Math.min(g.canvas.width, this.PLATE); },
+  ox(g) { return Math.floor((this.plateW(g) - FISH_SPRITE.W) / 2); },
+  hash(x, y, s) { let h = (x * 374761393 + y * 668265263 + (s || 0) * 1442695041) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; },
+  // ===== 붕어 모양: 사용자가 직접 그린 도트(js/fish_sprite.js)를 한 칸도 바꾸지 않고 그대로 사용 =====
+  _sprGrid: null,
+  sprGrid() {
+    if (!this._sprGrid) {
+      const W = FISH_SPRITE.W, H = FISH_SPRITE.H, a = new Int8Array(W * H).fill(-1);
+      FISH_SPRITE.ROWS.forEach((row, y) => { for (let x = 0; x < W; x++) { const ch = row[x]; if (ch && ch !== '.') a[y * W + x] = parseInt(ch, 36); } });
+      this._sprGrid = { W, H, a };
+    }
+    return this._sprGrid;
   },
-  drawCavity(g, mask) {
-    this.shape(g, mask, { b: '#2e2428', s: '#221a1e', h: '#3e3236' }, { outline: '#6a5650', invert: true });
+  sprIdx(x, y) { const S = this.sprGrid(); return (x < 0 || y < 0 || x >= S.W || y >= S.H) ? -1 : S.a[y * S.W + x]; },
+  fishBodyMask() { return (x, y) => this.sprIdx(x, y) >= 0; },
+  fishEdge(px) {
+    const x = Math.floor(px), S = this.sprGrid();
+    let top = -1, bot = -1;
+    for (let y = 0; y < S.H; y++) if (this.sprIdx(x, y) >= 0) { if (top < 0) top = y; bot = y; }
+    return top < 0 ? null : { top, bot: bot + 1 };
+  },
+  fishCrustMask() { return () => false; },
+  inPoly(pts, x, y) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  },
+  // 굽기 단계별 색: 노릇(3)은 원본 그대로, 나머지는 원본 색을 덜 익은 반죽색 / 탄 갈색 쪽으로 옮김
+  _sprPals: {},
+  sprPalette(lv) {
+    if (this._sprPals[lv]) return this._sprPals[lv];
+    const T = { 0: ['#f8ecd2', 0.62], 1: ['#fbe4b2', 0.42], 2: ['#ffe0a0', 0.2], 3: null, 4: ['#9a4214', 0.32], 5: ['#3e1c0c', 0.6], 6: ['#160c08', 0.8] }[lv];
+    const pal = FISH_SPRITE.PAL.map((c, i) => {
+      if (!T) return c;
+      const light = lv <= 2, w = (light && i <= 1) ? T[1] * 0.35 : T[1];   // 덜 익어도 외곽선은 진하게 유지
+      return PX.mix(c, T[0], w);
+    });
+    return (this._sprPals[lv] = pal);
+  },
+  drawSprite(g, pal) {
+    const S = this.sprGrid();
+    for (let y = 0; y < S.H; y++) for (let x = 0; x < S.W; x++) { const i = S.a[y * S.W + x]; if (i >= 0) this.px(g, x, y, pal[i]); }
+  },
+  // 굽기 단계 색 → 5단 명암 (틀에 부은 반죽 윗면에 사용)
+  fishRamp(lv) {
+    const b = this.BAKE[lv].b;
+    if (lv >= 5) return { h: PX.mix(b, '#b0683e', 0.55), l: PX.mix(b, '#8a4a2a', 0.45), b, s: PX.mix(b, '#1a0c08', 0.35), d: PX.mix(b, '#0e0604', 0.55) };
+    return { h: PX.mix(b, '#ffe8a8', 0.55), l: PX.mix(b, '#ffd68a', 0.35), b, s: PX.mix(b, '#7a3210', 0.25), d: PX.mix(b, '#4a1c0c', 0.45) };
+  },
+  fishOutline(lv) { return lv >= 5 ? '#2a140a' : (lv === 4 ? '#5a2a10' : '#7d3b1b'); },
+  // 빈 틀 바닥에 희미하게 새겨진 붕어 (원본 도트의 밝기만 따서 쇠 색으로)
+  fishDetails(g, R) {
+    const map = (i) => (i <= 1 ? R.d : i <= 4 ? R.s : i <= 8 ? R.b : i <= 13 ? R.l : R.h);
+    this.drawSprite(g, FISH_SPRITE.PAL.map((_, i) => map(i)));
+  },
+  ridge(g, inside, x, y, R) { if (inside(x, y)) this.px(g, x, y, R.s); },
+  groove(g, inside, x, y, R) { if (inside(x, y)) this.px(g, x, y, R.s); },
+  // 무쇠 틀 한 판 (칸마다 하나) — 둥근 모서리 · 왼쪽 위 빛 · 네 귀퉁이 볼트 · 그을린 얼룩
+  drawIronPlate(g) {
+    const W = this.plateW(g), H = g.canvas.height, CW = g.canvas.width;
+    // 옆으로 뻗은 손잡이: 쇠막대 + 나무 손잡이 (틀을 뒤집을 때 잡는 곳)
+    if (CW > W) {
+      const cy = Math.floor(H / 2) - 2;
+      PX.paint(g, CW, H, (x, y) => x >= W - 2 && x < W + 9 && y >= cy && y < cy + 4, { h: '#d8d8e0', l: '#b0b0bc', b: '#8a8a96', s: '#62626e', d: '#44444e' }, { outline: '#1e161a' });
+      PX.paint(g, CW, H, PX.roundBox(W + 8, cy - 2, CW - W - 9, 8, 3), PX.ramp('#8a5232'), { outline: '#1e161a' });
+      for (let x = W + 11; x < CW - 3; x += 3) this.px(g, x, cy + 3, PX.ramp('#8a5232').s);
+    }
+    const iron = { h: '#8a7e86', l: '#6e626a', b: '#554a52', s: '#43383f', d: '#2e262c' };
+    PX.paint(g, W, H, PX.roundBox(1, 1, W - 2, H - 2, 6), iron, { outline: '#1e161a' });
+    for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+      const h = this.hash(x, y, 11);
+      if (h < 0.035) this.px(g, x, y, iron.l); else if (h > 0.96) this.px(g, x, y, iron.s);
+    }
+    // 반죽이 닿는 자리 둘레의 그을린 기름 자국
+    const body = this.fishBodyMask();
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const bx = x - this.ox(g), by = y - this.OY;
+      if (body(bx, by)) continue;
+      let near = false;
+      for (let d = 1; d <= 3 && !near; d++) near = body(bx - d, by) || body(bx + d, by) || body(bx, by - d) || body(bx, by + d);
+      if (near && x > 2 && y > 2 && x < W - 3 && y < H - 3 && this.hash(x, y, 12) > 0.35) this.px(g, x, y, '#3a3036');
+    }
+    // 네 귀퉁이 볼트
+    [[6, 6], [W - 8, 6], [6, H - 8], [W - 8, H - 8]].forEach(([x, y]) => {
+      this.px(g, x, y, '#b0a4aa'); this.px(g, x + 1, y, '#8a7e86'); this.px(g, x, y + 1, '#8a7e86'); this.px(g, x + 1, y + 1, '#2e262c');
+    });
+  },
+  drawFishCavity(g, engraved) {
+    this.drawIronPlate(g);
+    g.save(); g.translate(this.ox(g), this.OY);
+    const body = this.fishBodyMask();
+    const grow = (x, y) => body(x, y) || body(x - 1, y) || body(x + 1, y) || body(x, y - 1) || body(x, y + 1);
+    PX.paint(g, this.FW, this.FH, grow, { h: '#4a3e42', l: '#3e3236', b: '#2e2428', s: '#221a1e', d: '#18121a' }, { outline: '#241a1e', invert: true });
+    // 틀 가장자리 위쪽 테두리가 빛을 받아 반짝 (오목한 홈의 아래·오른쪽 벽)
+    for (let y = 1; y < this.FH - 1; y++) for (let x = 1; x < this.FW - 1; x++) {
+      if (grow(x, y) || !grow(x - 1, y - 1)) continue;
+      if (!grow(x - 1, y) && !grow(x, y - 1)) continue;
+      this.px(g, x, y, '#6a5e64');
+    }
+    if (engraved) {
+      // 빈 틀 바닥에 새겨진 붕어 무늬 (희미하게)
+      const R = { h: '#4a3e44', l: '#463a40', b: '#2e2428', s: '#1c1418', d: '#140e12' };
+      this.fishDetails(g, R, 0);
+    }
+    g.restore();
   },
   drawFish(g, side, lv, filling, opts) {
     const o = opts || {};
-    const dx = 1, dy = 3;
-    const mask = this.fishMask(dx, dy);
-    if (!o.noCavity) this.drawCavity(g, this.fishMask(dx, dy));
-    const pal = this.BAKE[lv];
-    this.shape(g, mask, pal, { outline: o.noCavity ? this.OUT : null });
-    if (side === 'A') {
-      // 반죽 위 거품
-      if (lv <= 1) [[8, 8], [17, 7], [20, 12], [11, 14]].forEach(([x, y]) => this.px(g, x + dx, y + dy, pal.h));
-      if (filling) {
-        const fc = this.FILL[filling] || '#5a2018';
-        for (let y = 8; y <= 12; y++) for (let x = 10; x <= 17; x++) {
-          if (((x - 13.5) / 3.8) ** 2 + ((y - 10) / 2.4) ** 2 <= 1) this.px(g, x + dx, y + dy, fc);
-        }
-        this.px(g, 12 + dx, 9 + dy, 'rgba(255,255,255,0.45)');
-      }
+    const W = FISH_SPRITE.W, H = FISH_SPRITE.H;
+    if (!o.noCavity) this.drawFishCavity(g, false);
+    g.save(); g.translate(this.ox(g), this.OY);
+    const R = this.fishRamp(lv);
+    const body = this.fishBodyMask();
+    if (side === 'B') {
+      // 노릇하게 구운 면: 직접 그린 붕어빵 도트 그대로 (굽기 단계에 따라 색만 바뀜)
+      this.drawSprite(g, this.sprPalette(lv));
     } else {
-      // 뒤집힌 앞면: 눈·입·아가미·비늘·꼬리 결
-      const dk = lv >= 5 ? '#1a0e08' : pal.s;
-      // 눈: 검은 눈동자 대신 틀에 눌려 생긴 동그란 볼록 자국 (스타일 가이드의 붕어빵과 같게)
-      [[5, 7, dk], [6, 7, dk], [4, 8, dk], [5, 8, pal.h], [6, 8, pal.b], [7, 8, dk], [5, 9, dk], [6, 9, dk]].forEach(([x, y, c]) => this.px(g, x + dx, y + dy, c));
-      this.px(g, 3 + dx, 11 + dy, dk); this.px(g, 4 + dx, 11 + dy, dk);
-      for (let y = 6; y <= 14; y++) this.px(g, 9 + dx + (Math.abs(y - 10) > 2 ? 1 : 0), y + dy, dk);
-      for (let y = 7; y <= 13; y += 3) for (let x = 12; x <= 20; x += 3) {
-        this.px(g, x + dx, y + dy, dk); this.px(g, x + 1 + dx, y + 1 + dy, dk); this.px(g, x + 2 + dx, y + dy, dk);
+      // 틀에 부은 반죽 윗면: 붕어 모양 반죽 + 보글보글 거품 + 가운데 속재료
+      PX.paint(g, W, H, body, R, { outline: null });
+      if (o.noCavity) {
+        const OUT = this.fishOutline(lv);
+        for (let y = -1; y <= H; y++) for (let x = -1; x <= W; x++) if (!body(x, y) && (body(x - 1, y) || body(x + 1, y) || body(x, y - 1) || body(x, y + 1))) this.px(g, x, y, OUT);
       }
-      [[24, 8], [26, 7], [24, 12], [26, 13], [28, 6], [28, 14]].forEach(([x, y]) => this.px(g, x + dx, y + dy, dk));
+      const bub = lv <= 1 ? [[19, 20], [40, 16], [48, 31], [26, 35], [33, 24], [14, 30], [58, 26]] : [[21, 18], [47, 33]];
+      bub.forEach(([x, y]) => { this.px(g, x, y, R.h); this.px(g, x + 1, y, R.l); this.px(g, x, y + 1, R.l); this.px(g, x + 1, y + 1, R.s); });
+      if (filling) {
+        const fc = this.FILL[filling] || '#5a2018', fr = PX.ramp(fc);
+        for (let y = 16; y <= 36; y++) for (let x = 22; x <= 48; x++) {
+          const d = ((x + 0.5 - 35) / 10.5) ** 2 + ((y + 0.5 - 26) / 6.5) ** 2;
+          if (d > 1) continue;
+          if (this.hash(x, y, 4) > 0.8 && d > 0.75) continue;
+          this.px(g, x, y, d > 0.7 ? fr.s : (x + y < 58 ? fr.l : fr.b));
+        }
+        [[30, 22], [31, 22], [30, 23]].forEach(([x, y]) => this.px(g, x, y, 'rgba(255,255,255,0.5)'));
+      }
     }
     if (o.bite) {
-      const fc = this.FILL[o.bite] || '#5a2018';
-      for (let y = 4; y <= 12; y++) for (let x = 0; x <= 6; x++) {
-        const d = ((x - 1) ** 2 + (y - 8) ** 2);
-        if (d <= 10) g.clearRect(x + dx, y + dy, 1, 1);
-        else if (d <= 16 && mask(x + dx, y + dy)) this.px(g, x + dx, y + dy, fc);
+      // 등 뒤쪽을 한 입 베어 문 자국 + 속재료 (그린 얼굴은 그대로 보이게)
+      const fc = this.FILL[o.bite] || '#5a2018', fr = PX.ramp(fc), OUT = this.fishOutline(lv), pal = this.sprPalette(lv);
+      for (let y = 0; y <= 36; y++) for (let x = 34; x <= 80; x++) {
+        const d = Math.hypot(x + 0.5 - 61, y + 0.5 - 1);
+        if (d <= 14) g.clearRect(x, y, 1, 1);
+        else if (d <= 15 && body(x, y)) this.px(g, x, y, OUT);
+        else if (d <= 19.5 && body(x, y)) this.px(g, x, y, d <= 18.2 ? (d <= 16.6 ? fr.l : fr.b) : pal[15]);
       }
     }
+    g.restore();
   },
 
   /* ---------------- 🐙 타코야끼 ---------------- */
@@ -162,33 +268,81 @@ const CookArt = {
     if (!o.noCavity) [[4, 21], [29, 12], [6, 9]].forEach(([x, y]) => this.px(g, x, y, '#4a4a54'));
   },
 
-  /* ---------------- 🍢 어묵 트레이 ---------------- */
+  /* ---------------- 🍢 어묵 통 (하나의 큰 스테인리스 통 + 육수, 칸마다 꼬치만) ---------------- */
+  // 통 전체 그림: 조리대 크기에 맞춰 한 장으로 (w×h 칸)
+  drawOdengPot(g, w, h) {
+    const R = (x, y, ww, hh, c) => this.rect(g, x, y, ww, hh, c);
+    // 스테인리스 테두리 (두툼하게, 위쪽이 빛을 받음)
+    R(0, 0, w, h, '#2e2a30');
+    R(1, 1, w - 2, h - 2, '#8a909a');
+    R(2, 2, w - 4, h - 4, '#c9ced6');
+    R(2, 2, w - 4, 1, '#eef1f5'); R(2, 2, 1, h - 4, '#e2e6ec');
+    R(3, h - 3, w - 5, 1, '#7c818c'); R(w - 3, 3, 1, h - 5, '#9aa0aa');
+    R(4, 4, w - 8, h - 8, '#6a707a');
+    // 육수 (위는 밝은 황금빛, 아래로 진한 갈색)
+    const bx = 5, by = 5, bw = w - 10, bh = h - 10;
+    const bands = ['#d49a52', '#c98c46', '#bd7e3c', '#b07134', '#a2652e', '#955a28', '#884f22'];
+    const BAY = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+      const pos = (y / bh) * (bands.length - 1), i = Math.min(bands.length - 2, Math.floor(pos)), t = pos - i;
+      R(bx + x, by + y, 1, 1, t * 16 > BAY[y % 4][x % 4] ? bands[i + 1] : bands[i]);
+    }
+    // 물결: 짧게 휘는 밝은 줄
+    for (let i = 0; i < Math.floor(bw * bh / 140); i++) {
+      const x = bx + Math.floor(this.hash(i, 1, 31) * (bw - 10)), y = by + 1 + Math.floor(this.hash(i, 2, 31) * (bh - 3));
+      const len = 4 + Math.floor(this.hash(i, 3, 31) * 6);
+      R(x, y, len, 1, 'rgba(255,224,170,0.45)'); R(x + 1, y - 1, len - 2, 1, 'rgba(255,236,196,0.25)');
+    }
+    // 송송 썬 파 · 고추 조금
+    for (let i = 0; i < Math.floor(bw * bh / 700); i++) {
+      const x = bx + 2 + Math.floor(this.hash(i, 5, 37) * (bw - 4)), y = by + 2 + Math.floor(this.hash(i, 6, 37) * (bh - 4));
+      if (this.hash(i, 7, 37) < 0.8) { R(x, y, 2, 1, '#5e8a34'); R(x, y - 1, 1, 1, '#9cc65a'); } else R(x, y, 1, 1, '#c8402a');
+    }
+    // 통 안쪽 위 가장자리 그늘
+    R(bx, by, bw, 2, 'rgba(50,24,8,0.35)');
+  },
+  // 칸 하나: 배경은 투명 (통 그림이 비침) — 꼬치 어묵 + 거품 + 김
   drawOdengCell(g, state, frame) {
-    // 스테인리스 칸 + 육수
-    this.rect(g, 1, 2, 32, 21, '#7c818c');
-    this.rect(g, 2, 3, 30, 19, '#c9ced6');
-    this.rect(g, 3, 5, 28, 16, '#b0703a');
-    this.rect(g, 3, 5, 28, 2, '#d0924e');
-    this.rect(g, 3, 17, 28, 4, '#97592a');
-    const bub = frame ? [[6, 8], [27, 13], [14, 18], [22, 9]] : [[8, 12], [25, 8], [11, 17], [19, 14]];
-    bub.forEach(([x, y]) => { this.px(g, x, y, '#e8b878'); this.px(g, x + 1, y, '#f2cc90'); });
+    const bub = frame ? [[5, 20], [28, 16], [17, 22]] : [[9, 18], [25, 21], [20, 17]];
+    bub.forEach(([x, y]) => { this.px(g, x, y, 'rgba(255,236,196,0.8)'); this.px(g, x + 1, y, 'rgba(255,224,170,0.5)'); });
     if (state === 'empty') return;
     const ready = state === 'ready';
-    // 꼬치 막대
-    for (let i = 0; i <= 20; i++) this.px(g, 6 + i, 21 - Math.round(i * 0.85), '#e0bb84');
-    // 지그재그로 접힌 어묵
-    const c = ready ? { b: '#dca462', s: '#b87a3a', h: '#f2c88a' } : { b: '#efd6a6', s: '#d4b47c', h: '#fbebc8' };
-    [[9, 14], [14, 10], [19, 6]].forEach(([x, y], k) => {
-      const w = 7, h = 5;
-      this.rect(g, x - 1, y - 1, w + 2, h + 2, this.OUT);
-      this.rect(g, x, y, w, h, c.b);
-      this.rect(g, x, y, w, 1, c.h);
-      this.rect(g, x, y + h - 1, w, 1, c.s);
-      if (k % 2) this.rect(g, x + 2, y + 2, 3, 1, c.s);
-    });
-    // 육수에 잠긴 부분
-    g.fillStyle = 'rgba(151,89,42,0.55)'; g.fillRect(3, 17, 28, 4);
-    if (ready) { this.px(g, 13 + frame, 3, 'rgba(255,255,255,0.8)'); this.px(g, 14, 2, 'rgba(255,255,255,0.8)'); this.px(g, 22 - frame, 2, 'rgba(255,255,255,0.8)'); }
+    // 꼬치 막대: 왼쪽 아래(육수 속) → 오른쪽 위로 비스듬히
+    const A = [3, 23], B = [31, 2], L = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    const ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L, nx = -uy, ny = ux;
+    const drawn = new Set(), P = (x, y, col) => { this.px(g, x, y, col); drawn.add(x + ',' + y); };
+    const OUTC = '#5a3016';
+    for (let s = 0; s <= L; s += 0.5) { const x = Math.round(A[0] + ux * s), y = Math.round(A[1] + uy * s); P(x, y + 1, OUTC); P(x, y, '#ead2a0'); }
+    // 아코디언처럼 접힌 어묵 띠 (막대를 따라 물결)
+    const c = ready ? { h: '#f2c486', l: '#dea464', b: '#c88a48', s: '#a06830' } : { h: '#f8e6c0', l: '#ecd09c', b: '#dcb87e', s: '#bc945a' };
+    const s0 = L * 0.18, s1 = L * 0.8;
+    const band = (x, y) => {
+      const dx = x + 0.5 - A[0], dy = y + 0.5 - A[1], s = dx * ux + dy * uy, d = dx * nx + dy * ny;
+      if (s < s0 || s > s1) return null;
+      const hw = 5 + Math.sin(s * 0.8) * 1.4;
+      return Math.abs(d) <= hw ? s : null;
+    };
+    for (let y = 0; y < 24; y++) for (let x = 0; x < 34; x++) {
+      const s = band(x, y);
+      if (s === null) {
+        if (band(x - 1, y) !== null || band(x + 1, y) !== null || band(x, y - 1) !== null || band(x, y + 1) !== null) P(x, y, OUTC);
+        continue;
+      }
+      const f = Math.sin(s * 0.8);
+      P(x, y, f > 0.6 ? c.h : f > 0 ? c.l : f > -0.6 ? c.b : c.s);
+    }
+    // 육수에 잠긴 아래쪽
+    g.fillStyle = 'rgba(160,96,44,0.66)';
+    drawn.forEach((k) => { const [x, y] = k.split(',').map(Number); if (y >= 19) g.fillRect(x, y, 1, 1); });
+    // 꼬치가 육수에 닿는 곳의 작은 물결
+    for (let x = 0; x < 34; x++) if (drawn.has(x + ',19') || drawn.has(x + ',20')) { this.px(g, x - 1, 19, 'rgba(255,224,170,0.6)'); this.px(g, x + 1, 19, 'rgba(255,224,170,0.6)'); }
+    // 다 익으면 모락모락 김
+    if (ready) {
+      [[13, 4], [20, 2], [26, 5]].forEach(([x, y], k) => {
+        const yy = y - ((frame + k) % 2);
+        g.fillStyle = 'rgba(255,255,255,0.7)'; g.fillRect(x, yy, 1, 2); g.fillRect(x + 1, yy - 2, 1, 2); g.fillRect(x, yy - 4, 1, 1);
+      });
+    }
   },
   drawOdengIcon(g) {
     // 꼬치 막대 (아래로 길게)
@@ -233,9 +387,9 @@ const CookArt = {
   },
 
   /* ---------------- 공통: 이미지 캐시 ---------------- */
-  img(key, drawFn) {
+  img(key, drawFn, w, h) {
     if (!this.cache[key]) {
-      const [c, g] = this.mk();
+      const [c, g] = this.mk(w, h);
       drawFn(g);
       this.cache[key] = c.toDataURL();
     }
@@ -244,14 +398,15 @@ const CookArt = {
 
   // 판매용 완성품 아이콘 (트레이·주문서·손님 말풍선 공용)
   foodIcon(key) {
+    const isFish = ['redbean', 'cream', 'pizza'].includes(key);
     return this.img('icon|' + key, (g) => {
-      if (['redbean', 'cream', 'pizza'].includes(key)) this.drawFish(g, 'B', 3, null, { noCavity: true, bite: key });
+      if (isFish) this.drawFish(g, 'B', 3, null, { noCavity: true, bite: key });
       else if (key === 'octopus' || key === 'shrimp') this.drawTako(g, 'B', 3, null, { noCavity: true, topping: key });
       else if (key === 'odeng') this.drawOdengIcon(g);
       else if (key === 'hotteok') this.drawHotteok(g, 'B', 3, true, { noCavity: true, syrup: true });
       else if (['melon', 'straw', 'choco'].includes(key)) this.drawBingsu(g, 'ready', 100, key);
       else if (key === 'icecream') this.drawCone(g, 'ready', 100);
-    });
+    }, isFish ? this.FW : 0, isFish ? this.FH : 0);
   },
   imgEl(key) {
     this._imgEls = this._imgEls || {};
@@ -317,7 +472,21 @@ const CookArt = {
     const grid = body.querySelector('.grid-2x4');
     if (grid) grid.classList.add('cook-grid', theme);
     // 조리 그림을 칸 크기에 맞는 정수 배율로 (도트가 고르게 보이도록)
-    if (grid && grid.firstElementChild) { const c = grid.firstElementChild; const k = Math.max(1, Math.floor(Math.min(c.clientWidth / 34, c.clientHeight / 24))); grid.style.setProperty('--ck', k); }
+    if (grid && grid.firstElementChild) {
+      const c = grid.firstElementChild, fit = theme === 'st-bungeo' ? Math.min(c.clientWidth / (CookArt.PW / 2), c.clientHeight / (CookArt.FH / 2)) : Math.min(c.clientWidth / 34, c.clientHeight / 24);
+      // 붕어빵 틀은 고해상도 무쇠 판이라 칸을 꽉 채움, 나머지는 정수 배율
+      const k = theme === 'st-bungeo' ? Math.max(1, fit * 0.97).toFixed(3) : Math.max(1, Math.floor(fit));
+      grid.style.setProperty('--ck', k);
+      // 어묵: 칸마다 따로가 아니라 하나의 큰 통 그림을 조리대 바닥에 깔기
+      if (theme === 'st-odeng') {
+        const pw = Math.ceil(grid.clientWidth / k), ph = Math.ceil(grid.clientHeight / k);
+        const pc = document.createElement('canvas'); pc.width = pw; pc.height = ph;
+        CookArt.drawOdengPot(pc.getContext('2d'), pw, ph);
+        grid.style.backgroundImage = `url(${pc.toDataURL()})`;
+        grid.style.backgroundSize = `${pw * k}px ${ph * k}px`;
+        grid.style.backgroundRepeat = 'no-repeat';
+      }
+    }
     // "💡 앞·뒤 모두 황금빛..." 같은 상시 안내 줄 숨기기
     Array.from(body.children).forEach((ch) => {
       if ((ch.textContent && ch.textContent.includes('💡')) || (ch.querySelector && ch.querySelector('img.pxi[alt="💡"]'))) ch.classList.add('cook-tip-hidden');
@@ -346,13 +515,13 @@ const CookArt = {
         key = `${kind}|empty`;
         fn = (g) => isTako
           ? CookArt.shape(g, (x, y) => (x - 17) ** 2 + (y - 14) ** 2 <= 81, { b: '#1e1b22', s: '#141217', h: '#2c2832' }, { outline: '#55505e' })
-          : CookArt.drawCavity(g, CookArt.fishMask(1, 3));
+          : CookArt.drawFishCavity(g, true);
       } else if (m.state === 'failed' || m.state === 'burnt') {
         const burnt = m.state === 'burnt';
         key = `${kind}|${m.state}|${fr}`;
         fn = (g) => {
           if (isTako) CookArt.drawTako(g, 'B', burnt ? 6 : 5, null); else CookArt.drawFish(g, 'B', burnt ? 6 : 5, null);
-          CookArt.smoke(g, fr, burnt);
+          CookArt.big(g, !isTako, () => CookArt.smoke(g, fr, burnt));
         };
         slotEl.classList.add(burnt ? 'mold-burnt' : 'mold-failed');
       } else {
@@ -364,12 +533,12 @@ const CookArt = {
         key = `${kind}|${side}|${lv}|${m.filling || ''}|${smoky ? fr : ''}|${spark ? 's' : ''}`;
         fn = (g) => {
           if (isTako) CookArt.drawTako(g, side, lv, m.filling); else CookArt.drawFish(g, side, lv, m.filling);
-          if (smoky) CookArt.smoke(g, fr, lv >= 5);
-          if (spark) CookArt.sparkle(g, isTako ? 24 : 21, 6);
+          if (smoky) CookArt.big(g, !isTako, () => CookArt.smoke(g, fr, lv >= 5));
+          if (spark) CookArt.big(g, !isTako, () => CookArt.sparkle(g, isTako ? 24 : 21, 6));
         };
         if (m.justFlipped) { m.justFlipped = false; slotEl.classList.add('flip-anim'); }
       }
-      CookArt.setImg(visEl, CookArt.img(key, fn));
+      CookArt.setImg(visEl, isTako ? CookArt.img(key, fn) : CookArt.img(key, fn, CookArt.PW, CookArt.FH));
     });
   };
 
@@ -531,15 +700,16 @@ const CookArt = {
     const box = document.getElementById('customerOrdersBox');
     if (!box) return;
     let html = '';
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < this.MAX_CUSTOMERS; i++) {
       const c = this.customers[i];
-      if (!c) { html += `<div class="ocard empty"><span>빈자리</span></div>`; continue; }
+      if (!c) { html += `<div class="ocard empty"><span>${i + 1}번 자리</span></div>`; continue; }
       const items = Object.keys(c.order).filter((k) => c.order[k] > 0).map((k) =>
         `<span class="oitem">${CookArt.foodImgTag(k, 'oico')}<b>×${c.order[k]}</b></span>`).join('');
       if (c.isGivingUp) {
         html += `<div class="ocard leaving" id="orderCard_${i}">
+          <em class="onum">${i + 1}</em>
           <div class="ocard-items">${items}</div>
-          <div class="ocard-tag" id="orderActionTag_${i}">재료가 없어 돌아가요</div>
+          <div class="ocard-tag" id="orderActionTag_${i}">돌아가요…</div>
           <span id="orderPatience_${i}" hidden></span>
         </div>`;
         continue;
@@ -547,9 +717,10 @@ const CookArt = {
       const ready = this.canFulfillOrder(c.order);
       const pat = Math.max(0, Math.ceil(c.patience));
       html += `<div class="ocard ${ready ? 'ready' : ''}" id="orderCard_${i}" onpointerdown="ShopScene.serveCustomer(${i})">
+        <em class="onum">${i + 1}</em>
         <div class="ocard-items">${items}</div>
         <div class="ocard-pat"><i id="orderPatience_${i}" class="${pat <= 35 ? 'low' : ''}" style="width:${pat}%"></i></div>
-        <div class="ocard-tag" id="orderActionTag_${i}">${ready ? '👆 터치해서 건네기' : '굽는 중...'}</div>
+        <div class="ocard-tag" id="orderActionTag_${i}">${ready ? '👆 건네기' : '준비 중…'}</div>
       </div>`;
     }
     box.innerHTML = html;
@@ -567,7 +738,7 @@ const CookArt = {
       const pat = Math.max(0, Math.ceil(c.patience));
       patEl.style.width = pat + '%';
       patEl.className = pat <= 35 ? 'low' : '';
-      tagEl.textContent = ready ? '👆 터치해서 건네기' : '굽는 중...';
+      tagEl.textContent = ready ? '👆 건네기' : '준비 중…';
     });
   };
 })();

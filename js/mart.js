@@ -246,11 +246,11 @@ const MartScene = {
 
     foot.innerHTML = `
       <div class="ui-card" style="padding:5px 7px; margin-bottom:6px; text-align:left;">
-        <div style="font-size:10px; color:var(--tx-gold); margin-bottom:3px; display:flex; justify-content:space-between;">
+        <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-gold); margin-bottom:3px; display:flex; justify-content:space-between;">
           <span>📦 내 냉장고 보유 재료 요약</span>
           <span style="color:var(--tx-cool);">(${GameState.isWarmSeason() ? '☀️하절기' : '❄️동절기'})</span>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:2px 8px; font-size:10px; color:var(--tx-sub);">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:2px 8px; font-size:calc(10px * var(--fs, 1)); color:var(--tx-sub);">
           <div style="display:flex; justify-content:space-between;"><span>🌾밀가루</span><strong>${sumG(rm.flour)}g</strong></div>
           <div style="display:flex; justify-content:space-between;"><span>🫘팥/🍮슈/🍕피자</span><strong>${sumG(rm.redbean)}/${sumG(rm.cream)}/${sumG(rm.pizza)}g</strong></div>
           <div style="display:flex; justify-content:space-between;"><span>🐙문어/🦐새우</span><strong>${sumG(rm.octopus)}/${sumG(rm.shrimp)}g</strong></div>
@@ -260,7 +260,7 @@ const MartScene = {
         </div>
       </div>
 
-      <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
+      <div style="display:flex; justify-content:space-between; font-size:calc(11px * var(--fs, 1)); margin-bottom:2px;">
         <span style="color:var(--tx-cool);">❄️ 트럭 냉장고 용량 (Lv.${GameState.truck.tier})</span>
         <strong style="color:${totalW > maxW ? 'var(--tx-bad)' : 'var(--tx-good)'};">
           ${curW}g ${cartW > 0 ? `(+카트 ${cartW}g)` : ''} / ${maxW}g
@@ -269,7 +269,7 @@ const MartScene = {
       <div class="fridge-gauge-bar">
         <div class="fridge-gauge-fill" style="width:${pct}%; background:${pct >= 95 ? 'var(--tx-bad)' : '#00b4d8'};"></div>
       </div>
-      <button class="pixel-btn green" style="width:100%; padding:7px; font-size:12px; margin-top:2px;"
+      <button class="pixel-btn green" style="width:100%; padding:7px; font-size:calc(12px * var(--fs, 1)); margin-top:2px;"
         onclick="MartScene.leaveMart()">
         🚪 장보기 완료! 조리실(5단계)로 이동 ▶
       </button>
@@ -325,7 +325,7 @@ const MartScene = {
         </div>
       </div>
 
-      <div style="margin-top:5px; font-size:11px; color:${this.atCheckout ? 'var(--tx-good)' : 'var(--tx-gold)'}; text-align:center;">
+      <div style="margin-top:5px; font-size:calc(11px * var(--fs, 1)); color:${this.atCheckout ? 'var(--tx-good)' : 'var(--tx-gold)'}; text-align:center;">
         ${statusMsg}
       </div>
     `;
@@ -968,7 +968,7 @@ const MartScene = {
 
     if (this.lowerTab === 'cart') {
       const listHTML = this.cart.length === 0
-        ? `<div style="color:var(--tx-sub); font-size:12px; text-align:center; padding:20px 6px; line-height:1.6;">
+        ? `<div style="color:var(--tx-sub); font-size:calc(12px * var(--fs, 1)); text-align:center; padding:20px 6px; line-height:1.6;">
              쇼핑카트가 비어 있습니다.<br/>
              진열대에서 물건을 담고 <strong style="color:var(--tx-good);">계산대 앞</strong>에서 결제한 뒤,<br/>
              <strong style="color:var(--tx-cool);">매장 맨 아래쪽 출구</strong>로 걸어 내려가면 나갑니다!
@@ -1024,11 +1024,11 @@ const MartScene = {
         return `
           <div class="resell-item-row ${canSell ? '' : 'empty'}">
             <div>
-              <div style="font-size:12px; color:var(--tx-main);">${it.name}</div>
-              <div style="font-size:10px; color:var(--tx-good);">냉장고 보유: ${curAmt}${unitSuffix}</div>
+              <div style="font-size:calc(12px * var(--fs, 1)); color:var(--tx-main);">${it.name}</div>
+              <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-good);">냉장고 보유: ${curAmt}${unitSuffix}</div>
             </div>
             <button class="pixel-btn ${canSell ? 'primary' : ''}"
-              style="font-size:11px; padding:5px 8px;"
+              style="font-size:calc(11px * var(--fs, 1)); padding:5px 8px;"
               ${canSell ? '' : 'disabled'}
               onclick="MartScene.resellMaterial('${it.key}','${it.grade}',${it.unit},${refund},'${it.name} ${it.unitStr}')">
               ${it.unitStr} 팔기 (+${refund}원)
@@ -1038,7 +1038,7 @@ const MartScene = {
       }).join('');
 
       body.innerHTML = `
-        <div style="font-size:11px; color:var(--tx-gold); margin-bottom:4px;">
+        <div style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-gold); margin-bottom:4px;">
           ♻️ 계절이 지난 재료도 언제든 당일 시세 <strong>25% 가격</strong>으로 되팔 수 있습니다.
         </div>
         <div class="resell-list-scroll">${rowsHTML}</div>

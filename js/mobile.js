@@ -16,7 +16,7 @@
     <div class="rotate-card">
       <div class="rotate-phone"><span></span></div>
       <div class="rotate-title">휴대폰을 가로로 돌려 주세요</div>
-      <div class="rotate-sub">노을빛 붕어빵 타이쿤은 가로 화면 전용이에요 🐟</div>
+      <div class="rotate-sub">「오늘도 추억을 굽습니다」는 가로 화면 전용이에요 🐟</div>
     </div>`;
   document.addEventListener('DOMContentLoaded', () => document.body.appendChild(overlay));
   const checkOrientation = () => {

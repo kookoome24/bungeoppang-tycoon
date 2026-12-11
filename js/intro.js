@@ -112,7 +112,7 @@ const IntroScene = {
         <canvas class="scene-canvas"></canvas>
         <div class="title-logo">
           <div class="sub">🍂 사계절 푸드트럭 경영 시뮬레이션 ❄️</div>
-          <h1>노을빛 붕어빵 타이쿤</h1>
+          <h1>오늘도 추억을 굽습니다</h1>
         </div>
         <div class="title-press">▼ 화면을 터치해서 시작 ▼</div>
       </div>
@@ -174,7 +174,7 @@ const IntroScene = {
         <canvas class="scene-canvas"></canvas>
         <div class="title-logo">
           <div class="sub">🍂 사계절 푸드트럭 경영 시뮬레이션 ❄️</div>
-          <h1>노을빛 붕어빵 타이쿤</h1>
+          <h1>오늘도 추억을 굽습니다</h1>
         </div>
         <div class="title-menu px-window">
           <div class="px-window-title">🚚 오늘도 장사를 시작해 볼까요?</div>
