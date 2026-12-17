@@ -1,10 +1,10 @@
 /* =========================================================
-   js/minigame.js — 손님 없는 한가한 때의 미니게임 2개 (7단계)
+   js/minigame.js — 장사 중 미니게임 2개 (7단계)
    1) 🧽 철판 청소: 붕어빵을 구울수록 철판에 그을음이 쌓이고(GameState.truck.soot),
       그을음이 많을수록 빵이 더 빨리 탐. 손가락으로 문질러 닦으면 깨끗해짐.
-   2) 🐱 동네 고양이: 손님이 없을 때 가끔 트럭 옆에 고양이가 찾아옴.
+   2) 🐱 동네 고양이: 장사 중 가끔 트럭 옆에 고양이가 찾아옴.
       눌러서 쓰다듬어 주면 2시간 동안 손님들이 덜 조급해함 (인내심 줄어드는 속도 ×0.7).
-   - 두 게임 모두 손님이 줄 서 있을 땐 시작할 수 없음 (게임 중 시간은 그대로 흐름)
+   - 두 게임 모두 손님이 있어도 할 수 있음 (게임 중 시간은 그대로 흐르니 손님이 기다림)
    ========================================================= */
 const MiniGames = (() => {
   const O = '#3b2416';
@@ -70,7 +70,6 @@ const MiniGames = (() => {
   }
 
   function openClean() {
-    if (!idle()) { SoundManager.playSFX('error'); say('🧽 손님이 없을 때 닦을 수 있어요!', '#ff9f1c'); return; }
     if (soot() < 3) { SoundManager.playSFX('click'); say('✨ 철판이 이미 반짝반짝해요!', '#80ed99'); return; }
     SoundManager.playSFX('click');
     const ov = openCard('mg-clean', '🧽 철판 닦기', `
@@ -95,11 +94,11 @@ const MiniGames = (() => {
 
     const cvs = document.getElementById('mgCleanCvs'), g = cvs.getContext('2d');
     const rub = (x, y, len) => {
-      const r = 8;
+      const r = 14;   // 수세미 크기 (크게 → 덜 문질러도 됨)
       for (let yy = Math.max(0, y - r | 0); yy < Math.min(PH, y + r + 1); yy++) for (let xx = Math.max(0, x - r | 0); xx < Math.min(PW, x + r + 1); xx++) {
         const d = Math.hypot(xx - x, yy - y) / r; if (d < 1) { const i = yy * PW + xx; G[i] = Math.max(0, G[i] - (0.05 + len * 0.012) * (1 - d * 0.6)); }
       }
-      if (Math.random() < 0.6) clean.foam.push({ x: x + (Math.random() - 0.5) * 12, y: y + (Math.random() - 0.5) * 8, t: 40 + Math.random() * 30 });
+      if (Math.random() < 0.6) clean.foam.push({ x: x + (Math.random() - 0.5) * 22, y: y + (Math.random() - 0.5) * 14, t: 40 + Math.random() * 30 });
       clean.rubbed += len;
       if (clean.rubbed - clean.lastSfx > 60) { clean.lastSfx = clean.rubbed; SoundManager.playSFX('whisk'); }
     };
@@ -140,17 +139,17 @@ const MiniGames = (() => {
       }
       // 수세미
       if (clean.pointer && !clean.done) {
-        const px = Math.round(clean.pointer.x) - 7, py = Math.round(clean.pointer.y) - 5 + (clean.down ? 1 : 0);
-        R(g, px - 1, py - 1, 16, 12, O); R(g, px, py, 14, 6, '#ffd23a'); R(g, px, py, 14, 1, '#fff08a'); R(g, px, py + 6, 14, 4, '#3f9a5a'); R(g, px, py + 9, 14, 1, '#2a6a3a');
-        for (let k = 0; k < 5; k++) R(g, px + 1 + k * 3, py + 2 + (k & 1), 1, 1, '#e8b020');
+        const SWd = 26, SHd = 18;   // 큰 수세미 (노란 스펀지 + 초록 거친 면)
+        const px = Math.round(clean.pointer.x) - (SWd >> 1), py = Math.round(clean.pointer.y) - (SHd >> 1) + (clean.down ? 1 : 0);
+        R(g, px - 1, py - 1, SWd + 2, SHd + 2, O); R(g, px, py, SWd, 11, '#ffd23a'); R(g, px, py, SWd, 2, '#fff08a'); R(g, px, py + 11, SWd, 7, '#3f9a5a'); R(g, px, py + 16, SWd, 2, '#2a6a3a');
+        for (let k = 0; k < 8; k++) { R(g, px + 2 + k * 3, py + 4 + (k & 1) * 2, 1, 1, '#e8b020'); R(g, px + 1 + k * 3, py + 13 + (k & 1), 1, 1, '#5aba72'); }
       }
       const left = sum / Math.max(0.001, clean.total0), pct = Math.round((1 - left) * 100);
       if (tick % 6 === 0) {
         const bar = document.getElementById('mgCleanBar'), pe = document.getElementById('mgCleanPct'), hint = document.getElementById('mgCleanHint');
         if (bar) bar.style.width = Math.min(100, pct) + '%';
         if (pe) pe.textContent = Math.min(100, pct) + '%';
-        if (hint && !clean.done) hint.textContent = idle() ? '손가락으로 철판을 문질러 그을음을 닦아 주세요' : '🔔 손님이 왔어요! 얼른 마무리해요';
-        if (hint) hint.classList.toggle('warn', !idle());
+        if (hint && !clean.done) hint.textContent = idle() ? '손가락으로 철판을 문질러 그을음을 닦아 주세요' : '🔔 손님이 기다려요! 닦는 동안에도 시간이 흘러요';
       }
       clean.left = left;
       if (!clean.done && left < 0.05) { clean.done = true; G.fill(0); for (let k = 0; k < 24; k++) clean.spark.push({ x: Math.random() * PW | 0, y: Math.random() * PH | 0, t: 10 + Math.random() * 30 }); finishClean(true); }
@@ -184,7 +183,7 @@ const MiniGames = (() => {
       btn.querySelector('b').textContent = v + '%';
       btn.querySelector('i').style.width = v + '%';
       btn.classList.toggle('dirty', v >= 50);
-      btn.classList.toggle('ready', idle() && v >= 25);
+      btn.classList.toggle('ready', v >= 25);
     }
     const body = document.getElementById('cookStationBody');
     if (body) body.style.setProperty('--soot', (Math.min(100, v) / 100 * 0.85).toFixed(2));
@@ -210,14 +209,15 @@ const MiniGames = (() => {
   }
 
   // 거리 위 고양이 상태: none → appear(살며시 나타남) → sit(쓰다듬기 가능) → happy(효과 중) → leave(사라짐)
-  const cat = { state: 'none', key: 'cheese', x: 0, timer: 0, fade: 0, visits: 0, until: -1, idleFrames: 0 };
+  // waitFrames: 고양이가 없던 시간 (손님이 있어도 셈 → 바쁜 날에도 찾아옴)
+  const cat = { state: 'none', key: 'cheese', x: 0, timer: 0, fade: 0, visits: 0, until: -1, waitFrames: 0 };
   function catSpot() { return ShopScene.myTruckX + 258; }
   function catCalm() { return GameState.timeMinutes < cat.until ? 0.7 : 1; }
 
   function updateStreet(tick) {
-    if (idle()) cat.idleFrames++; else cat.idleFrames = 0;
     if (cat.state === 'none') {
-      if (cat.visits < 2 && cat.idleFrames > 420 && GameState.timeMinutes < 1320 && Math.random() < 1 / 240) {
+      cat.waitFrames++;
+      if (cat.visits < 2 && cat.waitFrames > 600 && GameState.timeMinutes < 1320 && Math.random() < 1 / 300) {
         cat.state = 'appear'; cat.x = catSpot(); cat.fade = 0; cat.visits++;
       }
     } else if (cat.state === 'appear') {
@@ -227,7 +227,7 @@ const MiniGames = (() => {
     } else if (cat.state === 'happy') {
       if (GameState.timeMinutes >= cat.until) cat.state = 'leave';
     } else if (cat.state === 'leave') {
-      cat.fade = Math.max(0, cat.fade - 1 / 40); if (cat.fade <= 0) cat.state = 'none';
+      cat.fade = Math.max(0, cat.fade - 1 / 40); if (cat.fade <= 0) { cat.state = 'none'; cat.waitFrames = 0; }
     }
     if (tick % 30 === 0) updateSootUI();
   }
@@ -251,17 +251,18 @@ const MiniGames = (() => {
     ctx.globalAlpha = cat.fade; ctx.drawImage(im, x, y, w, H);
     // 머리 위 표시: 쓰다듬기 가능(하트) · 효과 중(삼색이는 Zz, 나머지는 작은 하트)
     const mark = Art.layer(20, 16), mg = mark.getContext('2d');
-    if (cat.state === 'sit' && idle()) drawHeart(mg, 6, 6 + (Math.floor(tick / 20) % 2), '#ff6a8a');
+    if (cat.state === 'sit') drawHeart(mg, 6, 6 + (Math.floor(tick / 20) % 2), '#ff6a8a');
     if (cat.state === 'happy') { if (c.sleep) drawZ(mg, 4, 10, Math.floor(tick / 30) % 3 + 1); else if (Math.floor(tick / 40) % 3 === 0) drawHeart(mg, 6, 7 - (tick % 40) / 10 | 0, '#ff9ac0'); }
     ctx.drawImage(mark, cx - 10 * k + (c.sleep ? 6 * k : 0), y - 15 * k, 20 * k, 16 * k);
     ctx.restore();
-    if (cat.state === 'sit') ShopScene._catRect = { x: x / k - 4, y: (y / k) - 16, w: w / k + 8, h: H / k + 18 };
+    // 누르는 범위는 고양이보다 넉넉하게 (폰에선 고양이가 작아서 빗나가기 쉬움)
+    if (cat.state === 'sit') ShopScene._catRect = { x: x / k - 14, y: (y / k) - 22, w: w / k + 28, h: H / k + 30 };
   }
 
   /* ---------- 쓰다듬기 창 ---------- */
   const SW = 160, SH = 96;
   function openPet() {
-    if (!idle()) { SoundManager.playSFX('error'); say('🐱 손님이 있을 땐 고양이가 수줍어해요', '#ff9f1c'); return; }
+    if (cat.state !== 'sit' || document.getElementById('mgOverlay')) return;
     const c = CATS[cat.key];
     SoundManager.playSFX('pop');
     const ov = openCard('mg-cat', `🐱 동네 고양이 · ${c.name}`, `
@@ -322,7 +323,7 @@ const MiniGames = (() => {
         const n = Math.floor(st.love / 20 + 0.001);
         document.querySelectorAll('#mgHearts i').forEach((el, i) => el.classList.toggle('on', i < n));
         const hint = document.getElementById('mgCatHint');
-        if (hint && !st.done) { hint.textContent = idle() ? '고양이를 손가락으로 살살 쓰다듬어 주세요' : '🔔 손님이 왔어요!'; hint.classList.toggle('warn', !idle()); }
+        if (hint && !st.done) hint.textContent = idle() ? '고양이를 손가락으로 살살 쓰다듬어 주세요' : '🔔 손님이 기다려요! 쓰다듬는 동안에도 시간이 흘러요';
       }
       requestAnimationFrame(loop);
     };
@@ -333,7 +334,7 @@ const MiniGames = (() => {
   function resetDay() {
     const keys = Object.keys(CATS);
     cat.key = keys[Math.floor(Math.random() * keys.length)];
-    cat.state = 'none'; cat.visits = 0; cat.until = -1; cat.idleFrames = 0; cat.fade = 0; clean = null;
+    cat.state = 'none'; cat.visits = 0; cat.until = -1; cat.waitFrames = 0; cat.fade = 0; clean = null;
   }
 
   return { openClean, openPet, updateStreet, drawStreet, updateSootUI, catCalm, soot, setSoot, resetDay, cat, CATS };
