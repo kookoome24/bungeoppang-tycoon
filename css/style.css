@@ -316,29 +316,12 @@
 /* =========================================================
    [5단계: 재료 손질 워크스테이션 & 트럭 냉장고 게이지]
    ========================================================= */
-.prep-classic-layout { width: 100%; height: 100%; display: flex; padding-top: 44px; overflow: hidden; background: #181424; }
-.prep-left-shelf { width: 230px; height: 100%; background: #1f192e; border-right: 3px solid #ffbe0b; display: flex; flex-direction: column; padding: 8px; gap: 6px; }
-.prep-vertical-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-.pv-tab-btn { background: #282138; border: 2px solid #5a4e73; color: #b8add1; padding: 6px 4px; font-size: calc(11px * var(--fs, 1)); cursor: pointer; }
-.pv-tab-btn.active { background: #0B4094; border-color: #ffbe0b; color: #ffffff; }
-.prep-shelf-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
-.shelf-sec-title { font-size: calc(11px * var(--fs, 1)); color: #ffd166; margin-bottom: 2px; }
-.shelf-item-card { background: #15111f; border: 2px solid #5a4e73; box-shadow: inset 1px 1px 0 rgba(255,255,255,0.1), 2px 2px 0 #000; padding: 7px 8px; font-size: calc(12px * var(--fs, 1)); color: #fdf6e2; cursor: grab; user-select: none; touch-action: none; }
-.shelf-item-card.selected { border-color: #80ed99; background: #1c2e28; }
-.shelf-item-card.tool-card { border-color: #ffbe0b; background: #2b2218; }
 .g-tag { font-size: calc(9px * var(--fs, 1)); padding: 1px 4px; background: #495057; color: #fff; margin-left: 4px; }
 .g-tag.mid { background: #0077b6; }
 .g-tag.high { background: #d95d39; }
-.g-amount { font-size: calc(11px * var(--fs, 1)); color: #80ed99; margin-top: 2px; }
-.prep-center-stage { flex: 1; height: 100%; display: flex; justify-content: center; align-items: center; padding: 8px; background: #14101d; }
 #prepCanvas { width: 100%; height: 100%; object-fit: contain; border: 3px solid #6c5b91; box-shadow: 4px 4px 0 #000; background: #231d30; touch-action: none; }
-.prep-right-panel { width: 265px; height: 100%; background: #211b2e; border-left: 3px solid #4a3e66; display: flex; flex-direction: column; justify-content: space-between; padding: 10px; }
-.prep-info-box { flex: 1; overflow-y: auto; }
-.prep-stat-card, .prep-raw-card { background: #161220; border: 2px solid #5a4e73; padding: 8px 10px; font-size: calc(12px * var(--fs, 1)); line-height: 1.55; color: #e0d6f5; }
-.p-stat-row { display: flex; justify-content: space-between; align-items: center; }
 .fridge-gauge-bar { width: 100%; height: 10px; background: #0d0b14; border: 1px solid #72efdd; margin: 4px 0 6px 0; overflow: hidden; }
 .fridge-gauge-fill { height: 100%; background: #00b4d8; transition: width 0.15s; }
-.prep-footer-btns { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 2px solid #4a3e66; }
 
 /* =========================================================
    [6~7단계: 운전석 네비게이션 & 풀스크린 거리 명당 선점 경쟁]
@@ -856,23 +839,10 @@
 /* =========================================================
    [재료 손질] 트럭 주방 + 좌우 도트 패널
    ========================================================= */
-.prep-classic-layout { background: #241a40; }
-.prep-left-shelf { background: #241a40; border-right: 3px solid var(--px-sand); box-shadow: 3px 0 0 var(--px-ink); }
-.pv-tab-btn { background: var(--px-plum); border: none; color: #c8bce0; box-shadow: inset 0 2px 0 var(--px-plum-hi), 0 0 0 2px var(--px-ink); }
-.pv-tab-btn.active { background: var(--px-coral); color: #fff; box-shadow: inset 0 2px 0 var(--px-peach), 0 0 0 2px var(--px-ink); }
-.shelf-sec-title { color: var(--px-sand); }
-.shelf-item-card { background: rgba(20, 12, 40, 0.75); border: none; box-shadow: 0 0 0 2px var(--px-plum), 2px 2px 0 2px var(--px-shadow); color: var(--px-cream); }
-.shelf-item-card.tool-card { background: rgba(60, 40, 20, 0.6); box-shadow: 0 0 0 2px #c97b3e, 2px 2px 0 2px var(--px-shadow); }
-.shelf-item-card.selected { background: rgba(40, 90, 70, 0.55); box-shadow: 0 0 0 2px var(--px-mint), 2px 2px 0 2px var(--px-shadow); }
 .g-tag { box-shadow: 0 0 0 1px var(--px-ink); }
-.prep-center-stage { background: #1a1230; }
 #prepCanvas { border: none; box-shadow: 0 0 0 3px var(--px-sand), 0 0 0 6px var(--px-ink), 6px 6px 0 6px var(--px-shadow); background: #2a1f45; image-rendering: pixelated; image-rendering: crisp-edges; }
-.prep-right-panel { background: #241a40; border-left: 3px solid var(--px-sand); box-shadow: -3px 0 0 var(--px-ink); }
-.prep-stat-card, .prep-raw-card { background: rgba(20, 12, 40, 0.75); border: none; box-shadow: 0 0 0 2px var(--px-plum); color: #e8dcf8; }
-.prep-footer-btns { border-top: 2px solid var(--px-plum); }
 /* 캔버스 내부 크기를 화면 비율에 맞추므로 빈 여백 없이 꽉 채움 */
 #prepCanvas { width: 100%; height: 100%; object-fit: fill; background: #efd9bc; box-shadow: 0 0 0 3px #3b2416, 0 0 0 6px var(--px-ink), 6px 6px 0 6px var(--px-shadow); }
-.shelf-item-card.with-icon { display: flex; align-items: center; gap: 8px; padding: 5px 7px; }
 .shelf-icon { width: 32px; height: 32px; flex-shrink: 0; image-rendering: pixelated; image-rendering: crisp-edges; background: #fbf1dc; box-shadow: 0 0 0 2px #3b2416; border-radius: 3px; }
 .shelf-card-body { flex: 1; min-width: 0; }
 
@@ -1277,14 +1247,6 @@
 .street-view-wrap .cam-pan-btn { background: var(--w-cream); color: var(--w-ink); }
 
 /* ---------- 재료 손질 화면 ---------- */
-.prep-classic-layout { background: var(--w-bg); }
-.prep-left-shelf, .prep-right-panel { background: linear-gradient(180deg, var(--w-wood) 0%, #7a4c2c 100%) !important; border: none !important; box-shadow: inset 0 0 0 3px var(--w-wood-hi), 0 0 0 3px var(--w-ink) !important; }
-.shelf-sec-title { color: #ffe9b8 !important; text-shadow: 1px 1px 0 var(--w-ink); }
-.shelf-item-card { background: var(--w-cream) !important; color: var(--w-ink) !important; box-shadow: inset 0 -2px 0 var(--w-cream-sh), 0 0 0 2px var(--w-ink) !important; }
-.shelf-item-card.selected { background: #e6f6dc !important; box-shadow: inset 0 -2px 0 #b8dca8, 0 0 0 2px #2a7a3a, 0 0 0 4px #9fe0a0 !important; }
-.shelf-item-card.tool-card { background: #ffe9c0 !important; }
-.prep-stat-card, .prep-raw-card { background: var(--w-cream) !important; color: var(--w-ink) !important; box-shadow: inset 0 -2px 0 var(--w-cream-sh), 0 0 0 2px var(--w-ink) !important; }
-.prep-center-stage { background: #24182a !important; }
 
 /* ---------- 마트 서랍 ---------- */
 .m2 .mart-right-panel { background: linear-gradient(180deg, var(--w-wood) 0%, #7a4c2c 100%); }
@@ -1896,3 +1858,87 @@
 .sb-thumb { position: absolute; left: 44px; bottom: 16px; margin: 0; padding: 5px; width: 234px; background: #fff8e8; box-shadow: 0 0 0 2px #a8703e, 4px 5px 0 2px rgba(90, 50, 30, .25); }
 .sb-thumb canvas { display: block; width: 224px; height: 92px; image-rendering: pixelated; }
 .sb-thumb span { position: absolute; left: 5px; bottom: 5px; padding: 2px 8px; color: #fff4dc; background: rgba(58, 24, 20, .82); }
+
+/* =========================================================
+   조리실: 왼쪽 네 단계 · 가운데 작업대 · 오른쪽 재료 (스크롤 없음)
+   ========================================================= */
+.pk-layout { width: 100%; height: 100%; display: flex; padding-top: 44px; overflow: hidden; background: #24182a; user-select: none; -webkit-user-select: none; }
+.pk-layout button, #infoBoard button { border: 0; margin: 0; border-radius: 0; font-family: inherit; color: #3b2416; cursor: pointer; text-shadow: none; touch-action: manipulation; }
+.pk-side { flex: none; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #8a5a34; padding: 18px 16px 16px; gap: 14px; }
+.pk-left { width: 226px; box-shadow: inset -4px 0 0 #5a3420; }
+.pk-right { width: 266px; box-shadow: inset 4px 0 0 #5a3420; }
+.pk-center { position: relative; container-type: inline-size; flex: 1; min-width: 0; height: 100%; box-sizing: border-box; padding: 8px; background: #24182a; }
+.pk-layout .pk-step { flex: 1; min-height: 0; display: flex; align-items: center; gap: 10px; padding: 0 12px; text-align: left; font-size: 26px; background: #d8b07a; box-shadow: 0 0 0 4px #3b2416, inset 0 -4px 0 #b88a54; }
+.pk-layout .pk-step.on { background: #fff3d8; box-shadow: 0 0 0 4px #e8782e, inset 0 -4px 0 #e2c89a; }
+.pk-ic { font-size: 40px; line-height: 1; flex: none; }
+.pk-tx { flex: 1; min-width: 0; white-space: nowrap; }
+.pk-tx small { display: block; font-size: 22px; color: #7a4a28; margin-top: 4px; }
+.pk-bar { display: block; height: 10px; margin-top: 6px; background: #a8804e; }
+.pk-bar i { display: block; height: 100%; width: 0; background: #3f9a56; }
+.pk-pans { position: absolute; left: 16px; top: 20px; display: flex; flex-direction: column; gap: 12px; }
+.pk-layout .pk-pan { width: 92px; height: 82px; width: min(92px, calc(17cqw - 22px)); height: min(82px, calc(15cqw - 18px)); padding: 0; font-size: 44px; font-size: min(44px, 7.4cqw); line-height: 1; background: #d8b07a; box-shadow: 0 0 0 4px #3b2416, inset 0 -4px 0 #b88a54; }
+.pk-layout .pk-pan.on { background: #fff3d8; box-shadow: 0 0 0 4px #e8782e, inset 0 -4px 0 #e2c89a; }
+
+.pk-shelf { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+.pk-layout .pk-card { flex: 1 1 0; min-height: 0; max-height: 132px; display: flex; align-items: center; gap: 14px; padding: 0 14px; text-align: left; font-size: 27px; background: #ecd9b8; box-shadow: 0 0 0 4px #3b2416; touch-action: none; }
+.pk-card img { width: 72px; height: 72px; flex: none; image-rendering: pixelated; pointer-events: none; }
+.pk-card b { display: block; margin-top: 4px; font-weight: normal; font-size: 26px; color: #23702f; }
+.pk-layout .pk-mid { background: #cfe4f4; }
+.pk-layout .pk-high { background: #ffe9a0; box-shadow: 0 0 0 4px #c8901e, inset 0 0 0 3px #fff6cc; }
+.pk-layout .pk-only, .pk-layout .pk-single { background: #fff3d8; }
+.pk-card.sel { outline: 4px solid #e8782e; outline-offset: 3px; }
+.pk-card.no img { opacity: .4; }
+.pk-card.no { color: #8a7058 !important; }
+.pk-card.no b { color: #a04030; }
+.pk-tools, .pk-kinds { flex: none; display: flex; gap: 14px; height: 76px; }
+.pk-layout :is(.pk-tool, .pk-kind) { flex: 1; min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 25px; white-space: nowrap; background: #d8b07a; box-shadow: 0 0 0 4px #3b2416, inset 0 -4px 0 #b88a54; }
+.pk-layout .pk-tool { touch-action: none; background: #fff3d8; box-shadow: 0 0 0 4px #3b2416, inset 0 -4px 0 #e2c89a; }
+.pk-layout .pk-tool.sel, .pk-layout .pk-kind.on { background: #fff3d8; box-shadow: 0 0 0 4px #e8782e, inset 0 -4px 0 #e2c89a; }
+.pk-tool.next { animation: pkNext 1s steps(2, jump-none) infinite; }
+@keyframes pkNext { from { background: #fff3d8; } to { background: #ffc860; } }
+.pk-tool .pk-ic { font-size: 32px; }
+.pk-kinds { height: 84px; gap: 11px; }
+.pk-layout .pk-kind { flex-direction: column; gap: 5px; font-size: 21px; }
+.pk-kind .pk-ic { font-size: 34px; }
+.pk-layout .pk-do { flex: 1; padding: 0; font-size: 27px; color: #fff; background: #3f9a4c; box-shadow: 0 0 0 4px #1e3a22, inset 0 -5px 0 #2a7236; }
+.pk-layout .pk-do.bad { background: #c0503a; box-shadow: 0 0 0 4px #4a1e14, inset 0 -5px 0 #943624; }
+.pk-layout .pk-do:disabled { background: #a89a88; color: #f0e6d8; box-shadow: 0 0 0 4px #5a4a3a; cursor: default; }
+.pk-layout .hide { display: none; }
+.pk-locked { margin: auto 0; padding: 26px 10px; text-align: center; font-size: 26px; line-height: 1.5; color: #3b2416; background: #ecd9b8; box-shadow: 0 0 0 4px #3b2416; }
+.pk-locked .pk-ic { display: block; margin-bottom: 10px; }
+.pk-links { flex: none; display: flex; gap: 12px; height: 52px; margin-top: 2px; }
+.pk-layout .pk-link { flex: 1 1 auto; padding: 0 6px; font-size: 22px; white-space: nowrap; background: #fff3d8; box-shadow: 0 0 0 4px #3b2416, inset 0 -4px 0 #e2c89a; }
+.pk-layout .pk-go { flex: none; height: 68px; font-size: 31px; color: #fff; background: #3f9a4c; box-shadow: 0 0 0 4px #1e3a22, inset 0 -5px 0 #2a7236; }
+.pk-layout button:active:not(:disabled) { filter: brightness(.93); }
+
+/* 재료 · 메뉴판 창 */
+#infoBoard { position: absolute; inset: 44px 0 0 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(20, 10, 36, .74); color: #3b2416; }
+.ib-book { position: relative; width: min(1130px, calc(100% - 60px)); height: 470px; margin-top: 44px; box-sizing: border-box; box-shadow: 0 0 0 6px #3b2416, inset 0 0 0 6px #a8703e; }
+.ib-menu { background: #2c4a3e; color: #fff8e4; padding: 16px 34px; }
+.ib-fridge { background: #dfeef4; padding: 24px 26px; display: flex; flex-direction: column; gap: 20px; }
+.ib-tabs { position: absolute; left: 20px; top: -50px; display: flex; gap: 12px; }
+#infoBoard .ib-tab, #infoBoard .ib-close { height: 46px; padding: 0 28px; font-size: 26px; background: #a8703e; color: #f6e2bc; box-shadow: 0 0 0 5px #3b2416; }
+#infoBoard .ib-tab.on { background: #fff3d8; color: #3b2416; }
+#infoBoard .ib-close { position: absolute; right: 16px; top: -50px; background: #c0503a; color: #fff; }
+.ib-ic { font-size: 40px; line-height: 1; }
+.ib-menu-grid { height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, 1fr); gap: 0 48px; }
+.ib-row { min-width: 0; display: flex; align-items: center; gap: 14px; font-size: 26px; white-space: nowrap; border-bottom: 3px dashed rgba(255, 248, 228, .22); }
+.ib-row b { margin-left: auto; font-weight: normal; color: #ffd97a; }
+.ib-row.off > :not(b) { opacity: .45; }
+.ib-row.off b { color: #c8d8c8; font-size: 23px; }
+.ib-ing { font-size: 26px; letter-spacing: 3px; }
+.ib-cells { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: 1fr 1fr; gap: 14px; }
+#infoBoard .ib-cell { min-width: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 24px; color: #24384a; background: #fff; box-shadow: 0 0 0 4px #7a9ab0; }
+.ib-cell b { font-weight: normal; color: #23702f; }
+.ib-cell.no > :not(b) { opacity: .5; }
+.ib-cell.no b { color: #a04030; }
+#infoBoard .ib-cell.on { background: #fff3d8; box-shadow: 0 0 0 4px #e8782e; }
+.ib-detail { flex: none; height: 116px; display: flex; align-items: center; gap: 30px; padding: 0 24px; background: #fff8e8; box-shadow: 0 0 0 4px #3b2416; }
+.ib-packs { display: flex; gap: 28px; }
+.ib-pack { display: flex; align-items: center; gap: 10px; font-size: 24px; white-space: nowrap; }
+.ib-pack img { width: 72px; height: 72px; image-rendering: pixelated; }
+.ib-pack b { display: block; font-weight: normal; color: #23702f; }
+.ib-pack.no img { opacity: .4; }
+.ib-pack.no b { color: #a04030; }
+.ib-use { margin-left: auto; text-align: right; font-size: 25px; }
+.ib-use small { display: block; margin-top: 8px; font-size: 21px; color: #7a5a40; }

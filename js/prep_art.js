@@ -188,16 +188,22 @@ Object.assign(PrepScene, {
     ctx.restore();
   },
 
-  // 위 안내 띠 · 아래 상태 카드
-  drawTopHint(ctx, text) {
-    this.card(ctx, 96, 6, 348, 22, '#e8b46a');
-    ctx.font = '12px DungGeunMo'; ctx.fillStyle = this.INK_TEXT;
-    ctx.save(); ctx.textAlign = 'center'; PXI.fillText(ctx, text, 270, 21); ctx.restore();
-  },
+  // 아래 안내 한 줄 (지금 할 일 하나만)
   drawGuideBar(ctx, text, accent = '#e8b46a', color = null) {
-    this.card(ctx, 40, 302, 460, 36, accent);
-    ctx.font = '13px DungGeunMo'; ctx.fillStyle = color || this.INK_TEXT;
-    ctx.save(); ctx.textAlign = 'center'; PXI.fillText(ctx, text, 270, 325); ctx.restore();
+    this.card(ctx, 40, 300, 460, 42, accent);
+    ctx.font = '18px DungGeunMo'; ctx.fillStyle = color || this.INK_TEXT;
+    ctx.save(); ctx.textAlign = 'center'; PXI.fillText(ctx, text, 270, 327); ctx.restore();
+  },
+  // 위쪽 숫자 줄: [아이콘, 글자, 강조?] 를 고르게 나눠 놓기
+  drawTopCounts(ctx, list, x, y, w) {
+    ctx.font = '18px DungGeunMo';
+    const cw = w / list.length;
+    list.forEach(([ico, text, on], i) => {
+      const tw = ctx.measureText(text).width, sx = Math.round(x + cw * i + (cw - tw - 26) / 2);
+      this.uiIcon(ctx, ico, sx, y - 16);
+      ctx.fillStyle = this.INK_TEXT; ctx.fillText(text, sx + 26, y);
+      if (on) Art.R(ctx, sx - 2, y + 6, tw + 30, 3, '#e8782e');
+    });
   },
   // 붓는 줄기 (물·시럽·우유) — 도트 2칸 굵기
   pourStream(ctx, x, y0, y1, col, hi) {
@@ -210,7 +216,6 @@ Object.assign(PrepScene, {
   drawBatterWorkbench(ctx, cvs, tick) {
     const A = Art, O = this.O, b = this.bowl, T = this.INK_TEXT;
     const visc = this.getBowlViscosity(), totalVol = b.flourG + b.waterMl;
-    const volPct = Math.min(100, Math.round((totalVol / b.maxVolume) * 100));
     const isReady = b.mixProgress >= 90 && !b.isFailed;
 
     // 도자기 볼 (도트 4배) — 상태에 따라 반죽 색·밀가루 더미·휘젓는 결
@@ -226,49 +231,27 @@ Object.assign(PrepScene, {
     if (isReady && tick % 30 < 15) [[50, 37], [68, 42], [84, 38]].forEach(([x, y]) => { PX.put(g, x, y, '#fffbe8'); PX.put(g, x - 1, y, '#fffbe8'); PX.put(g, x + 1, y, '#fffbe8'); PX.put(g, x, y - 1, '#fffbe8'); PX.put(g, x, y + 1, '#fffbe8'); });
     this.flushLo(ctx);
 
-    this.drawTopHint(ctx, '👈 밀가루 포대 · 물병 · 거품기를 볼 위로 드래그!');
-
-    // 정보 카드
-    this.card(ctx, 120, 36, 300, 86, '#7ab0d8');
-    ctx.font = '12px DungGeunMo';
-    ctx.fillStyle = T; ctx.fillText(`밀가루 ${b.flourG}g (${Math.floor(b.flourG / 2)}회분)`, 152, 56);
-    ctx.fillText(`물 ${b.waterMl}ml`, 300, 56);
-    ctx.fillStyle = volPct >= 85 ? '#c8402a' : T; ctx.fillText(`채움 ${totalVol}/${b.maxVolume} (${volPct}%)`, 152, 75);
-    this.uiIcon(ctx, '🌾', 128, 42); this.uiIcon(ctx, '💧', 276, 42);
-    let viscText = '재료를 부어 주세요', viscCol = '#8a7a6a';
-    if (totalVol > 0) {
-      if (visc < 22) { viscText = `${visc}% · 너무 묽어요!`; viscCol = '#c8402a'; }
-      else if (visc <= 44) { viscText = `${visc}% · 바삭한 반죽`; viscCol = '#3a7ab8'; }
-      else if (visc <= 60) { viscText = `${visc}% · 황금 찰기`; viscCol = '#c8861a'; }
-      else if (visc <= 78) { viscText = `${visc}% · 폭신한 반죽`; viscCol = '#b0602a'; }
-      else { viscText = `${visc}% · 너무 되직해요!`; viscCol = '#c8402a'; }
+    // 넣은 양과 농도 막대 (초록 = 오늘 동네 손님이 좋아하는 농도, 붉은 끝 = 실패)
+    this.card(ctx, 92, 8, 356, 88, '#7ab0d8');
+    this.drawTopCounts(ctx, [['🌾', `${b.flourG}g`], ['💧', `${b.waterMl}ml`], ['🥣', `${Math.floor(b.flourG / 2)}개`]], 100, 36, 340);
+    const gx = 148, gy = 66, gw = 244, gh = 16;
+    ctx.font = '14px DungGeunMo'; ctx.fillStyle = T; ctx.fillText('묽음', 106, gy + 13); ctx.fillText('되직', 406, gy + 13);
+    A.R(ctx, gx - 2, gy - 2, gw + 4, gh + 4, O); A.R(ctx, gx, gy, gw, gh, '#e8a090');
+    A.R(ctx, gx + gw * 0.22, gy, gw * 0.56, gh, '#f4e2bc');
+    const pref = this.cityViscosity();
+    if (pref) {
+      const px0 = Math.round(gx + gw * pref[0] / 100), px1 = Math.round(gx + gw * pref[1] / 100);
+      A.R(ctx, px0, gy, px1 - px0, gh, '#6ac07a'); A.R(ctx, px0, gy, px1 - px0, 3, '#a8e4b0');
+      this.uiIcon(ctx, '🙂', (px0 + px1) / 2 - 10, gy - 23);
     }
-    ctx.fillStyle = viscCol; ctx.fillText(`농도 ${viscText}`, 152, 95);
-    // 농도 눈금 (안전 22~78 · 황금 44~60)
-    const gx = 300, gy = 70, gw = 108;
-    A.R(ctx, gx - 1, gy - 1, gw + 2, 9, O); A.R(ctx, gx, gy, gw, 7, '#e8d8c0');
-    A.R(ctx, gx + gw * 0.22, gy, gw * 0.56, 7, '#9fd0a0'); A.R(ctx, gx + gw * 0.44, gy, gw * 0.16, 7, '#f2c860');
-    // ★ 오늘 장사할 동네 손님이 좋아하는 농도 (분홍 괄호) — 반죽할 때 미리 맞출 수 있게
-    const city = (typeof DriveScene !== 'undefined' && DriveScene.CITIES[GameState.currentCityKey || 'rural']) || null;
-    if (city && city.prefViscosity) {
-      const [lo, hi] = city.prefViscosity, px0 = gx + gw * lo / 100, px1 = gx + gw * hi / 100;
-      A.R(ctx, px0, gy - 4, px1 - px0, 2, '#e2487a'); A.R(ctx, px0, gy - 4, 2, 5, '#e2487a'); A.R(ctx, px1 - 2, gy - 4, 2, 5, '#e2487a');
-      const ok = totalVol > 0 && visc >= lo && visc <= hi;
-      ctx.font = '11px DungGeunMo'; ctx.fillStyle = ok ? '#2a7a3a' : '#c8407a';
-      PXI.fillText(ctx, `${city.icon} 동네 손님 취향: 농도 ${lo}~${hi}%${ok ? ' ✔ 딱 맞아요' : ''}`, 152, 113);
-      ctx.font = '12px DungGeunMo';
-    }
-    if (totalVol > 0) { const mx = gx + Math.min(gw - 3, gw * visc / 100); A.R(ctx, mx - 1, gy - 3, 4, 13, O); A.R(ctx, mx, gy - 2, 2, 11, '#ffffff'); }
+    if (totalVol > 0) { const mk = gx + Math.min(gw - 4, Math.round(gw * visc / 100)); A.R(ctx, mk - 4, gy - 6, 10, gh + 12, O); A.R(ctx, mk - 2, gy - 4, 6, gh + 8, '#ffffff'); }
 
-    // 섞임 게이지 (볼 아래)
-    const cx = 270, mx = 160, my = 272, mw = 220;
-    A.R(ctx, mx - 2, my - 2, mw + 4, 16, O); A.R(ctx, mx, my, mw, 12, '#fbf1dc');
-    A.R(ctx, mx + 1, my + 1, Math.round((Math.min(100, b.mixProgress) / 100) * (mw - 2)), 10, b.isFailed ? '#e2483a' : (isReady ? '#6ac07a' : '#f2b84a'));
-    A.R(ctx, mx + Math.round(0.9 * mw), my - 2, 2, 16, O);
-    ctx.font = '11px DungGeunMo'; ctx.fillStyle = T; ctx.save(); ctx.textAlign = 'center'; ctx.fillText(`섞임 ${Math.min(100, Math.round(b.mixProgress))}%`, cx, my + 10); ctx.restore();
-    if (isReady) {
-      this.card(ctx, 150, 120, 240, 26, '#6ac07a');
-      ctx.font = '13px DungGeunMo'; ctx.fillStyle = '#2a7a3a'; ctx.save(); ctx.textAlign = 'center'; PXI.fillText(ctx, '👆 볼을 터치해 주전자에 담기!', 270, 138); ctx.restore();
+    // 섞임 막대 (재료를 다 넣은 뒤에만 보임)
+    if (b.flourG > 0 && b.waterMl > 0) {
+      const mx = 160, my = 268, mw = 220;
+      A.R(ctx, mx - 2, my - 2, mw + 4, 18, O); A.R(ctx, mx, my, mw, 14, '#fbf1dc');
+      A.R(ctx, mx + 1, my + 1, Math.round((Math.min(100, b.mixProgress) / 100) * (mw - 2)), 12, b.isFailed ? '#e2483a' : (isReady ? '#6ac07a' : '#f2b84a'));
+      A.R(ctx, mx + Math.round(0.9 * mw), my - 2, 2, 18, O);
     }
 
     // 손에 든 도구 (같은 4배 도트)
@@ -310,7 +293,7 @@ Object.assign(PrepScene, {
     });
   },
   drawFillingWorkbench(ctx, cvs, tick) {
-    const A = Art, O = this.O, T = this.INK_TEXT, p = GameState.prepared, rm = GameState.rawMaterials;
+    const A = Art, O = this.O, p = GameState.prepared, rm = GameState.rawMaterials;
     const maxTub = GameState.getMaxCapacity('tub');
     const meta = {
       redbean: { label: '통팥', col: '#7a2e24', val: p.redbeanTub, ico: '🫘' },
@@ -319,7 +302,6 @@ Object.assign(PrepScene, {
       octopus: { label: '문어', col: '#a85ad8', val: p.octopusTub, ico: '🐙' },
       shrimp:  { label: '새우', col: '#ff8a4a', val: p.shrimpTub, ico: '🦐' }
     }[this.fillingType] || { label: '통팥', col: '#7a2e24', val: p.redbeanTub, ico: '🫘' };
-    const gName = { low: '하급', mid: '중급', high: '상급' }[this.selectedGrade] || '중급';
     const remainG = (rm[this.fillingType] && rm[this.fillingType][this.selectedGrade]) || 0;
     const filled = Math.min(maxTub, meta.val || 0);
 
@@ -327,15 +309,12 @@ Object.assign(PrepScene, {
     const g = this.lo();
     PX.blit(g, this.makeTray(maxTub, filled, meta.col), 26, 30);
     this.flushLo(ctx);
-    this.drawTopHint(ctx, `👈 짤주머니를 트레이 위에서 꾹! (${gName} ${meta.label} 남은 ${remainG}g)`);
-
-    // 개수 라벨
-    const tx = 120, ty = 128, tw = 300, th = 150;
-    this.card(ctx, tx + 70, ty + th + 6, 160, 18, '#7ab0d8');
-    ctx.font = '12px DungGeunMo'; ctx.fillStyle = T; ctx.save(); ctx.textAlign = 'center'; ctx.fillText(`${meta.label} ${filled} / ${maxTub}개분`, tx + tw / 2, ty + th + 19); ctx.restore();
+    // 재료마다 채운 개수
+    const TUB = { redbean: 'redbeanTub', cream: 'creamTub', pizza: 'pizzaTub', octopus: 'octopusTub', shrimp: 'shrimpTub' };
+    const kinds = this.fillingKinds().filter((k) => GameState.isRecipeUnlocked(k));
 
     // 짤주머니 (재료 색이 비쳐 보임) — 깍지 끝이 손가락 위치 바로 아래
-    const bagX = Math.max(150, Math.min(390, this.pointerX)), bagY = Math.max(55, Math.min(120, this.pointerY));
+    const bagX = Math.max(150, Math.min(390, this.pointerX)), bagY = Math.max(96, Math.min(120, this.pointerY));
     const squeezing = this.activeTool === 'piping' && this.canUseToolNow('piping');
     if (remainG > 0) {
       const tipY = bagY + 16;
@@ -345,18 +324,17 @@ Object.assign(PrepScene, {
       }
       const wob = squeezing ? Math.round(Math.sin(tick * 0.5)) * 4 : 0;
       this.blit4(ctx, this.memo('bag|' + meta.col, () => PX.pipingBag(meta.col)), bagX - 44 + wob, tipY - 124);
-      const ic = typeof PXI !== 'undefined' && PXI.canvas(meta.ico, 4);
-      if (ic) ctx.drawImage(ic, this.snap(bagX + 40), this.snap(bagY - 64));
       // 짜기 게이지
       A.R(ctx, bagX - 30, bagY + 22, 60, 9, O); A.R(ctx, bagX - 29, bagY + 23, 58, 7, '#fbf1dc');
       A.R(ctx, bagX - 29, bagY + 23, Math.round((this.piping.squeezeAccum / 100) * 58), 7, '#6ac07a');
-    } else {
-      this.card(ctx, 150, 60, 240, 30, '#e2483a');
-      ctx.font = '12px DungGeunMo'; ctx.fillStyle = '#c8402a'; ctx.save(); ctx.textAlign = 'center';
-      ctx.fillText(`${gName} ${meta.label} 재료가 다 떨어졌어요 (0g)`, 270, 80); ctx.restore();
     }
 
-    this.drawGuideBar(ctx, `${p.mainPanType === 'takoyaki' ? '🐙 타코야끼 판' : '🐟 붕어빵 틀'} · 2g마다 한 덩이씩 채워져요`, '#7ab0d8');
+    this.card(ctx, 92, 8, 356, 40, '#7ab0d8');
+    this.drawTopCounts(ctx, kinds.map((k) => [Pantry.ITEMS[k].icon, `${p[TUB[k]] || 0}/${maxTub}`, k === this.fillingType]), 100, 34, 340);
+    const label = Pantry.ITEMS[this.fillingType].name;
+    if (filled >= maxTub) this.drawGuideBar(ctx, `✨ ${Pantry.iGa(label)} 가득 찼어요`, '#6ac07a', '#2a7a3a');
+    else if (remainG <= 0) this.drawGuideBar(ctx, Pantry.total(this.fillingType) > 0 ? '다른 등급을 골라 보세요' : `${Pantry.iGa(label)} 없어요. 마트에서 사 오세요`, '#e2483a', '#c8402a');
+    else this.drawGuideBar(ctx, '판 위를 꾹 누르면 채워져요', '#7ab0d8');
   },
 
   // ===== 3-겨울. 어묵 도마 =====
@@ -382,20 +360,21 @@ Object.assign(PrepScene, {
     });
   },
   drawOdengWorkbench(ctx, cvs, tick) {
-    const ow = this.odengWork;
+    const ow = this.odengWork, p = GameState.prepared;
     const g = this.lo();
     PX.blit(g, this.odengBench(), 0, 0);
     const pinned = Math.floor((ow.progress / 100) * 5);
     for (let i = 0; i < pinned; i++) PX.blit(g, this.fishcake(), 55, 15 + i * 10);
     this.flushLo(ctx);
-    this.drawTopHint(ctx, '🍢 손잡이를 잡고 아래로 쭉! 1봉지 = 12꼬치');
     if (ow.packLoaded) {
       const pulse = Math.round(Math.sin(tick * 0.12) * 2);
       this.card(ctx, ow.handleX - 80 - pulse, ow.handleY - 22, 160 + pulse * 2, 44, '#f2c860');
-      ctx.font = '14px DungGeunMo'; ctx.fillStyle = '#5a3a10'; ctx.save(); ctx.textAlign = 'center';
-      ctx.fillText(`▼ 아래로 쭈욱! ${ow.progress}%`, ow.handleX, ow.handleY + 5); ctx.restore();
+      ctx.font = '18px DungGeunMo'; ctx.fillStyle = '#5a3a10'; ctx.save(); ctx.textAlign = 'center';
+      ctx.fillText(`▼ 아래로 ${ow.progress}%`, ow.handleX, ow.handleY + 5); ctx.restore();
     }
-    this.drawGuideBar(ctx, ow.guideMsg);
+    const full = p.odengSkewers + 12 > GameState.getMaxCapacity('odeng'), none = Pantry.total('odengPack') <= 0;
+    const idle = !ow.packLoaded && ow.progress < 100;
+    this.drawGuideBar(ctx, !ow.packLoaded && full ? '✨ 어묵이 가득 찼어요' : idle && none ? '어묵이 없어요. 마트에서 사 오세요' : ow.guideMsg);
   },
 
   // ===== 3-여름. 빙수기 =====
@@ -415,13 +394,14 @@ Object.assign(PrepScene, {
     const O = this.O, T = this.INK_TEXT, p = GameState.prepared, maxCap = GameState.getMaxCapacity('tub');
     const SY = { melonSyrup: '#6ad08a', strawSyrup: '#ff5a6a', chocoSyrup: '#7a4a3a' };
     const g = this.lo(); PX.blit(g, this.bingsuMachine(), 0, 0); this.flushLo(ctx);
-    this.drawTopHint(ctx, '👈 각얼음과 시럽병을 빙수기로 드래그!');
     // 간 얼음 그릇 · 시럽 3종 개수
-    this.card(ctx, 120, 210, 300, 80, '#7ab0d8');
-    ctx.font = '12px DungGeunMo'; ctx.fillStyle = T;
-    this.uiIcon(ctx, '🍧', 140, 232); ctx.fillText(`간 얼음 ${p.shavedIceBowls}/${maxCap}`, 132, 282);
-    [['melonSyrup', p.melonTub, 240], ['strawSyrup', p.strawTub, 300], ['chocoSyrup', p.chocoTub, 360]].forEach(([k, v, x]) => {
-      PX.blit(ctx, this.memo('bottle|' + k, () => PX.bottle(SY[k])), x - 12, 226, 2); ctx.fillText(`${v}/${maxCap}`, x - 12, 282);
+    this.card(ctx, 92, 208, 356, 82, '#7ab0d8');
+    ctx.font = '18px DungGeunMo'; ctx.fillStyle = T;
+    const ice3 = this.memo('bowlIcon3', () => PXI.canvas('🍧', 3)); if (ice3) ctx.drawImage(ice3, 121, 226);
+    const mid = (t, x) => { ctx.save(); ctx.textAlign = 'center'; ctx.fillText(t, x, 280); ctx.restore(); };
+    mid(`${p.shavedIceBowls}/${maxCap}`, 136);
+    [['melonSyrup', p.melonTub, 226], ['strawSyrup', p.strawTub, 316], ['chocoSyrup', p.chocoTub, 404]].forEach(([k, v, x]) => {
+      PX.blit(ctx, this.memo('bottle|' + k, () => PX.bottle(SY[k])), x - 12, 220, 2); mid(`${v || 0}/${maxCap}`, x);
     });
     const px = this.pointerX, py = this.pointerY;
     if (this.activeTool === 'bingsuIce' && this.canUseToolNow('bingsuIce')) {
@@ -431,7 +411,10 @@ Object.assign(PrepScene, {
       this.pourStream(ctx, px, py + 32, 46 + 30, col, Art.mix(col, '#ffffff', 0.35));
       this.blit4(ctx, this.memo('bottle|' + this.bingsuFlavor, () => PX.bottle(col)), px - 24, py - 44);
     }
-    this.drawGuideBar(ctx, '각얼음 1개 = 빙수 12그릇 · 시럽 2g = 토핑 1그릇', '#7ab0d8');
+    const ing = Pantry.ITEMS[this.bingsuFlavor].name;
+    const msg = p.shavedIceBowls <= 0 ? ((GameState.rawMaterials.ice || 0) > 0 ? '얼음을 빙수기 위로 끌어오세요' : '얼음이 없어요. 마트에서 사 오세요')
+      : Pantry.total(this.bingsuFlavor) > 0 ? '시럽을 빙수기 위로 끌어서 꾹!' : `${ing} 시럽이 없어요. 마트에서 사 오세요`;
+    this.drawGuideBar(ctx, msg, '#7ab0d8');
   },
 
   // ===== 4. 호떡 꿀설탕(겨울) / 소프트콘(여름) =====
@@ -467,7 +450,7 @@ Object.assign(PrepScene, {
     });
   },
   drawSub2Workbench(ctx, cvs, tick) {
-    const T = this.INK_TEXT, p = GameState.prepared, isWarm = GameState.isWarmSeason();
+    const p = GameState.prepared, isWarm = GameState.isWarmSeason();
     const maxCap = GameState.getMaxCapacity(isWarm ? 'odeng' : 'tub');
     const curVal = isWarm ? p.icecreamMixCups : p.hotteokSugarTub;
     const g = this.lo();
@@ -482,18 +465,18 @@ Object.assign(PrepScene, {
       PX.blit(g, this.sugarBowl(curVal / maxCap), 0, 0);
     }
     this.flushLo(ctx);
-    this.drawTopHint(ctx, isWarm ? '👈 우유팩을 냉각 탱크로 드래그!' : '👈 꿀설탕 봉지를 설탕 그릇으로 드래그!');
-    this.card(ctx, 170, 238, 200, 50, isWarm ? '#7ab0d8' : '#e8b46a');
-    ctx.font = '13px DungGeunMo'; ctx.fillStyle = T; ctx.save(); ctx.textAlign = 'center';
-    ctx.fillText(isWarm ? '소프트콘 원액' : '호떡 꿀설탕', 270, 258);
-    ctx.fillText(`${curVal} / ${maxCap}${isWarm ? '콘' : '개분'}`, 270, 278); ctx.restore();
     const px = this.pointerX, py = this.pointerY;
     if ((this.activeTool === 'hotteokSugar' && this.canUseToolNow('hotteokSugar')) || (this.activeTool === 'milkMix' && this.canUseToolNow('milkMix'))) {
       this.pourStream(ctx, px, py + 28, isWarm ? 60 : 140, isWarm ? '#ffffff' : '#8b4513', isWarm ? '#f4f0e8' : '#b86a2a');
       const img = isWarm ? this.memo('carton', () => PX.carton()) : this.memo('sugarSack', () => PX.flourSack({ cloth: '#e8c890', mark: '#8b4513', band: '#c8402a' }));
       this.blit4(ctx, img, px - img.width * 2, py - img.height * 4 + 24);
     }
-    this.drawGuideBar(ctx, isWarm ? '우유원액 4g = 소프트콘 1개' : '꿀설탕 2g = 호떡 1개 (영업 때 반죽과 함께 사용)');
+    const key = isWarm ? 'milkMix' : 'hotteokSugar';
+    const msg = !GameState.isRecipeUnlocked(key) ? '🔒 심야 차고에서 열 수 있어요'
+      : curVal >= maxCap ? '✨ 가득 찼어요'
+        : Pantry.total(key) <= 0 ? `${Pantry.iGa(Pantry.ITEMS[key].name)} 없어요. 마트에서 사 오세요`
+          : isWarm ? '우유를 기계 위로 끌어서 꾹!' : '꿀설탕을 그릇 위로 끌어서 꾹!';
+    this.drawGuideBar(ctx, msg);
   }
 });
 
@@ -523,38 +506,5 @@ Object.assign(PrepScene, {
     if (name !== 'pipingBag') return draw0(ctx, name, x, y, scale, palOver);
     const pal = Object.assign({ o: O, w: '#ffffff', f: '#7a2e24', h: '#a85a48', s: '#5a1e18', m: '#eef0f6', n: '#9aa0b0' }, palOver || {});
     rows.forEach((row, ry) => { for (let rx = 0; rx < row.length; rx++) { const col = pal[row[rx]]; if (!col) continue; ctx.fillStyle = col; ctx.fillRect(Math.round(x + rx * scale), Math.round(y + ry * scale), scale, scale); } });
-  };
-})();
-
-// ===== 왼쪽 재료 카드에 도트 아이콘 붙이기 =====
-(() => {
-  const iconFor = (tool, grade, card) => {
-    const P = PrepScene;
-    if (tool === 'flour') return Sprites.url('flour', 2);
-    if (tool === 'water') return Sprites.url('jug', 2);
-    if (tool === 'whisk') return Sprites.url('whisk', 2);
-    if (tool === 'piping') return Sprites.url(P.fillingType, 2);
-    if (tool === 'bingsuIce') return null;
-    if (tool === 'bingsuSyrup') return Sprites.url(P.bingsuFlavor, 2);
-    if (tool === 'hotteokSugar') return Sprites.url('hotteokSugar', 2);
-    if (tool === 'milkMix') return Sprites.url('milkMix', 2);
-    if (tool === 'odeng') return Sprites.url('odengPack', 2);
-    return null;
-  };
-  const orig = PrepScene.renderLeftShelf;
-  PrepScene.renderLeftShelf = function () {
-    orig.call(this);
-    const shelf = document.getElementById('prepLeftShelfBody'); if (!shelf) return;
-    shelf.querySelectorAll('.shelf-item-card').forEach((card) => {
-      const attr = card.getAttribute('onpointerdown') || '', click = card.getAttribute('onclick') || '';
-      const m = attr.match(/startShelfDrag\(event,\s*'(\w+)'/);
-      const tool = m ? m[1] : (click.includes('selectGrade') ? 'odeng' : null);
-      const src = tool && iconFor(tool, null, card);
-      if (!src || card.querySelector('.shelf-icon')) return;
-      const img = document.createElement('img'); img.className = 'shelf-icon'; img.src = src; img.alt = '';
-      const body = document.createElement('div'); body.className = 'shelf-card-body';
-      while (card.firstChild) body.appendChild(card.firstChild);
-      card.appendChild(img); card.appendChild(body); card.classList.add('with-icon');
-    });
   };
 })();
