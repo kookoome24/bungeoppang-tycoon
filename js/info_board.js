@@ -41,6 +41,8 @@ const Pantry = {
   ],
 
   slot(grade) { return grade === 'only' ? 'mid' : grade; },
+  // 저장 칸(low·mid·high·single) → 그릇 그림 이름
+  packGrade(key, slot) { const g = this.ITEMS[key].grades[0]; return g === 'only' || g === 'single' ? g : slot; },
   amount(key, grade) {
     const v = GameState.rawMaterials[key];
     if (typeof v === 'number') return v;

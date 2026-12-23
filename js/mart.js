@@ -12,7 +12,6 @@ const MartScene = {
   isExitingPromptOpen: false,
   exitCooldown: 30,
 
-  lowerTab: 'cart',
   cart: [],
   nearbyShelf: null,
   atCheckout: false,
@@ -23,7 +22,6 @@ const MartScene = {
     beepTriggered: false
   },
 
-  cashierMsg: '어서 오세요! 해금된 레시피와 계절 특선 재료를 확인해 보세요~',
   posBox: { x: 168, y: 196, w: 144, h: 38 },
 
   shelves: [],
@@ -94,22 +92,22 @@ const MartScene = {
         isSale: isOffSeason ? false : isSale,
         stock: isOffSeason ? 0 : 4,
         isOffSeason: isOffSeason,
-        offSeasonText: item.seasonLock === 'cold' ? '❄️겨울 준비중' : '☀️여름 준비중'
+        offSeasonText: item.seasonLock === 'cold' ? '가을부터' : '봄부터'
       };
     });
 
     const npcQuotes = [
-      isWarm ? '여름엔 시원한 빙수랑 소프트콘이지!' : '추울 땐 호떡이랑 어묵이 최고야~',
-      '차고에서 새 철판과 레시피를 해금해보세요!',
-      '도심 손님들은 상급 유기농 재료를 좋아한대요!',
-      '장 다 봤으면 맨 아래 출구로!'
+      isWarm ? '더울 땐 빙수지~' : '추울 땐 어묵이지~',
+      '오늘 특가 있나?',
+      '도시에선 상급이 잘 팔린대',
+      '붕어빵 먹고 싶다…'
     ];
 
     this.shoppers = [
       { id: 0, name: '단골 아주머니', x: 114, y: 28,  vx: 0.25, vy: 0,     spd: 0.25, timer: 90,  hair: '#3d2b1f', coat: '#e07a5f', basket: '#ffbe0b', msg: npcQuotes[0], msgTimer: 60 },
-      { id: 1, name: '제과제빵 학생', x: 242, y: 115, vx: 0,    vy: 0.24,  spd: 0.24, timer: 110, hair: '#1d3557', coat: '#457b9d', basket: '#80ed99', msg: npcQuotes[1], msgTimer: 150 },
-      { id: 2, name: '동네 할아버지', x: 364, y: 85,  vx: 0,    vy: -0.22, spd: 0.22, timer: 80,  hair: '#adb5bd', coat: '#6c584c', basket: '#ff9f1c', msg: npcQuotes[2], msgTimer: 20 },
-      { id: 3, name: '이웃집 사장님', x: 242, y: 186, vx: -0.25,vy: 0,     spd: 0.25, timer: 100, hair: '#5c3a21', coat: '#2a9d8f', basket: '#ff4d6d', msg: npcQuotes[3], msgTimer: 210 }
+      { id: 1, name: '제과제빵 학생', x: 242, y: 115, vx: 0,    vy: 0.24,  spd: 0.24, timer: 110, hair: '#1d3557', coat: '#457b9d', basket: '#80ed99', msg: npcQuotes[1], msgTimer: 1050 },
+      { id: 2, name: '동네 할아버지', x: 364, y: 85,  vx: 0,    vy: -0.22, spd: 0.22, timer: 80,  hair: '#adb5bd', coat: '#6c584c', basket: '#ff9f1c', msg: npcQuotes[2], msgTimer: 700 },
+      { id: 3, name: '이웃집 사장님', x: 242, y: 186, vx: -0.25,vy: 0,     spd: 0.25, timer: 100, hair: '#5c3a21', coat: '#2a9d8f', basket: '#ff4d6d', msg: npcQuotes[3], msgTimer: 350 }
     ];
   },
 
@@ -144,70 +142,49 @@ const MartScene = {
     this.exitCooldown = 30;
     this.nearbyShelf = null;
     this.atCheckout = false;
-    this.lowerTab = 'cart';
     this.autoScan = { isRunning: false, progress: 0, beepTriggered: false };
 
+    const firstDay = GameState.date.dayCount <= 1;
     stage.innerHTML = `
-      <div class="mart-main-layout m2" id="martLayout">
-        <section class="mart-floor-section">
-          <canvas id="martCanvas" width="480" height="270"></canvas>
+      <div class="mk-layout" id="martLayout">
+        <!-- 그림은 480×270칸, 글자가 또렷하도록 3배로 그림 -->
+        <canvas id="martCanvas" width="1440" height="810"></canvas>
 
-          <!-- 왼손: 이동 조이스틱 -->
-          <div class="joystick-zone" id="joystickZone">
-            <div class="joystick-base" id="joystickBase">
-              <div class="joystick-knob" id="joystickKnob"></div>
-            </div>
-            <div class="joystick-label">드래그해서 이동</div>
+        <!-- 왼손: 이동 조이스틱 -->
+        <div class="joystick-zone" id="joystickZone">
+          <div class="joystick-base" id="joystickBase">
+            <div class="joystick-knob" id="joystickKnob"></div>
           </div>
+          ${firstDay ? '<div class="joystick-label">끌어서 걷기</div>' : ''}
+        </div>
 
-          <!-- 오른쪽 위: 장바구니 열기 · 나가기 -->
-          <div class="mart-top-right">
-            <button class="mart-cart-toggle" id="btnCartToggle" onclick="MartScene.toggleDrawer()">
-              🛒 <span id="cartCountBadge">0</span>/${GameState.getMaxCapacity('cart')}
-              <small id="cartTotalMini">0원</small>
-            </button>
-            <button class="mart-exit-mini" onclick="MartScene.leaveMart()">🚪 다 샀어요</button>
-          </div>
-
-          <!-- 오른손: 큰 담기/계산 버튼 -->
-          <button class="mart-quick-grab-btn" id="btnQuickGrab" onclick="MartScene.handleActionKey()">
-            🛒 카트에 담기
-          </button>
-          <div class="mart-toast" id="martToast"></div>
-        </section>
-
-        <aside class="mart-right-panel" id="martDrawer">
-          <button class="mart-drawer-close" onclick="MartScene.toggleDrawer(false)">✕ 닫기</button>
-          <div class="top-barcode-station" id="topBarcodeStation"></div>
-
-          <div class="mart-side-tabs">
-            <button class="m-tab-btn active" id="mTab_cart" onclick="MartScene.switchLowerTab('cart')">
-              🛒 담긴 물건
-            </button>
-            <button class="m-tab-btn" id="mTab_resell" onclick="MartScene.switchLowerTab('resell')">
-              ♻️ 되팔기
-            </button>
-          </div>
-
-          <div class="mart-side-body" id="martSideBody"></div>
-          <div class="mart-side-footer" id="martFridgeFooter"></div>
-        </aside>
+        <!-- 오른손: 장바구니 · 메뉴판 · 나가기 / 앞에 있는 물건 / 담기 -->
+        <div class="mk-side">
+          <button class="mk-btn mk-cart" onclick="MartScene.openBag('cart')">🛒 <span id="cartCount"></span><small id="cartTotal"></small></button>
+          <button class="mk-btn" onclick="InfoBoard.open('menu')">📖 메뉴판</button>
+          <button class="mk-btn good" onclick="MartScene.leaveMart()">🚪 다 샀어요</button>
+          <div class="mk-pick" id="martPick"></div>
+          <button class="mk-act" id="btnQuickGrab" onclick="MartScene.handleActionKey()">담기</button>
+        </div>
+        <div class="mart-toast" id="martToast"></div>
       </div>
     `;
     this.bindControls();
-    this.renderTopBarcodeScanner();
-    this.renderLowerPanel();
-    this.renderFridgeFooter();
+    this.refreshBag();
     this.updateQuickGrabButton();
     this.startMartLoop();
   },
 
-  toggleDrawer(open) {
-    const lay = document.getElementById('martLayout');
-    if (!lay) return;
-    const want = open === undefined ? !lay.classList.contains('drawer-open') : !!open;
-    lay.classList.toggle('drawer-open', want);
-    SoundManager.playSFX('click');
+  won(n) { return `${n.toLocaleString()}원`; },
+  // 이름 + 등급 (등급 없는 재료는 이름만)
+  itemName(it) {
+    const g = Pantry.packGrade(it.key, it.grade);
+    return Pantry.ITEMS[it.key].name + (Pantry.GRADE_NAME[g] ? ` ${Pantry.GRADE_NAME[g]}` : '');
+  },
+  unitText(it) { return `${it.unitAmt}${Pantry.ITEMS[it.key].unit}`; },
+  cartSum() { return this.cart.reduce((sum, it) => sum + it.price, 0); },
+  getCartTotalWeightG() {
+    return this.cart.reduce((sum, it) => sum + (it.weightG || 0), 0);
   },
 
   showMartToast(text, kind = '') {
@@ -217,175 +194,126 @@ const MartScene = {
     t.classList.toggle('warn', kind === 'warn');
     t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
   },
+  warn(text) { SoundManager.playSFX('error'); this.showMartToast(text, 'warn'); },
 
-  switchLowerTab(tab) {
-    SoundManager.playSFX('click');
-    this.lowerTab = tab;
-    document.getElementById('mTab_cart').classList.toggle('active', tab === 'cart');
-    document.getElementById('mTab_resell').classList.toggle('active', tab === 'resell');
-    this.renderLowerPanel();
-  },
+  // ===== 장바구니 · 되팔기 창 (조리실 메뉴판과 같은 모양, 스크롤 없음) =====
+  bagTab: 'cart',
+  sellPick: null,
 
-  getCartTotalWeightG() {
-    return this.cart.reduce((sum, it) => sum + (it.weightG || 0), 0);
-  },
-
-  renderFridgeFooter() {
-    const foot = document.getElementById('martFridgeFooter');
-    if (!foot) return;
-    const curW = GameState.getCurrentFridgeWeight();
-    const cartW = this.getCartTotalWeightG();
-    const maxW = GameState.getMaxFridgeCapacity();
-    const totalW = curW + cartW;
-    const pct = Math.min(100, Math.round((totalW / maxW) * 100));
-    const mini = document.getElementById('cartTotalMini');
-    if (mini) mini.textContent = `${this.cart.reduce((a, it) => a + it.price, 0).toLocaleString()}원`;
-
-    const rm = GameState.rawMaterials;
-    const sumG = (obj) => (obj ? (obj.low || 0) + (obj.mid || 0) + (obj.high || 0) : 0);
-
-    foot.innerHTML = `
-      <div class="ui-card" style="padding:5px 7px; margin-bottom:6px; text-align:left;">
-        <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-gold); margin-bottom:3px; display:flex; justify-content:space-between;">
-          <span>📦 내 냉장고 보유 재료 요약</span>
-          <span style="color:var(--tx-cool);">(${GameState.isWarmSeason() ? '☀️하절기' : '❄️동절기'})</span>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:2px 8px; font-size:calc(10px * var(--fs, 1)); color:var(--tx-sub);">
-          <div style="display:flex; justify-content:space-between;"><span>🌾밀가루</span><strong>${sumG(rm.flour)}g</strong></div>
-          <div style="display:flex; justify-content:space-between;"><span>🫘팥/🍮슈/🍕피자</span><strong>${sumG(rm.redbean)}/${sumG(rm.cream)}/${sumG(rm.pizza)}g</strong></div>
-          <div style="display:flex; justify-content:space-between;"><span>🐙문어/🦐새우</span><strong>${sumG(rm.octopus)}/${sumG(rm.shrimp)}g</strong></div>
-          <div style="display:flex; justify-content:space-between;"><span>🍢어묵/🥞꿀설탕</span><strong>${sumG(rm.odengPack)}봉/${sumG(rm.hotteokSugar)}g</strong></div>
-          <div style="display:flex; justify-content:space-between;"><span>🍧시럽(메·딸·초)</span><strong>${sumG(rm.melonSyrup)}/${sumG(rm.strawSyrup)}/${sumG(rm.chocoSyrup)}g</strong></div>
-          <div style="display:flex; justify-content:space-between;"><span>🍦우유/🪵장작/🧊얼음</span><strong>${sumG(rm.milkMix)}g/${rm.firewood}개/${rm.ice}개</strong></div>
-        </div>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; font-size:calc(11px * var(--fs, 1)); margin-bottom:2px;">
-        <span style="color:var(--tx-cool);">❄️ 트럭 냉장고 용량 (Lv.${GameState.truck.tier})</span>
-        <strong style="color:${totalW > maxW ? 'var(--tx-bad)' : 'var(--tx-good)'};">
-          ${curW}g ${cartW > 0 ? `(+카트 ${cartW}g)` : ''} / ${maxW}g
-        </strong>
-      </div>
-      <div class="fridge-gauge-bar">
-        <div class="fridge-gauge-fill" style="width:${pct}%; background:${pct >= 95 ? 'var(--tx-bad)' : '#00b4d8'};"></div>
-      </div>
-      <button class="pixel-btn green" style="width:100%; padding:7px; font-size:calc(12px * var(--fs, 1)); margin-top:2px;"
-        onclick="MartScene.leaveMart()">
-        🚪 장보기 완료! 조리실(5단계)로 이동 ▶
-      </button>
-    `;
-  },
-
-  renderTopBarcodeScanner() {
-    const box = document.getElementById('topBarcodeStation');
-    if (!box) return;
-
-    const total = this.cart.reduce((acc, it) => acc + it.price, 0);
-    const currentItem = this.cart[0];
-
-    if (!currentItem) {
-      box.innerHTML = `
-        <div class="scanner-header-row">
-          <span>🚨 POS 자동 바코드 스캐너</span>
-          <span style="color:var(--tx-sub);">대기 중 (0개)</span>
-        </div>
-        <div class="scanner-empty-track">
-          물건을 담고 하단 <strong style="color:var(--tx-good);">계산대(캐셔 앞)</strong>로 걸어가서<br/>
-          <strong style="color:var(--tx-gold);">[💳 계산하기]</strong>를 누르면 바코드가 자동 스캔됩니다!
-        </div>
-      `;
-      return;
+  openBag(tab, silent) {
+    this.bagTab = tab;
+    if (!silent) SoundManager.playSFX('click');
+    document.getElementById('martToast').classList.remove('show');
+    if (!document.getElementById('martBag')) {
+      const el = document.createElement('div');
+      el.id = 'martBag';
+      el.onclick = (e) => { if (e.target === el) this.closeBag(); };
+      document.getElementById('martLayout').appendChild(el);
     }
+    this.refreshBag();
+  },
+  closeBag() {
+    const el = document.getElementById('martBag');
+    if (!el || this.autoScan.isRunning) return;
+    SoundManager.playSFX('click');
+    el.remove();
+  },
 
-    const statusMsg = this.autoScan.isRunning
-      ? '⚡ 컨베이어 벨트 바코드 자동 스캔 진행 중...'
-      : (this.atCheckout
-          ? '✅ 계산대 도착! 우측 하단 [💳 계산하기] 버튼을 누르세요!'
-          : '🚶 계산하려면 하단 중앙 계산대(캐셔 앞)로 이동하세요!');
+  // 장바구니 버튼 숫자 + 열려 있으면 창 내용
+  refreshBag() {
+    const cnt = document.getElementById('cartCount'), tot = document.getElementById('cartTotal');
+    if (cnt) cnt.textContent = `${this.cart.length}/${GameState.getMaxCapacity('cart')}`;
+    if (tot) tot.textContent = this.won(this.cartSum());
+    const el = document.getElementById('martBag');
+    if (!el) return;
+    const scanning = this.autoScan.isRunning && this.cart.length > 0;
+    const tab = (id, text) => `<button class="ib-tab ${this.bagTab === id ? 'on' : ''}" onclick="MartScene.openBag('${id}')">${text}</button>`;
+    el.innerHTML = `
+      <div class="ib-book mk-book">
+        <div class="ib-tabs">${scanning ? '<button class="ib-tab on">계산 중</button>'
+          : tab('cart', `장바구니 ${this.cart.length}/${GameState.getMaxCapacity('cart')}`) + tab('sell', '되팔기')}</div>
+        ${scanning ? '' : '<button class="ib-close" onclick="MartScene.closeBag()">닫기</button>'}
+        ${scanning ? this.scanHTML() : this.bagTab === 'cart' ? this.cartHTML() : this.sellHTML()}
+      </div>`;
+  },
 
-    box.innerHTML = `
-      <div class="scanner-header-row">
-        <span>🚨 바코드 스캐너 (대기: <strong style="color:var(--tx-gold);">${this.cart.length}개</strong>)</span>
-        <span style="color:var(--tx-good);">합계: ${total.toLocaleString()}원</span>
-      </div>
+  // 같은 물건은 한 칸에 모아서 ×개수로
+  cartHTML() {
+    const groups = [];
+    this.cart.forEach((it) => {
+      const g = groups.find((v) => v.it.id === it.id);
+      if (g) g.n++; else groups.push({ it, n: 1 });
+    });
+    const curW = GameState.getCurrentFridgeWeight(), cartW = this.getCartTotalWeightG(), maxW = GameState.getMaxFridgeCapacity();
+    const cells = groups.map(({ it, n }) => `
+      <button class="mk-cell mk-${Pantry.packGrade(it.key, it.grade)}" onclick="MartScene.removeFromCart(${it.id})">
+        <img src="${Pantry.packURL(it.key, Pantry.packGrade(it.key, it.grade))}" alt="" draggable="false"/>
+        <span>${this.itemName(it)}<b>×${n}</b><small>${this.won(it.price * n)}</small></span>
+      </button>`).join('');
+    return `
+      ${groups.length ? `<div class="mk-cells">${cells}</div>` : '<div class="mk-empty">장바구니가 비었어요</div>'}
+      <div class="mk-strip">
+        <div class="mk-fridge">냉장고 ${curW}${cartW ? `<b>+${cartW}</b>` : ''} / ${maxW}g
+          <i class="mk-gauge"><i style="width:${Math.min(100, (curW / maxW) * 100)}%"></i><i class="add" style="width:${Math.min(100 - Math.min(100, (curW / maxW) * 100), (cartW / maxW) * 100)}%"></i></i></div>
+        <div class="mk-hint">${groups.length && !this.atCheckout ? "물건을 누르면 하나씩 빼요" : ""}</div>
+        <div class="mk-sum">모두 ${this.won(this.cartSum())}</div>
+        ${this.atCheckout && groups.length ? '<button class="mk-do" onclick="MartScene.startAutoBarcodeCheckout()">계산하기</button>' : ''}
+      </div>`;
+  },
 
-      <div class="scanner-belt-track" id="scannerBeltTrack">
-        <div class="scanner-guide-text">
-          ${this.autoScan.isRunning ? '⚡ 바코드 스캔 중...' : '계산대에서 계산하기를 누르면 작동합니다 ▶'}
+  scanHTML() {
+    const it = this.cart[0];
+    return `
+      <div class="mk-belt" id="scannerBeltTrack">
+        <div class="mk-laser" id="scannerLaserBeam"></div>
+        <div class="mk-item" id="autoBarcodeCard">
+          <img src="${Pantry.packURL(it.key, Pantry.packGrade(it.key, it.grade))}" alt="" draggable="false"/>
+          <span>${this.itemName(it)}<b>${this.won(it.price)}</b></span>
         </div>
-
-        <div class="scanner-laser-beam" id="scannerLaserBeam">
-          <span class="laser-label">SCAN</span>
-        </div>
-
-        <div class="draggable-barcode-card" id="autoBarcodeCard" style="left: 6px; cursor: default;">
-          <div class="bc-item-title">${currentItem.icon} ${currentItem.name}</div>
-          <div class="bc-bars">║▌║█║▌│║▌█║</div>
-          <div class="bc-item-price">${currentItem.price.toLocaleString()}원</div>
-        </div>
       </div>
-
-      <div style="margin-top:5px; font-size:calc(11px * var(--fs, 1)); color:${this.atCheckout ? 'var(--tx-good)' : 'var(--tx-gold)'}; text-align:center;">
-        ${statusMsg}
-      </div>
-    `;
+      <div class="mk-strip"><div>남은 물건 ${this.cart.length}개</div><div class="mk-sum">${this.won(this.cartSum())}</div></div>`;
   },
 
   startAutoBarcodeCheckout() {
-    if (!this.atCheckout) {
-      SoundManager.playSFX('error');
-      ModalManager.alert('계산하려면 먼저 하단 중앙 계산대(캐셔 미소씨 앞)로 걸어가야 합니다!');
-      return;
-    }
     if (this.autoScan.isRunning || this.cart.length === 0) return;
-
-    if (GameState.money < this.cart[0].price) {
-      SoundManager.playSFX('error');
-      ModalManager.alert('보유 자금이 부족합니다!\n카트에서 일부 물건을 빼거나 재료를 되팔아보세요.');
-      return;
-    }
+    if (!this.atCheckout) { this.warn('계산대 앞으로 가 주세요'); return; }
+    if (GameState.money < this.cart[0].price) { this.warn('돈이 모자라요. 물건을 빼거나 되팔아 보세요'); return; }
 
     SoundManager.playSFX('click');
-    this.toggleDrawer(true);
     this.autoScan.isRunning = true;
     this.autoScan.progress = 4;
     this.autoScan.beepTriggered = false;
-    this.renderTopBarcodeScanner();
+    this.openBag('cart', true);
     this.updateQuickGrabButton();
   },
 
-  updateAutoBarcodeAnimation() {
-    if (!this.autoScan.isRunning) return;
-    if (this.cart.length === 0) {
-      this.autoScan.isRunning = false;
-      SoundManager.playSFX('coin');
-      this.renderTopBarcodeScanner();
-      this.renderFridgeFooter();
-      this.updateQuickGrabButton();
-      return;
-    }
+  // 계산이 끝나거나 멈췄을 때
+  endScan(message, kind) {
+    this.autoScan.isRunning = false;
+    const el = document.getElementById('martBag');
+    if (el) el.remove();
+    this.refreshBag();
+    this.updateQuickGrabButton();
+    this.showMartToast(message, kind);
+  },
 
+  updateAutoBarcodeAnimation(dt = 1) {
+    if (!this.autoScan.isRunning) return;
     const track = document.getElementById('scannerBeltTrack');
     const card = document.getElementById('autoBarcodeCard');
     const laser = document.getElementById('scannerLaserBeam');
-    if (!track || !card) return;
+    if (this.cart.length === 0 || !track || !card) { this.endScan('계산이 멈췄어요', 'warn'); return; }
 
-    this.autoScan.progress += 3.4;
-
+    this.autoScan.progress += 3.4 * dt;
     const maxLeft = Math.max(60, track.clientWidth - card.offsetWidth - 8);
-    const curLeft = Math.min(maxLeft, (this.autoScan.progress / 100) * maxLeft);
-    card.style.left = `${curLeft}px`;
+    card.style.left = `${Math.min(maxLeft, (this.autoScan.progress / 100) * maxLeft)}px`;
 
     if (this.autoScan.progress >= 48 && !this.autoScan.beepTriggered) {
       this.autoScan.beepTriggered = true;
       const item = this.cart[0];
-
       if (GameState.money < item.price) {
         SoundManager.playSFX('error');
-        this.autoScan.isRunning = false;
-        ModalManager.alert('결제 도중 보유 자금이 부족하여 스캔이 멈췄습니다!');
-        this.renderTopBarcodeScanner();
-        this.updateQuickGrabButton();
+        this.endScan('돈이 모자라서 계산을 멈췄어요', 'warn');
         return;
       }
 
@@ -395,7 +323,6 @@ const MartScene = {
 
       GameState.money -= item.price;
       GameState.dailyExpenses.martCost += item.price;
-
       if (item.grade === 'single') {
         GameState.rawMaterials[item.key] = (GameState.rawMaterials[item.key] || 0) + item.unitAmt;
       } else {
@@ -406,22 +333,13 @@ const MartScene = {
 
     if (this.autoScan.progress >= 100) {
       this.cart.shift();
-      const badge = document.getElementById('cartCountBadge');
-      if (badge) badge.textContent = this.cart.length;
-
       if (this.cart.length > 0) {
         this.autoScan.progress = 0;
         this.autoScan.beepTriggered = false;
-        this.renderTopBarcodeScanner();
-        if (this.lowerTab === 'cart') this.renderLowerPanel();
-        this.renderFridgeFooter();
+        this.refreshBag();
       } else {
-        this.autoScan.isRunning = false;
         SoundManager.playSFX('coin');
-        this.renderTopBarcodeScanner();
-        if (this.lowerTab === 'cart') this.renderLowerPanel();
-        this.renderFridgeFooter();
-        this.updateQuickGrabButton();
+        this.endScan('계산 끝! 아래 출구로 나가요');
       }
     }
   },
@@ -541,7 +459,7 @@ const MartScene = {
       const dt = Math.min(3, Math.max(0, (nowTs - lastTs) / (1000 / 60)));
       lastTs = nowTs;
 
-      this.updateAutoBarcodeAnimation();
+      this.updateAutoBarcodeAnimation(dt);
 
       if (!this.autoScan.isRunning && !this.isExitingPromptOpen) {
         const weightPenalty = Math.max(0.65, 1 - (this.cart.length * (0.025 / GameState.containerLevels.cartLv)));
@@ -581,7 +499,7 @@ const MartScene = {
 
       this.shoppers.forEach((npc) => {
         npc.timer--;
-        npc.msgTimer = (npc.msgTimer + 1) % 380;
+        npc.msgTimer = (npc.msgTimer + 1) % 1400;
 
         if (npc.timer <= 0) this.pickRandomNpcDirection(npc);
 
@@ -622,7 +540,7 @@ const MartScene = {
         this.nearbyShelf = foundShelf;
         this.atCheckout = isAtPos;
         this.updateQuickGrabButton();
-        this.renderTopBarcodeScanner();
+        this.refreshBag();
       }
 
       this.drawMartCanvas(ctx, cvs);
@@ -631,39 +549,33 @@ const MartScene = {
     loop();
   },
 
-  updateQuickGrabButton() {
-    const btn = document.getElementById('btnQuickGrab');
-    if (!btn) return;
+  // 지금 살 수 없는 까닭 (살 수 있으면 '')
+  shelfBlock(sh) {
+    if (!GameState.isRecipeUnlocked(sh.key)) return '🔒 차고';
+    return sh.isOffSeason ? sh.offSeasonText : '';
+  },
 
-    if (this.atCheckout && this.cart.length > 0) {
-      btn.className = 'mart-quick-grab-btn checkout';
-      btn.textContent = this.autoScan.isRunning ? '⏳ 스캔 중...' : '💳 계산하기';
-      btn.disabled = false;
-      btn.onclick = () => this.startAutoBarcodeCheckout();
-    } else if (this.nearbyShelf) {
-      const isRecipeLocked = !GameState.isRecipeUnlocked(this.nearbyShelf.key);
-      if (this.nearbyShelf.isOffSeason) {
-        btn.className = 'mart-quick-grab-btn';
-        btn.textContent = `🔒 ${this.nearbyShelf.offSeasonText}`;
-        btn.disabled = true;
-        btn.onclick = null;
-      } else if (isRecipeLocked) {
-        btn.className = 'mart-quick-grab-btn';
-        btn.textContent = '🔒 차고에서 해금';
-        btn.disabled = true;
-        btn.onclick = null;
-      } else {
-        btn.className = 'mart-quick-grab-btn active';
-        btn.textContent = '🛒 카트에 담기';
-        btn.disabled = false;
-        btn.onclick = () => this.putNearbyIntoCart();
-      }
-    } else {
-      btn.className = 'mart-quick-grab-btn';
-      btn.textContent = '🛒 카트에 담기';
-      btn.disabled = true;
-      btn.onclick = null;
-    }
+  // 담기 버튼 + 앞에 있는 물건 카드
+  updateQuickGrabButton() {
+    const btn = document.getElementById('btnQuickGrab'), pick = document.getElementById('martPick');
+    if (!btn || !pick) return;
+    const sh = this.nearbyShelf, why = sh ? this.shelfBlock(sh) : '';
+    const set = (text, kind, on) => { btn.textContent = text; btn.className = `mk-act ${kind}`; btn.disabled = !on; };
+
+    if (this.atCheckout && this.cart.length > 0) set(this.autoScan.isRunning ? '계산 중' : '계산하기', 'pay', !this.autoScan.isRunning);
+    else if (sh && why) set(why, '', false);
+    else if (sh && sh.stock <= 0) set('품절', '', false);
+    else set('담기', sh ? 'on' : '', !!sh);
+
+    pick.classList.toggle('hide', !sh);
+    if (!sh) return;
+    const g = Pantry.packGrade(sh.key, sh.grade), have = Pantry.amount(sh.key, sh.grade), unit = Pantry.ITEMS[sh.key].unit;
+    pick.className = `mk-pick mk-${g} ${why ? 'no' : ''}`;
+    pick.innerHTML = `
+      <img src="${Pantry.packURL(sh.key, g)}" alt="" draggable="false"/>
+      <div>${this.itemName(sh)}</div>
+      ${why ? '' : `<b class="${sh.isSale ? 'sale' : ''}">${sh.isSale ? '특가 ' : ''}${this.won(sh.price)}</b>
+      <small>${this.unitText(sh)} · 보유 ${have}${unit}</small>`}`;
   },
 
   /* =========================================================
@@ -736,77 +648,53 @@ const MartScene = {
 
   // 말풍선 (크림색 바탕 + 외곽선)
   drawBubble(g, cx, by, text) {
-    g.font = '8px DungGeunMo';
-    const w = Math.ceil(g.measureText(text).width) + 8, x = Math.round(Math.max(2, Math.min(478 - w, cx - w / 2)));
-    Art.R(g, x - 1, by - 11, w + 2, 12, this.INK); Art.R(g, x, by - 10, w, 10, '#fff8e8');
+    by = Math.max(17, by); // 맨 윗줄에서도 잘리지 않게
+    g.font = '12px DungGeunMo';
+    const w = Math.ceil(g.measureText(text).width) + 10, x = Math.round(Math.max(2, Math.min(478 - w, cx - w / 2)));
+    Art.R(g, x - 1, by - 15, w + 2, 16, this.INK); Art.R(g, x, by - 14, w, 14, '#fff8e8');
     Art.R(g, Math.round(cx) - 1, by + 1, 3, 1, this.INK); Art.P(g, Math.round(cx), by + 2, this.INK);
-    g.fillStyle = '#3a2a50'; PXI.fillText(g, text, x + 4, by - 2);
+    g.fillStyle = '#3a2a50'; PXI.fillText(g, text, x + 5, by - 3);
   },
 
   drawMartCanvas(ctx, cvs) {
     const A = Art, O = this.INK, t = (this._tick = (this._tick || 0) + 1);
     if (!this._floorC) this._floorC = this.buildMartFloor();
-    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    ctx.setTransform(cvs.width / 480, 0, 0, cvs.height / 270, 0, 0); ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this._floorC, 0, 0);
 
     // 코너 표지판 (천장에 매달린 보드)
     const signs = [
-      { x: 18,  text: '밀가루·통팥', col: '#ffd27a' },
-      { x: 134, text: '피자·타코',   col: '#ff9ab0' },
-      { x: 266, text: '겨울 코너',   col: '#9fe8ff' },
-      { x: 382, text: '여름 코너',   col: '#80ed99' }
+      { x: 18,  text: '밀가루·팥',   col: '#ffd27a' },
+      { x: 134, text: '슈크림·타코', col: '#ff9ab0' },
+      { x: 266, text: '가을·겨울',   col: '#9fe8ff' },
+      { x: 382, text: '봄·여름',     col: '#80ed99' }
     ];
-    ctx.font = '8px DungGeunMo';
+    ctx.font = '12px DungGeunMo';
     signs.forEach((sg) => {
-      A.R(ctx, sg.x + 14, 18, 1, 6, '#5a4a86'); A.R(ctx, sg.x + 65, 18, 1, 6, '#5a4a86');
-      A.R(ctx, sg.x + 6, 22, 68, 11, O); A.R(ctx, sg.x + 7, 23, 66, 9, '#2a1f45'); A.R(ctx, sg.x + 7, 23, 66, 1, sg.col);
-      ctx.fillStyle = sg.col; PXI.fillText(ctx, sg.text, sg.x + 40 - ctx.measureText(sg.text).width / 2, 31);
+      A.R(ctx, sg.x + 14, 14, 1, 5, '#5a4a86'); A.R(ctx, sg.x + 65, 14, 1, 5, '#5a4a86');
+      A.R(ctx, sg.x + 3, 17, 74, 15, O); A.R(ctx, sg.x + 4, 18, 72, 13, '#2a1f45'); A.R(ctx, sg.x + 4, 18, 72, 1, sg.col);
+      ctx.fillStyle = sg.col; ctx.fillText(sg.text, sg.x + 40 - ctx.measureText(sg.text).width / 2, 29);
     });
 
-    // 진열대
+    // 진열대: 등급별 그릇 + 값 + 남은 개수(초록 칸)
+    const SHELF = { low: '#ecd9b8', mid: '#cfe4f4', high: '#ffe08a', only: '#fff3d8', single: '#fff3d8' };
     this.shelves.forEach((sh) => {
       const isNear = this.nearbyShelf && this.nearbyShelf.id === sh.id;
-      const locked = !GameState.isRecipeUnlocked(sh.key);
-      const blocked = sh.isOffSeason || locked;
-      const { x, y, w, h } = sh;
-      // 그림자 · 선반 몸체(윗판 나무 + 뒤판 색 + 아래 받침)
+      const why = this.shelfBlock(sh), g = Pantry.packGrade(sh.key, sh.grade), { x, y, w, h } = sh;
+      const dim = why || sh.stock <= 0;
       A.alpha(ctx, 0.25, () => A.R(ctx, x + 2, y + h, w, 3, O));
-      A.R(ctx, x - 1, y - 1, w + 2, h + 2, O);
-      const back = blocked ? '#4a4466' : A.mix(sh.rackColor, '#2a1f3d', 0.25);
-      A.R(ctx, x, y, w, h, back);
-      A.R(ctx, x, y, w, 2, blocked ? '#6a6488' : '#e8c89a'); A.R(ctx, x, y + 2, w, 1, blocked ? '#3a3458' : '#a8784a');  // 윗판
-      A.R(ctx, x, y + 12, w, 2, blocked ? '#6a6488' : '#e8c89a');                                                       // 중간 선반
-      // 가격표 줄
-      A.R(ctx, x + 1, y + 14, w - 2, 8, '#1e1832');
-      // 등급 칩 (하/중/★ 등)
-      const gCol = sh.grade === 'high' ? '#ffbe0b' : (sh.grade === 'mid' ? '#4aa8d8' : (sh.grade === 'single' ? '#c97b3e' : '#adb5bd'));
-      A.R(ctx, x + w - 12, y + 4, 10, 8, blocked ? '#6a6488' : gCol); A.R(ctx, x + w - 12, y + 4, 10, 1, '#ffffff');
-      ctx.font = '8px DungGeunMo'; ctx.fillStyle = O; ctx.fillText(sh.gLabel.replace('★', '').slice(0, 1) || '상', x + w - 11, y + 11);
-
-      if (blocked) {
-        // 덮개 천 + 안내
-        A.alpha(ctx, 0.85, () => A.R(ctx, x + 2, y + 3, w - 16, 9, '#3a3458'));
-        for (let k = x + 3; k < x + w - 16; k += 4) A.P(ctx, k, y + 7, '#5a5478');
-        ctx.fillStyle = locked && !sh.isOffSeason ? '#ffb85c' : '#c8c0e0';
-        PXI.fillText(ctx, locked && !sh.isOffSeason ? '🔒 차고 해금' : sh.offSeasonText, x + 4, y + 21);
-      } else if (sh.stock <= 0) {
-        ctx.fillStyle = '#ff6a7a'; ctx.fillText('품절', x + 4, y + 21);
-      } else {
-        // 재고만큼 상품이 진열됨
-        for (let i = 0; i < Math.min(4, sh.stock); i++) this.drawProduct(ctx, sh.key, x + 4 + i * 10, y + 3);
-        ctx.fillStyle = sh.isSale ? '#ff9ab0' : '#ffd27a';
-        ctx.fillText(`${sh.price.toLocaleString()}원`, x + 4, y + 21);
-        ctx.fillStyle = '#a89cc8'; ctx.fillText(`×${sh.stock}`, x + w - 18, y + 21);
-        if (sh.isSale) { // 특가 스티커 (반짝)
-          const on = Math.floor(t / 20) % 2 === 0;
-          A.R(ctx, x + w - 26, y - 4, 16, 9, O); A.R(ctx, x + w - 25, y - 3, 14, 7, on ? '#ff4a5a' : '#e0304a');
-          ctx.fillStyle = '#ffffff'; ctx.fillText('특가', x + w - 25, y + 3);
-        }
-      }
-      if (isNear) {
-        const pulse = Math.floor(t / 12) % 2 === 0 ? '#ffd27a' : '#fff3cf';
-        A.R(ctx, x - 2, y - 2, w + 4, 1, blocked ? '#8a86a6' : pulse); A.R(ctx, x - 2, y + h + 1, w + 4, 1, blocked ? '#8a86a6' : pulse);
-        A.R(ctx, x - 2, y - 2, 1, h + 4, blocked ? '#8a86a6' : pulse); A.R(ctx, x + w + 1, y - 2, 1, h + 4, blocked ? '#8a86a6' : pulse);
+      A.R(ctx, x - 1, y - 1, w + 2, h + 2, isNear ? (Math.floor(t / 14) % 2 ? '#ffb43c' : '#e8782e') : O);
+      if (isNear) { A.R(ctx, x - 2, y - 2, w + 4, 1, '#e8782e'); A.R(ctx, x - 2, y + h + 1, w + 4, 1, '#e8782e'); A.R(ctx, x - 2, y - 2, 1, h + 4, '#e8782e'); A.R(ctx, x + w + 1, y - 2, 1, h + 4, '#e8782e'); }
+      A.R(ctx, x, y, w, h, why ? '#4a4466' : SHELF[g]); A.R(ctx, x, y + h - 3, w, 3, why ? '#36304e' : '#a8784a');
+      A.alpha(ctx, dim ? 0.4 : 1, () => ctx.drawImage(Pantry.pack(sh.key, g), x + 1, y - 3));
+      ctx.font = '12px DungGeunMo';
+      if (why) { ctx.fillStyle = '#d8d0ee'; PXI.fillText(ctx, why, x + 28, y + 14); return; }
+      if (sh.stock <= 0) { ctx.fillStyle = '#a04030'; ctx.fillText('품절', x + 28, y + 13); return; }
+      ctx.fillStyle = sh.isSale ? '#c8302a' : '#3b2416'; ctx.fillText(this.won(sh.price), x + 28, y + 12);
+      for (let i = 0; i < sh.stock; i++) A.R(ctx, x + 28 + i * 7, y + 15, 5, 2, '#3f9a56');
+      if (sh.isSale) { // 특가 스티커 (반짝)
+        A.R(ctx, x + w - 22, y - 10, 24, 11, O); A.R(ctx, x + w - 21, y - 9, 22, 9, Math.floor(t / 20) % 2 ? '#ff4a5a' : '#e0304a');
+        ctx.font = '10px DungGeunMo'; ctx.fillStyle = '#ffffff'; ctx.fillText('특가', x + w - 20, y - 1);
       }
     });
 
@@ -826,9 +714,9 @@ const MartScene = {
     A.outlined(ctx, [[pb.x + 112, pb.y - 6, 20, 9, '#4a4a6a'], [pb.x + 114, pb.y - 9, 10, 3, '#6a6a8a']], O);       // 금전등록기
     A.R(ctx, pb.x + 114, pb.y - 4, 8, 3, '#80ed99');
     this.drawChibi(ctx, pb.x + 20, pb.y + 4, { hair: '#2b1d2e', top: '#52b788', hat: '#2b9348', apron: '#fff6ea' });
-    ctx.font = '8px DungGeunMo';
-    ctx.fillStyle = '#fff3cf'; ctx.fillText('계산대 · 미소씨', pb.x + 40, pb.y + 28);
-    if (this.atCheckout) this.drawBubble(ctx, pb.x + 20, pb.y - 22, this.cart.length ? '어서 오세요~ 계산해 드릴게요!' : '장바구니가 비었어요~');
+    ctx.font = '12px DungGeunMo';
+    ctx.fillStyle = '#fff3cf'; ctx.fillText('계산대', pb.x + 70, pb.y + 31);
+    if (this.atCheckout) this.drawBubble(ctx, pb.x + 20, pb.y - 22, this.cart.length ? '계산해 드릴게요!' : '어서 오세요~');
 
     // 장 보는 손님들
     // 말풍선은 한 번에 한 명만 (내 캐릭터 근처 손님은 숨겨서 상품 이름과 겹치지 않게)
@@ -853,95 +741,55 @@ const MartScene = {
     for (let i = 0; i < Math.min(6, this.cart.length); i++) A.R(ctx, px + 9 + (i % 3) * 4, py - 11 - (i < 3 ? 0 : 3) + 4, 3, 3, ['#ffd27a', '#ff8a6b', '#9fe8ff', '#80ed99', '#ff9ab0', '#f4efe4'][i]);
     this.drawChibi(ctx, px, py, { seller: true }, moved ? (Math.floor(t / 8) % 2) + 1 : 0);
 
-    // 가까운 진열대 상품 이름 안내 (머리 위 말풍선)
-    if (this.nearbyShelf && !this.atCheckout) {
-      const s = this.nearbyShelf, locked = !GameState.isRecipeUnlocked(s.key);
-      const label = s.isOffSeason ? `${s.shortName} · ${s.offSeasonText}` : (locked ? `${s.shortName} · 🔒차고에서 해금` : `${s.name} [${s.gLabel}]`);
-      this.drawBubble(ctx, px, py - 26, label);
-    }
-
     // 출구 안내
-    ctx.font = '8px DungGeunMo'; ctx.fillStyle = '#fff3cf';
-    ctx.fillText('▼ 출구 (아래로 걸어 나가면 조리실로 이동) ▼', 172, 266);
+    ctx.font = '12px DungGeunMo'; ctx.fillStyle = '#fff3cf';
+    ctx.fillText('▼ 출구 ▼', 240 - ctx.measureText('▼ 출구 ▼').width / 2, 266);
   },
 
   putNearbyIntoCart() {
     if (this.autoScan.isRunning || !this.nearbyShelf) return;
     const s = this.nearbyShelf;
 
-    if (s.isOffSeason) {
-      SoundManager.playSFX('error');
-      ModalManager.alert(`[${s.name}] 상품은 현재 계절에 판매하지 않습니다!\n(${s.offSeasonText} 코너입니다)`);
-      return;
-    }
-
-    if (!GameState.isRecipeUnlocked(s.key)) {
-      SoundManager.playSFX('error');
-      ModalManager.alert(`🔒 [${s.name}] 재료는 아직 조리 설비·레시피가 해금되지 않았습니다!\n심야 차고의 [📦 2. 설비 해금 · 보관통 확장] 탭에서 먼저 해금해 주세요.`);
-      return;
-    }
-
-    if (s.stock <= 0) {
-      SoundManager.playSFX('error');
-      ModalManager.alert('해당 진열대 상품은 품절되었습니다!');
-      return;
-    }
-
-    const maxCart = GameState.getMaxCapacity('cart');
-    if (this.cart.length >= maxCart) {
-      SoundManager.playSFX('error');
-      ModalManager.alert(`쇼핑카트가 가득 찼습니다! (최대 ${maxCart}칸)\n계산대 앞으로 가서 먼저 결제해 주세요.`);
-      return;
-    }
+    const why = this.shelfBlock(s);
+    if (why) { this.warn(s.isOffSeason ? `${why} 팔아요` : '심야 차고에서 먼저 열어야 해요'); return; }
+    if (s.stock <= 0) { this.warn('다 팔렸어요'); return; }
+    if (this.cart.length >= GameState.getMaxCapacity('cart')) { this.warn('장바구니가 가득 찼어요. 계산하러 가요'); return; }
 
     const nextWeight = GameState.getCurrentFridgeWeight() + this.getCartTotalWeightG() + (s.weightG || 0);
     const maxFridge = GameState.getMaxFridgeCapacity();
     if (s.weightG > 0 && nextWeight > maxFridge) {
-      SoundManager.playSFX('error');
-      ModalManager.alert(`❄️ 트럭 냉장고 용량(${maxFridge}g)이 가득 차서 더 담을 수 없습니다!`);
+      this.warn('냉장고에 자리가 없어요');
       return;
     }
 
     // ★ 예산 확인: 카트 합계가 가진 돈을 넘으면 담지 않고 알려줌
-    const cartTotal = this.cart.reduce((a, it) => a + it.price, 0);
+    const cartTotal = this.cartSum();
     if (cartTotal + s.price > GameState.money) {
-      SoundManager.playSFX('error');
-      this.showMartToast(`💸 돈이 모자라요! (남은 돈 ${Math.max(0, GameState.money - cartTotal).toLocaleString()}원)`, 'warn');
+      this.warn('돈이 모자라요');
       return;
     }
 
     SoundManager.playSFX('click');
     s.stock--;
     this.cart.push({ ...s });
-    this.showMartToast(`+1 ${s.name} · 남은 돈 ${(GameState.money - cartTotal - s.price).toLocaleString()}원`);
-
-    const badge = document.getElementById('cartCountBadge');
-    if (badge) badge.textContent = this.cart.length;
-
+    this.showMartToast(`${this.itemName(s)} 담았어요 · 남은 돈 ${this.won(GameState.money - cartTotal - s.price)}`);
     this.updateQuickGrabButton();
-    this.renderTopBarcodeScanner();
-    if (this.lowerTab === 'cart') this.renderLowerPanel();
-    this.renderFridgeFooter();
+    this.refreshBag();
   },
 
-  removeFromCart(idx) {
+  removeFromCart(id) {
     if (this.autoScan.isRunning) return;
+    const idx = this.cart.findIndex((it) => it.id === id);
+    if (idx < 0) return;
     SoundManager.playSFX('click');
-    const removed = this.cart.splice(idx, 1)[0];
-    if (removed) {
-      const sh = this.shelves.find((s) => s.id === removed.id);
-      if (sh) sh.stock++;
-    }
-    const badge = document.getElementById('cartCountBadge');
-    if (badge) badge.textContent = this.cart.length;
-
+    this.cart.splice(idx, 1);
+    const sh = this.shelves.find((s) => s.id === id);
+    if (sh) sh.stock++;
     this.updateQuickGrabButton();
-    this.renderTopBarcodeScanner();
-    this.renderLowerPanel();
-    this.renderFridgeFooter();
+    this.refreshBag();
   },
 
-  resellMaterial(key, grade, sellUnitAmt, refundPrice, label) {
+  resellMaterial(key, grade, sellUnitAmt, refundPrice) {
     if (grade === 'single') {
       if ((GameState.rawMaterials[key] || 0) < sellUnitAmt) return;
       GameState.rawMaterials[key] -= sellUnitAmt;
@@ -954,99 +802,47 @@ const MartScene = {
     GameState.money += refundPrice;
     GameState.dailyExpenses.resellIncome = (GameState.dailyExpenses.resellIncome || 0) + refundPrice;
     UIHeader.update();
-    this.renderTopBarcodeScanner();
-    this.renderLowerPanel();
-    this.renderFridgeFooter();
+    this.updateQuickGrabButton();
+    this.refreshBag();
   },
 
-  renderLowerPanel() {
-    const body = document.getElementById('martSideBody');
-    if (!body) return;
+  // 되팔기: 산 값의 약 1/4 (단위: 50g · 1봉 · 1개)
+  SELL_BASE: {
+    flour: { low: 2100, mid: 3400, high: 5100 }, redbean: { low: 2400, high: 4700 }, cream: { low: 2600, high: 5000 },
+    pizza: { mid: 3800 }, octopus: { mid: 3800 }, shrimp: { mid: 4000 },
+    odengPack: { low: 1900, high: 4200 }, hotteokSugar: { low: 2500, high: 4500 },
+    melonSyrup: { mid: 2400 }, strawSyrup: { mid: 2600 }, chocoSyrup: { mid: 2800 }, milkMix: { mid: 2400 },
+    firewood: { single: 1000 }, ice: { single: 1400 }
+  },
+  sellList() {
+    const list = [];
+    Object.keys(this.SELL_BASE).forEach((key) => Object.keys(this.SELL_BASE[key]).forEach((grade) => {
+      const have = Pantry.amount(key, grade);
+      if (have <= 0) return;
+      const unit = Pantry.ITEMS[key].unit === 'g' ? 50 : 1;
+      const pay = Math.max(100, Math.round((this.SELL_BASE[key][grade] * (GameState.marketMultiplier[key] || 1) * 0.25) / 50) * 50);
+      list.push({ key, grade, have, unit, pay, id: `${key}|${grade}`, u: Pantry.ITEMS[key].unit });
+    }));
+    return list;
+  },
+  pickSell(id) { SoundManager.playSFX('click'); this.sellPick = id; this.refreshBag(); },
 
-    const prevScrollEl = body.querySelector('.resell-list-scroll');
-    const savedScrollTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
-
-    if (this.lowerTab === 'cart') {
-      const listHTML = this.cart.length === 0
-        ? `<div style="color:var(--tx-sub); font-size:calc(12px * var(--fs, 1)); text-align:center; padding:20px 6px; line-height:1.6;">
-             쇼핑카트가 비어 있습니다.<br/>
-             진열대에서 물건을 담고 <strong style="color:var(--tx-good);">계산대 앞</strong>에서 결제한 뒤,<br/>
-             <strong style="color:var(--tx-cool);">매장 맨 아래쪽 출구</strong>로 걸어 내려가면 나갑니다!
-           </div>`
-        : this.cart.map((it, idx) => `
-            <div class="mart-cart-row ${idx === 0 ? 'next-scan' : ''}">
-              <span>
-                ${idx === 0 ? '<strong style="color:var(--tx-good);">[1순위]</strong> ' : ''}
-                ${it.icon} ${it.name} <small style="color:var(--tx-cool);">[${it.gLabel}]</small>
-              </span>
-              <div>
-                <strong style="color:var(--tx-gold); margin-right:6px;">${it.price.toLocaleString()}원</strong>
-                <button class="cart-del-btn" onclick="MartScene.removeFromCart(${idx})">✕</button>
-              </div>
-            </div>
-          `).join('');
-
-      body.innerHTML = `<div class="mart-cart-list">${listHTML}</div>`;
-    } else {
-      const rm = GameState.rawMaterials;
-      const mkt = GameState.marketMultiplier;
-
-      const items = [
-        { key: 'flour',        name: '🌾 밀가루(하급)',       grade: 'low',    unit: 50, unitStr: '50g',   base: 2100 },
-        { key: 'flour',        name: '🌾 밀가루(중급)',       grade: 'mid',    unit: 50, unitStr: '50g',   base: 3400 },
-        { key: 'flour',        name: '🌾 밀가루(★상급)',      grade: 'high',   unit: 50, unitStr: '50g',   base: 5100 },
-        { key: 'redbean',      name: '🫘 통팥(하급)',         grade: 'low',    unit: 50, unitStr: '50g',   base: 2400 },
-        { key: 'redbean',      name: '🫘 통팥(★상급)',        grade: 'high',   unit: 50, unitStr: '50g',   base: 4700 },
-        { key: 'cream',        name: '🍮 슈크림(하급)',       grade: 'low',    unit: 50, unitStr: '50g',   base: 2600 },
-        { key: 'cream',        name: '🍮 슈크림(★상급)',      grade: 'high',   unit: 50, unitStr: '50g',   base: 5000 },
-        { key: 'pizza',        name: '🍕 피자앙금(특선)',     grade: 'mid',    unit: 50, unitStr: '50g',   base: 3800 },
-        { key: 'octopus',      name: '🐙 손질문어(타코용)',   grade: 'mid',    unit: 50, unitStr: '50g',   base: 3800 },
-        { key: 'shrimp',       name: '🦐 손질새우(타코용)',   grade: 'mid',    unit: 50, unitStr: '50g',   base: 4000 },
-        { key: 'odengPack',    name: '🍢 어묵(하급)',         grade: 'low',    unit: 1,  unitStr: '1봉지', base: 1900 },
-        { key: 'odengPack',    name: '🍢 어묵(★상급)',        grade: 'high',   unit: 1,  unitStr: '1봉지', base: 4200 },
-        { key: 'hotteokSugar', name: '🥞 호떡꿀설탕(하급)',   grade: 'low',    unit: 50, unitStr: '50g',   base: 2500 },
-        { key: 'hotteokSugar', name: '🥞 호떡꿀설탕(★상급)',  grade: 'high',   unit: 50, unitStr: '50g',   base: 4500 },
-        { key: 'melonSyrup',   name: '🍈 메론시럽(빙수용)',   grade: 'mid',    unit: 50, unitStr: '50g',   base: 2400 },
-        { key: 'strawSyrup',   name: '🍓 딸기시럽(빙수용)',   grade: 'mid',    unit: 50, unitStr: '50g',   base: 2600 },
-        { key: 'chocoSyrup',   name: '🍫 초코시럽(빙수용)',   grade: 'mid',    unit: 50, unitStr: '50g',   base: 2800 },
-        { key: 'milkMix',      name: '🍦 우유원액(소프트)',   grade: 'mid',    unit: 50, unitStr: '50g',   base: 2400 },
-        { key: 'firewood',     name: '🪵 참나무 장작',        grade: 'single', unit: 1,  unitStr: '1개',   base: 1000 },
-        { key: 'ice',          name: '🧊 대형 각얼음',        grade: 'single', unit: 1,  unitStr: '1개',   base: 1400 }
-      ];
-
-      const rowsHTML = items.map((it) => {
-        const curAmt = it.grade === 'single' ? (rm[it.key] || 0) : ((rm[it.key] && rm[it.key][it.grade]) || 0);
-        const canSell = curAmt >= it.unit;
-        const mult = mkt[it.key] || 1.0;
-        const refund = Math.max(100, Math.round((it.base * mult * 0.25) / 50) * 50);
-        const unitSuffix = it.unitStr.includes('g') ? 'g' : (it.unitStr.includes('봉지') ? '봉지' : '개');
-
-        return `
-          <div class="resell-item-row ${canSell ? '' : 'empty'}">
-            <div>
-              <div style="font-size:calc(12px * var(--fs, 1)); color:var(--tx-main);">${it.name}</div>
-              <div style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-good);">냉장고 보유: ${curAmt}${unitSuffix}</div>
-            </div>
-            <button class="pixel-btn ${canSell ? 'primary' : ''}"
-              style="font-size:calc(11px * var(--fs, 1)); padding:5px 8px;"
-              ${canSell ? '' : 'disabled'}
-              onclick="MartScene.resellMaterial('${it.key}','${it.grade}',${it.unit},${refund},'${it.name} ${it.unitStr}')">
-              ${it.unitStr} 팔기 (+${refund}원)
-            </button>
-          </div>
-        `;
-      }).join('');
-
-      body.innerHTML = `
-        <div style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-gold); margin-bottom:4px;">
-          ♻️ 계절이 지난 재료도 언제든 당일 시세 <strong>25% 가격</strong>으로 되팔 수 있습니다.
-        </div>
-        <div class="resell-list-scroll">${rowsHTML}</div>
-      `;
-
-      const newScrollEl = body.querySelector('.resell-list-scroll');
-      if (newScrollEl) newScrollEl.scrollTop = savedScrollTop;
-    }
+  sellHTML() {
+    const list = this.sellList();
+    if (!list.length) return '<div class="mk-empty">되팔 재료가 없어요</div>';
+    const cur = list.find((v) => v.id === this.sellPick) || list[0], ok = cur.have >= cur.unit;
+    const cells = list.map((v) => `
+      <button class="mk-cell mk-${Pantry.packGrade(v.key, v.grade)} ${v === cur ? 'sel' : ''}" onclick="MartScene.pickSell('${v.id}')">
+        <img src="${Pantry.packURL(v.key, Pantry.packGrade(v.key, v.grade))}" alt="" draggable="false"/>
+        <span>${this.itemName(v)}<b>${v.have}${v.u}</b></span>
+      </button>`).join('');
+    return `
+      <div class="mk-cells ${list.length > 15 ? 'many' : ''}">${cells}</div>
+      <div class="mk-strip">
+        <div>${this.itemName(cur)} ${cur.have}${cur.u}</div>
+        <div class="mk-hint">${ok ? '산 값의 4분의 1쯤 돌려받아요' : `${cur.unit}${cur.u}부터 팔 수 있어요`}</div>
+        <button class="mk-do" ${ok ? '' : 'disabled'} onclick="MartScene.resellMaterial('${cur.key}', '${cur.grade}', ${cur.unit}, ${cur.pay})">${cur.unit}${cur.u} 팔기 +${this.won(cur.pay)}</button>
+      </div>`;
   },
 
   leaveMart() {
@@ -1054,7 +850,7 @@ const MartScene = {
 
     if (this.autoScan.isRunning) {
       this.player.y = 238;
-      ModalManager.alert('현재 바코드 자동 결제가 진행 중입니다! 잠시만 기다려 주세요.');
+      this.showMartToast('계산이 끝나면 나갈 수 있어요', 'warn');
       return;
     }
 
@@ -1078,7 +874,7 @@ const MartScene = {
       if (knob) knob.style.transform = 'translate(0px, 0px)';
 
       ModalManager.confirm(
-        '아직 계산대에서 결제하지 않은 물건이 카트에 남아있습니다!\n카트 물건을 내려놓고 마트를 나가시겠습니까?',
+        '아직 계산하지 않은 물건이 있어요.\n두고 나갈까요?',
         () => {
           this.cart = [];
           doExit();
@@ -1092,4 +888,4 @@ const MartScene = {
       doExit();
     }
   }
-};
+};

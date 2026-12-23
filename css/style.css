@@ -274,44 +274,11 @@
 /* =========================================================
    [4단계: 동네 마트 장보기 (좌측 2/3 매장 & 출구 문 · 우측 1/3 바코드 & 카트)]
    ========================================================= */
-.mart-main-layout { width: 100%; height: 100%; display: flex; padding-top: 44px; overflow: hidden; }
-.mart-floor-section { flex: 1.85; height: 100%; position: relative; background: #1a1524; border-right: 4px solid #ffbe0b; overflow: hidden; }
-#martCanvas { width: 100%; height: 100%; display: block; }
 .joystick-zone { position: absolute; bottom: 14px; left: 18px; display: flex; flex-direction: column; align-items: center; z-index: 25; }
 .joystick-base { width: 92px; height: 92px; border-radius: 50%; background: rgba(20, 16, 30, 0.82); border: 3px solid #72efdd; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7); touch-action: none; cursor: grab; }
 .joystick-knob { width: 36px; height: 36px; border-radius: 50%; background: #ffbe0b; border: 3px solid #ffffff; color: #181424; font-size: calc(16px * var(--fs, 1)); display: flex; justify-content: center; align-items: center; box-shadow: 0 2px 5px #000; pointer-events: none; }
 .joystick-label { font-size: calc(10px * var(--fs, 1)); color: #72efdd; margin-top: 4px; text-shadow: 1px 1px 0 #000; }
-.mart-quick-grab-btn { position: absolute; bottom: 16px; right: 16px; background: rgba(24, 20, 36, 0.92); border: 3px solid #5e507a; color: #b8add1; padding: 10px 16px; font-size: calc(13px * var(--fs, 1)); box-shadow: 3px 3px 0 #000; z-index: 25; }
-.mart-quick-grab-btn.active { background: #d95d39; border-color: #ffbe0b; color: #ffffff; cursor: pointer; }
-.mart-quick-grab-btn.checkout { background: #2b9348; border-color: #80ed99; color: #ffffff; cursor: pointer; }
-.mart-quick-grab-btn.exit-door { background: #0077b6; border-color: #72efdd; color: #ffffff; cursor: pointer; }
 
-.mart-right-panel { flex: 1.15; height: 100%; background: #211b2e; display: flex; flex-direction: column; }
-.top-barcode-station { background: #14101d; border-bottom: 3px solid #ffbe0b; padding: 8px 10px; }
-.scanner-header-row { display: flex; justify-content: space-between; font-size: calc(12px * var(--fs, 1)); color: #fdf6e2; margin-bottom: 6px; }
-.scanner-empty-track { height: 68px; background: #1d1729; border: 2px dashed #4a3e66; display: flex; justify-content: center; align-items: center; text-align: center; font-size: calc(11px * var(--fs, 1)); color: #9e92b8; line-height: 1.5; }
-.scanner-belt-track { position: relative; height: 70px; background: repeating-linear-gradient(90deg, #231d30, #231d30 14px, #1c1726 14px, #1c1726 28px); border: 2px solid #72efdd; overflow: hidden; display: flex; align-items: center; }
-.scanner-guide-text { position: absolute; right: 10px; font-size: calc(10px * var(--fs, 1)); color: rgba(255, 255, 255, 0.35); pointer-events: none; }
-.scanner-laser-beam { position: absolute; left: 55%; top: 0; bottom: 0; width: 4px; background: #ff0055; box-shadow: 0 0 10px #ff0055, 0 0 18px #ff0055; z-index: 5; pointer-events: none; }
-.scanner-laser-beam.scanned { background: #80ed99; box-shadow: 0 0 14px #80ed99, 0 0 24px #80ed99; }
-.laser-label { position: absolute; top: 2px; left: -14px; background: #ff0055; color: #ffffff; font-size: calc(8px * var(--fs, 1)); padding: 1px 3px; }
-.draggable-barcode-card { position: absolute; top: 6px; width: 118px; height: 54px; background: #fdf6e2; border: 2px solid #181424; color: #181424; padding: 3px 6px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; z-index: 10; box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6); }
-.draggable-barcode-card.scanned { background: #d8f3dc; border-color: #2b9348; transform: scale(1.04); }
-.bc-item-title { font-size: calc(10px * var(--fs, 1)); font-weight: bold; color: #181424; white-space: nowrap; }
-.bc-bars { font-size: calc(14px * var(--fs, 1)); letter-spacing: 1px; color: #000; line-height: 1; }
-.bc-item-price { font-size: calc(10px * var(--fs, 1)); color: #d95d39; font-weight: bold; }
-.mart-side-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px 10px; background: #15111f; border-bottom: 2px solid #4a3e66; }
-.m-tab-btn { background: #282138; border: 2px solid #5a4e73; color: #b8add1; padding: 6px; font-size: calc(12px * var(--fs, 1)); cursor: pointer; }
-.m-tab-btn.active { background: #0B4094; border-color: #ffbe0b; color: #ffffff; }
-.mart-side-body { flex: 1; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
-.mart-cart-list { flex: 1; background: #161220; border: 2px solid #4a3e66; padding: 6px; overflow-y: auto; }
-.mart-cart-row { display: flex; justify-content: space-between; align-items: center; background: #241e33; border: 1px solid #4a3e66; padding: 5px 8px; margin-bottom: 4px; font-size: calc(12px * var(--fs, 1)); }
-.mart-cart-row.next-scan { border-color: #80ed99; background: #1c2e28; }
-.cart-del-btn { background: #9b2226; border: 1px solid #ff4d6d; color: #fff; font-size: calc(10px * var(--fs, 1)); padding: 2px 6px; cursor: pointer; }
-.resell-list-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 4px; }
-.resell-item-row { display: flex; justify-content: space-between; align-items: center; background: #161220; border: 2px solid #4a3e66; padding: 6px 8px; }
-.resell-item-row.empty { opacity: 0.45; }
-.mart-side-footer { padding: 8px 10px; border-top: 2px solid #4a3e66; background: #181424; font-size: calc(11px * var(--fs, 1)); color: #72efdd; text-align: center; }
 
 /* =========================================================
    [5단계: 재료 손질 워크스테이션 & 트럭 냉장고 게이지]
@@ -320,8 +287,6 @@
 .g-tag.mid { background: #0077b6; }
 .g-tag.high { background: #d95d39; }
 #prepCanvas { width: 100%; height: 100%; object-fit: contain; border: 3px solid #6c5b91; box-shadow: 4px 4px 0 #000; background: #231d30; touch-action: none; }
-.fridge-gauge-bar { width: 100%; height: 10px; background: #0d0b14; border: 1px solid #72efdd; margin: 4px 0 6px 0; overflow: hidden; }
-.fridge-gauge-fill { height: 100%; background: #00b4d8; transition: width 0.15s; }
 
 /* =========================================================
    [6~7단계: 운전석 네비게이션 & 풀스크린 거리 명당 선점 경쟁]
@@ -803,38 +768,13 @@
 /* =========================================================
    [마트] 도트 매장 + 오른쪽 계산 패널
    ========================================================= */
-.mart-floor-section { background: #241a40; border-right: 3px solid var(--px-sand); box-shadow: 3px 0 0 var(--px-ink); }
-#martCanvas { object-fit: contain; image-rendering: pixelated; image-rendering: crisp-edges; }
 .joystick-base {
   background: rgba(30, 18, 60, 0.78); border: none;
   box-shadow: 0 0 0 3px var(--px-sand), 0 0 0 6px var(--px-ink), 4px 4px 0 6px var(--px-shadow);
 }
 .joystick-knob { background: var(--px-coral); border: none; color: #fff3cf; box-shadow: inset 0 3px 0 var(--px-peach), inset 0 -3px 0 var(--px-rose), 0 0 0 3px var(--px-ink); }
 .joystick-label { color: var(--px-cream); text-shadow: 1px 1px 0 var(--px-ink); }
-.mart-quick-grab-btn {
-  background: var(--px-plum); border: none; color: #c8bce0; font-size: calc(14px * var(--fs, 1)) !important;
-  box-shadow: inset 0 3px 0 var(--px-plum-hi), inset 0 -4px 0 #2a1a4e, 0 0 0 3px var(--px-ink), 4px 4px 0 3px var(--px-shadow);
-}
-.mart-quick-grab-btn.active { background: var(--px-coral); color: #fff; box-shadow: inset 0 3px 0 var(--px-peach), inset 0 -4px 0 var(--px-rose), 0 0 0 3px var(--px-ink), 4px 4px 0 3px var(--px-shadow); }
-.mart-quick-grab-btn.checkout { background: #2f8a5a; color: #fff; box-shadow: inset 0 3px 0 #6ad09a, inset 0 -4px 0 #1d5a3a, 0 0 0 3px var(--px-ink), 4px 4px 0 3px var(--px-shadow); }
-.mart-quick-grab-btn:disabled { opacity: 0.7; }
 
-.mart-right-panel { background: #241a40; }
-.top-barcode-station { background: rgba(20, 12, 40, 0.9); border-bottom: 3px solid var(--px-sand); }
-.scanner-header-row { color: var(--px-cream); }
-.scanner-empty-track { background: rgba(36, 26, 72, 0.7); border: none; box-shadow: 0 0 0 2px var(--px-plum); color: #c8bce0; }
-.scanner-belt-track { border: none; box-shadow: 0 0 0 2px #3a8a6a; background: repeating-linear-gradient(90deg, #2a2436, #2a2436 12px, #221d2e 12px, #221d2e 24px); }
-.draggable-barcode-card { background: #fff8e8; border: none; box-shadow: 0 0 0 2px var(--px-ink), 3px 3px 0 2px var(--px-shadow); }
-.mart-side-tabs { background: rgba(20, 12, 40, 0.8); border-bottom: 2px solid var(--px-plum); gap: 8px; padding: 8px 10px; }
-.m-tab-btn { background: var(--px-plum); border: none; color: #c8bce0; box-shadow: inset 0 2px 0 var(--px-plum-hi), 0 0 0 2px var(--px-ink); }
-.m-tab-btn.active { background: var(--px-coral); color: #fff; box-shadow: inset 0 2px 0 var(--px-peach), 0 0 0 2px var(--px-ink); }
-.mart-cart-list { background: rgba(20, 12, 40, 0.7); border: none; box-shadow: 0 0 0 2px var(--px-plum); }
-.mart-cart-row { background: rgba(60, 42, 100, 0.6); border: none; box-shadow: 0 0 0 1px #4a3a78; color: var(--px-cream); }
-.mart-cart-row.next-scan { background: rgba(40, 90, 70, 0.6); box-shadow: 0 0 0 1px var(--px-mint); }
-.cart-del-btn { background: #5a2440; border: none; color: #ffb3c6; box-shadow: 0 0 0 1px var(--px-ink); }
-.resell-item-row { background: rgba(20, 12, 40, 0.7); border: none; box-shadow: 0 0 0 2px var(--px-plum); }
-.mart-side-footer { background: rgba(20, 12, 40, 0.9); border-top: 2px solid var(--px-plum); }
-.fridge-gauge-bar { background: #140c28; border: none; box-shadow: 0 0 0 1px #3a6a8a; }
 
 /* =========================================================
    [재료 손질] 트럭 주방 + 좌우 도트 패널
@@ -1037,40 +977,13 @@
 /* =========================================================
    [마트] 양손 엄지 조작 배치 (왼쪽 조이스틱 · 오른쪽 담기 버튼)
    ========================================================= */
-.mart-main-layout.m2 { position: relative; }
-.m2 .mart-floor-section { flex: none; width: 100%; border-right: none; box-shadow: none; }
-.m2 .joystick-zone { left: 28px; bottom: 26px; }
-.m2 .joystick-base { width: 128px; height: 128px; }
-.m2 .joystick-knob { width: 50px; height: 50px; }
-.m2 .mart-quick-grab-btn {
-  right: 28px; bottom: 30px; width: 150px; min-height: 96px; padding: 10px 12px;
-  font-size: calc(17px * var(--fs, 1)); line-height: 1.35; text-align: center; white-space: normal; border-radius: 0;
-}
-.m2 .mart-quick-grab-btn.active { animation: grabPulse 1s steps(2) infinite; }
-@keyframes grabPulse { 50% { transform: translateY(-3px); } }
-.mart-top-right { position: absolute; top: 10px; right: 14px; z-index: 26; display: flex; gap: 8px; align-items: stretch; }
-.mart-cart-toggle, .mart-exit-mini {
-  font-family: inherit; font-size: calc(15px * var(--fs, 1)); padding: 8px 14px; cursor: pointer; border: none; color: #5a3a22;
-  background: #fbf1dc; box-shadow: inset 0 -3px 0 #e2c89a, 0 0 0 3px #3b2416, 3px 3px 0 3px var(--px-shadow);
-}
-.mart-cart-toggle small { display: block; font-size: calc(11px * var(--fs, 1)); color: #8a5a32; }
-.mart-exit-mini { background: #6ac08a; color: #fff; box-shadow: inset 0 -3px 0 #3a8a5a, 0 0 0 3px #3b2416, 3px 3px 0 3px var(--px-shadow); }
-.mart-cart-toggle:active, .mart-exit-mini:active { transform: translate(2px, 2px); }
+.mk-layout .joystick-zone { left: 28px; bottom: 26px; }
+.mk-layout .joystick-base { width: 128px; height: 128px; }
+.mk-layout .joystick-knob { width: 50px; height: 50px; }
 .mart-toast { position: absolute; right: 190px; bottom: 60px; z-index: 27; pointer-events: none; opacity: 0; font-size: calc(16px * var(--fs, 1)); color: #fff; text-shadow: 2px 0 #3b2416, -2px 0 #3b2416, 0 2px #3b2416, 0 -2px #3b2416; }
 .mart-toast.show { animation: martToast .9s ease-out forwards; }
 @keyframes martToast { 0% { opacity: 0; transform: translateY(8px); } 15% { opacity: 1; transform: translateY(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-24px); } }
 /* 장바구니 서랍 (오른쪽에서 밀려 나옴) */
-.m2 .mart-right-panel {
-  position: absolute; top: 44px; right: 0; bottom: 0; width: 360px; z-index: 40;
-  transform: translateX(105%); transition: transform .18s steps(4);
-  box-shadow: -3px 0 0 var(--px-sand), -6px 0 0 var(--px-ink), -12px 0 24px rgba(0,0,0,.4);
-}
-.m2.drawer-open .mart-right-panel { transform: none; }
-.m2.drawer-open .mart-quick-grab-btn, .m2.drawer-open .mart-top-right, .m2.drawer-open .mart-toast { display: none; }
-.mart-drawer-close { margin: 8px 10px 0; align-self: flex-end; font-family: inherit; font-size: calc(14px * var(--fs, 1)); padding: 6px 14px; border: none; cursor: pointer; color: #fff; background: var(--px-coral); box-shadow: inset 0 -3px 0 var(--px-rose), 0 0 0 3px var(--px-ink); }
-.m2 #martCanvas { position: absolute; top: 4px; left: 190px; width: calc(100% - 386px); height: calc(100% - 8px); max-width: none; }
-.m2 .mart-floor-section { background: #2a1f3d; }
-.m2 .mart-top-right { right: 12px; top: 10px; flex-direction: column; gap: 10px; width: 172px; }
 
 /* =========================================================
    [운전석] 트럭 안 + 대시보드 내비게이션 (drive_cockpit.js)
@@ -1249,25 +1162,11 @@
 /* ---------- 재료 손질 화면 ---------- */
 
 /* ---------- 마트 서랍 ---------- */
-.m2 .mart-right-panel { background: linear-gradient(180deg, var(--w-wood) 0%, #7a4c2c 100%); }
-.mart-cart-list { background: var(--w-cream) !important; box-shadow: 0 0 0 2px var(--w-ink) !important; }
-.mart-cart-row { background: var(--w-paper) !important; color: var(--w-ink) !important; box-shadow: 0 0 0 1px #c8a878 !important; }
-.mart-cart-row.next-scan { background: #e6f6dc !important; box-shadow: 0 0 0 1px #2a7a3a !important; }
-.mart-side-tabs, .mart-side-footer { background: rgba(60, 34, 18, .55) !important; border-color: var(--w-ink) !important; }
-.m-tab-btn { background: #c8a070 !important; color: #5a3a22 !important; border: none !important; box-shadow: inset 0 -3px 0 #a07a4a, 0 0 0 2px var(--w-ink) !important; }
-.m-tab-btn.active { background: var(--w-cream) !important; color: var(--w-ink) !important; box-shadow: inset 0 3px 0 var(--w-orange), 0 0 0 2px var(--w-ink) !important; }
 
 /* =========================================================
    [테스트 플레이 피드백] 마트 알림 · 장바구니 글씨 · 간판 크기 칩
    ========================================================= */
-.m2 .mart-toast {
-  right: 196px; bottom: 140px; padding: 7px 12px; font-size: calc(15px * var(--fs, 1)); color: #5a3a22; text-shadow: none;
-  background: #fbf1dc; box-shadow: inset 0 -3px 0 #e2c89a, 0 0 0 3px #3b2416, 3px 3px 0 3px rgba(0,0,0,.35);
-  white-space: nowrap;
-}
-.m2 .mart-toast.warn { background: #ffe0dc; color: #b02a2a; box-shadow: inset 0 -3px 0 #f0b0a8, 0 0 0 3px #3b2416, 3px 3px 0 3px rgba(0,0,0,.35); }
 /* 장바구니 서랍: 폰에서도 읽히게 최소 12px */
-.m2 .mart-right-panel { font-size: calc(13px * var(--fs, 1)); }
 .m2 .mart-right-panel :is(div, span, strong, small, b, p, button, label) { font-size: max(12px, 1em); }
 /* 차고 간판 탭: 트럭 등급별 간판 크기 */
 .sign-size-chip { display: inline-flex; flex-direction: column; align-items: center; padding: 2px 7px; font-size: calc(11px * var(--fs, 1)); line-height: 1.1; color: #5a3a22; background: #fbf1dc; box-shadow: 0 0 0 2px #3b2416; white-space: nowrap; }
@@ -1335,21 +1234,18 @@
   --tx-warn: #c06a10;   /* 주의 */
 }
 /* 종이 위(창 · 카드 · 옆 패널)에서는 진한 글자색 — 어두운 곳 안에 들어가 있어도 다시 진하게 */
-:is(.px-window, .pixel-modal-card, .morning-wakeup-popup, .soldout-card, .upg-celebration-card, .prep-left-shelf, .prep-right-panel,
-  .mart-right-panel, .pixel-badge, .ui-card, .shelf-item-card, .prep-stat-card, .prep-raw-card, .bf-box, .bf-cal-cell, .bf-head, .ocard,
-  .g2-truck-card, .g2-weather, .g2-next, .upg-card, .g2-colors, .steel-tray-cell, .receipt-paper-card, .street-hud-top-center, .street-side-guide) {
+:is(.px-window, .pixel-modal-card, .morning-wakeup-popup, .soldout-card, .upg-celebration-card, .prep-left-shelf, .prep-right-panel, .pixel-badge, .ui-card, .shelf-item-card, .prep-stat-card, .prep-raw-card, .bf-box, .bf-cal-cell, .bf-head, .ocard, .g2-truck-card, .g2-weather, .g2-next, .upg-card, .g2-colors, .steel-tray-cell, .receipt-paper-card, .street-hud-top-center, .street-side-guide) {
   --tx-main: #3b2416; --tx-sub: #7a5a40; --tx-off: #a8988a; --tx-gold: #a8501e;
   --tx-cool: #2f6f8a; --tx-good: #2e7a3a; --tx-bad: #c0392b; --tx-warn: #c06a10; --ui-line: #c8a878;
 }
 /* 어두운 기계 화면 (내비게이션 · 붕어빵 틀 칸 등) 안에서는 밝은 글자색 */
-.ui-dark, .nav-device, .cockpit-right-1-3, .mold-slot, .odeng-pot-slot, .slush-cup-slot, .top-barcode-station {
+.ui-dark, .nav-device, .cockpit-right-1-3, .mold-slot, .odeng-pot-slot, .slush-cup-slot {
   --tx-main: #fdf6e2; --tx-sub: #b8add1; --tx-off: #6c637d; --tx-gold: #ffd166;
   --tx-cool: #72efdd; --tx-good: #80ed99; --tx-bad: #ff8fa3; --tx-warn: #ff9f1c; --ui-line: #4a3e66;
 }
 
 /* ---------- 버튼 ---------- */
-.ui-skin-ready :is(.pixel-btn, .px-btn, .mart-quick-grab-btn, .mart-cart-toggle, .mart-exit-mini, .mart-drawer-close,
-  .cab-back-btn, .cam-pan-btn, .g2-sleep, .g2-seg, .upg-buy, .shop-tool-btn, .top-util-btn) {
+.ui-skin-ready :is(.pixel-btn, .px-btn, .cab-back-btn, .cam-pan-btn, .g2-sleep, .g2-seg, .upg-buy, .shop-tool-btn, .top-util-btn) {
   border-style: solid !important; border-color: transparent !important; border-width: 2px 2px 4px !important;
   border-radius: 0 !important; outline: none !important;
   background: transparent !important; box-shadow: none !important; text-shadow: none !important;
@@ -1358,22 +1254,21 @@
   transform: none !important; transition: none !important;
   filter: drop-shadow(2px 2px 0 rgba(40, 18, 8, 0.32));
 }
-.ui-skin-ready :is(.pixel-btn, .px-btn, .mart-quick-grab-btn, .mart-cart-toggle, .mart-exit-mini, .mart-drawer-close,
-  .cab-back-btn, .cam-pan-btn, .g2-sleep, .g2-seg, .upg-buy, .shop-tool-btn, .top-util-btn):active:not(:disabled) {
+.ui-skin-ready :is(.pixel-btn, .px-btn, .cab-back-btn, .cam-pan-btn, .g2-sleep, .g2-seg, .upg-buy, .shop-tool-btn, .top-util-btn):active:not(:disabled) {
   border-image: var(--skin-btn-cream-down) !important; filter: none;
 }
 /* 주요 = 노을 주황 */
-.ui-skin-ready :is(.pixel-btn.primary, .px-btn.primary, .mart-quick-grab-btn.active, .upg-buy, .upg-buy.can, .g2-seg.on, .shop-tool-btn.active, .cam-pan-btn.active) {
+.ui-skin-ready :is(.pixel-btn.primary, .px-btn.primary, .upg-buy, .upg-buy.can, .g2-seg.on, .shop-tool-btn.active, .cam-pan-btn.active) {
   border-image: var(--skin-btn-orange) !important; color: #fff !important; text-shadow: 1px 1px 0 #a8501e !important;
 }
-.ui-skin-ready :is(.pixel-btn.primary, .px-btn.primary, .mart-quick-grab-btn.active, .upg-buy, .upg-buy.can, .g2-seg.on, .shop-tool-btn.active, .cam-pan-btn.active):active:not(:disabled) {
+.ui-skin-ready :is(.pixel-btn.primary, .px-btn.primary, .upg-buy, .upg-buy.can, .g2-seg.on, .shop-tool-btn.active, .cam-pan-btn.active):active:not(:disabled) {
   border-image: var(--skin-btn-orange-down) !important;
 }
 /* 완료 · 확인 = 초록 */
-.ui-skin-ready :is(.pixel-btn.green, .px-btn.green, .mart-exit-mini, .g2-sleep, .mart-quick-grab-btn.checkout) {
+.ui-skin-ready :is(.pixel-btn.green, .px-btn.green, .g2-sleep) {
   border-image: var(--skin-btn-green) !important; color: #fff !important; text-shadow: 1px 1px 0 #2e6a32 !important;
 }
-.ui-skin-ready :is(.pixel-btn.green, .px-btn.green, .mart-exit-mini, .g2-sleep, .mart-quick-grab-btn.checkout):active:not(:disabled) {
+.ui-skin-ready :is(.pixel-btn.green, .px-btn.green, .g2-sleep):active:not(:disabled) {
   border-image: var(--skin-btn-green-down) !important;
 }
 /* 버리기 · 초기화 = 빨강 */
@@ -1382,22 +1277,22 @@
 }
 .ui-skin-ready :is(.pixel-btn.danger, .px-btn.danger, .cam-pan-btn.danger):active:not(:disabled) { border-image: var(--skin-btn-red-down) !important; }
 /* 못 누름 */
-.ui-skin-ready :is(.pixel-btn, .px-btn, .mart-quick-grab-btn, .upg-buy):disabled,
+.ui-skin-ready :is(.pixel-btn, .px-btn, .upg-buy):disabled,
 .ui-skin-ready :is(.upg-buy.cant, .upg-buy.locked) {
   border-image: var(--skin-btn-off) !important; color: #8a7a6a !important; text-shadow: none !important; filter: none; cursor: default;
   opacity: 1 !important;
 }
 .ui-skin-ready .upg-buy.done { border-image: none !important; border-color: transparent !important; color: var(--tx-good) !important; filter: none; }
 .ui-skin-ready :is(.px-btn, .pixel-btn) small { color: inherit !important; opacity: .85; }
-.ui-skin-ready .g2-sleep small, .ui-skin-ready .mart-cart-toggle small { color: inherit !important; opacity: .85; }
+.ui-skin-ready .g2-sleep small { color: inherit !important; opacity: .85; }
 
 /* ---------- 탭 ---------- */
-.ui-skin-ready :is(.pv-tab-btn, .c-tab-btn, .m-tab-btn, .g-tab-btn, .g2-tab) {
+.ui-skin-ready :is(.pv-tab-btn, .c-tab-btn, .g-tab-btn, .g2-tab) {
   border-style: solid !important; border-color: transparent !important; border-width: 2px 2px 4px !important;
   background: transparent !important; box-shadow: none !important; text-shadow: none !important; outline: none !important;
   border-image: var(--skin-tab) !important; color: #5a3a22 !important; transform: none !important;
 }
-.ui-skin-ready :is(.pv-tab-btn.active, .c-tab-btn.active, .m-tab-btn.active, .g-tab-btn.active, .g2-tab.on) {
+.ui-skin-ready :is(.pv-tab-btn.active, .c-tab-btn.active, .g-tab-btn.active, .g2-tab.on) {
   border-image: var(--skin-tab-on) !important; color: var(--ui-ink) !important;
 }
 
@@ -1421,7 +1316,7 @@
 .ui-skin-ready .pixel-modal-body :is(strong, b) { color: var(--tx-gold) !important; }
 
 /* 옆 패널 (재료 손질 · 영업 조리대 · 마트 서랍)도 같은 창 */
-.ui-skin-ready :is(.prep-left-shelf, .prep-right-panel, .m2 .mart-right-panel) {
+.ui-skin-ready :is(.prep-left-shelf, .prep-right-panel) {
   border-style: solid !important; border-color: transparent !important; border-width: 8px !important;
   background: transparent !important; box-shadow: none !important;
   border-image: var(--skin-window) !important; color: var(--tx-main) !important;
@@ -1460,7 +1355,6 @@
 /* 종이 위 안내 글씨 */
 .ui-skin-ready .title-menu .menu-hint { color: var(--tx-sub) !important; text-shadow: none !important; }
 /* 장보기 서랍: 위 44px 띄우고 화면 아래까지만 (height:100% 때문에 아래로 넘치던 것) */
-.m2 .mart-right-panel { height: auto !important; box-sizing: border-box; overflow-y: auto; }
 /* 도트 아이콘 (js/pixel_icons.js 가 이모지를 바꿔 넣음) */
 .pxi { display: inline-block; vertical-align: middle; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; user-select: none; }
 /* 조리대: 정수 배율 그림 · 따뜻한 무쇠/철판 색 (스타일 가이드 팔레트) */
@@ -1863,7 +1757,7 @@
    조리실: 왼쪽 네 단계 · 가운데 작업대 · 오른쪽 재료 (스크롤 없음)
    ========================================================= */
 .pk-layout { width: 100%; height: 100%; display: flex; padding-top: 44px; overflow: hidden; background: #24182a; user-select: none; -webkit-user-select: none; }
-.pk-layout button, #infoBoard button { border: 0; margin: 0; border-radius: 0; font-family: inherit; color: #3b2416; cursor: pointer; text-shadow: none; touch-action: manipulation; }
+.pk-layout button, :is(#infoBoard, #martBag) button { border: 0; margin: 0; border-radius: 0; font-family: inherit; color: #3b2416; cursor: pointer; text-shadow: none; touch-action: manipulation; }
 .pk-side { flex: none; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #8a5a34; padding: 18px 16px 16px; gap: 14px; }
 .pk-left { width: 226px; box-shadow: inset -4px 0 0 #5a3420; }
 .pk-right { width: 266px; box-shadow: inset 4px 0 0 #5a3420; }
@@ -1912,14 +1806,14 @@
 .pk-layout button:active:not(:disabled) { filter: brightness(.93); }
 
 /* 재료 · 메뉴판 창 */
-#infoBoard { position: absolute; inset: 44px 0 0 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(20, 10, 36, .74); color: #3b2416; }
+#infoBoard, #martBag { position: absolute; inset: 44px 0 0 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(20, 10, 36, .74); color: #3b2416; }
 .ib-book { position: relative; width: min(1130px, calc(100% - 60px)); height: 470px; margin-top: 44px; box-sizing: border-box; box-shadow: 0 0 0 6px #3b2416, inset 0 0 0 6px #a8703e; }
 .ib-menu { background: #2c4a3e; color: #fff8e4; padding: 16px 34px; }
 .ib-fridge { background: #dfeef4; padding: 24px 26px; display: flex; flex-direction: column; gap: 20px; }
 .ib-tabs { position: absolute; left: 20px; top: -50px; display: flex; gap: 12px; }
-#infoBoard .ib-tab, #infoBoard .ib-close { height: 46px; padding: 0 28px; font-size: 26px; background: #a8703e; color: #f6e2bc; box-shadow: 0 0 0 5px #3b2416; }
-#infoBoard .ib-tab.on { background: #fff3d8; color: #3b2416; }
-#infoBoard .ib-close { position: absolute; right: 16px; top: -50px; background: #c0503a; color: #fff; }
+:is(#infoBoard, #martBag) .ib-tab, :is(#infoBoard, #martBag) .ib-close { height: 46px; padding: 0 28px; font-size: 26px; background: #a8703e; color: #f6e2bc; box-shadow: 0 0 0 5px #3b2416; }
+:is(#infoBoard, #martBag) .ib-tab.on { background: #fff3d8; color: #3b2416; }
+:is(#infoBoard, #martBag) .ib-close { position: absolute; right: 16px; top: -50px; background: #c0503a; color: #fff; }
 .ib-ic { font-size: 40px; line-height: 1; }
 .ib-menu-grid { height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, 1fr); gap: 0 48px; }
 .ib-row { min-width: 0; display: flex; align-items: center; gap: 14px; font-size: 26px; white-space: nowrap; border-bottom: 3px dashed rgba(255, 248, 228, .22); }
@@ -1942,3 +1836,67 @@
 .ib-pack.no b { color: #a04030; }
 .ib-use { margin-left: auto; text-align: right; font-size: 25px; }
 .ib-use small { display: block; margin-top: 8px; font-size: 21px; color: #7a5a40; }
+
+/* =========================================================
+   [마트] 매장 그림 · 오른쪽 단추 · 장바구니 창 (js/mart.js)
+   ========================================================= */
+.mk-layout { position: relative; width: 100%; height: 100%; box-sizing: border-box; overflow: hidden; background: #2a1f3d; user-select: none; -webkit-user-select: none; }
+.mk-layout button { border: 0; margin: 0; border-radius: 0; font-family: inherit; color: #3b2416; cursor: pointer; text-shadow: none; touch-action: manipulation; }
+#martCanvas { position: absolute; top: 48px; left: 178px; width: calc(100% - 432px); height: calc(100% - 52px); object-fit: contain; }
+/* 폭이 좁은 화면: 매장을 크게, 조이스틱은 매장 아래로 */
+@media (max-aspect-ratio: 19/10) { #martCanvas { left: 84px; width: calc(100% - 338px); object-position: center top; } }
+@media (max-aspect-ratio: 17/10) { #martCanvas { left: 8px; width: calc(100% - 262px); } }
+.mk-layout .joystick-label { font-size: 21px; margin-top: 12px; }
+
+.mk-side { position: absolute; top: 44px; right: 0; bottom: 0; width: 246px; box-sizing: border-box; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 14px; background: #8a5a34; box-shadow: inset 4px 0 0 #5a3420; }
+.mk-layout .mk-btn { flex: none; height: 52px; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 25px; white-space: nowrap; background: #fff3d8; box-shadow: 0 0 0 4px #3b2416, inset 0 -4px 0 #e2c89a; }
+.mk-layout .mk-cart { height: 72px; flex-wrap: wrap; gap: 0 8px; align-content: center; }
+.mk-cart small { flex-basis: 100%; font-size: 22px; color: #a8501e; }
+.mk-layout .mk-btn.good { color: #fff; background: #3f9a4c; box-shadow: 0 0 0 4px #1e3a22, inset 0 -4px 0 #2a7236; }
+.mk-pick { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 26px; white-space: nowrap; color: #3b2416; background: #fff3d8; box-shadow: 0 0 0 4px #3b2416; }
+.mk-pick img { width: 72px; height: 72px; image-rendering: pixelated; }
+.mk-pick b { font-weight: normal; font-size: 28px; color: #a8501e; }
+.mk-pick b.sale { color: #d02a2a; }
+.mk-pick small { font-size: 21px; color: #6a4a34; }
+.mk-pick.no img { opacity: .45; }
+.mk-pick.hide { visibility: hidden; }
+.mk-layout .mk-act { flex: none; height: 96px; padding: 0 8px; font-size: 32px; background: #a89a88; color: #f0e6d8; box-shadow: 0 0 0 4px #5a4a3a; }
+.mk-layout .mk-act.on { color: #fff; background: #e8782e; box-shadow: 0 0 0 4px #3b2416, inset 0 -6px 0 #b8541a; }
+.mk-layout .mk-act.pay { color: #fff; background: #3f9a4c; box-shadow: 0 0 0 4px #1e3a22, inset 0 -6px 0 #2a7236; }
+.mk-act:disabled { cursor: default; }
+.mk-layout button:active:not(:disabled) { filter: brightness(.93); }
+.mk-low { background: #ecd9b8 !important; }
+.mk-mid { background: #cfe4f4 !important; }
+.mk-high { background: #ffe9a0 !important; }
+.mk-only, .mk-single { background: #fff3d8 !important; }
+.mk-layout .mart-toast { left: 0; right: 246px; bottom: 26px; width: fit-content; margin: 0 auto; padding: 10px 20px; font-size: 26px; white-space: nowrap; color: #3b2416; text-shadow: none; background: #fbf1dc; box-shadow: 0 0 0 4px #3b2416, inset 0 -4px 0 #e2c89a; z-index: 95; }
+.mk-layout .mart-toast.show { animation-duration: 1.6s; }
+.mk-layout .mart-toast.warn { color: #b02a2a; background: #ffe0dc; box-shadow: 0 0 0 4px #3b2416, inset 0 -4px 0 #f0b0a8; }
+
+.mk-book { container-type: inline-size; padding: 24px 24px; display: flex; flex-direction: column; gap: 20px; background: #f0dcb4; }
+.mk-cells { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr); gap: 14px; }
+.mk-cells.many { grid-template-rows: repeat(4, 1fr); gap: 11px 14px; }
+#martBag .mk-cell { min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; gap: min(12px, .8cqw); font-size: min(25px, 2.25cqw); line-height: 1.15; text-align: left; white-space: nowrap; box-shadow: 0 0 0 4px #3b2416; }
+.mk-cell img { flex: none; width: min(64px, 5cqw); height: min(64px, 5cqw); image-rendering: pixelated; }
+.mk-cell b { font-weight: normal; color: #23702f; }
+.mk-cell small { font-size: .9em; color: #7a4a28; }
+#martBag .mk-cell span b { display: block; }
+#martBag .mk-cell span small { display: block; }
+#martBag .mk-cell.sel { box-shadow: 0 0 0 5px #e8782e; }
+.mk-empty { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #7a5a40; }
+.mk-strip { flex: none; height: 76px; display: flex; align-items: center; gap: min(24px, 2cqw); padding: 0 20px; font-size: min(25px, 2.5cqw); white-space: nowrap; background: #fff8e8; box-shadow: 0 0 0 4px #3b2416; }
+.mk-hint { flex: 1; min-width: 0; text-align: center; font-size: min(22px, 2.1cqw); color: #7a5a40; }
+.mk-fridge b { font-weight: normal; color: #a8501e; }
+.mk-gauge { display: flex; height: 12px; margin-top: 6px; background: #c8b090; }
+.mk-gauge i { display: block; height: 100%; background: #4a90cc; }
+.mk-gauge i.add { background: #e8782e; }
+.mk-sum { margin-left: auto; font-size: min(28px, 2.8cqw); color: #a8501e; }
+#martBag .mk-do { height: 56px; padding: 0 22px; font-size: 26px; color: #fff; background: #3f9a4c; box-shadow: 0 0 0 4px #1e3a22, inset 0 -5px 0 #2a7236; }
+#martBag .mk-do:disabled { background: #a89a88; box-shadow: 0 0 0 4px #5a4a3a; }
+.mk-belt { position: relative; flex: 1; min-height: 0; background: repeating-linear-gradient(90deg, #3a3048 0 28px, #453a56 28px 56px); box-shadow: 0 0 0 4px #3b2416; overflow: hidden; }
+.mk-laser { position: absolute; left: 55%; top: 0; bottom: 0; width: 8px; background: #ff3a5a; }
+.mk-laser.scanned { background: #6ae08a; }
+.mk-item { position: absolute; left: 6px; top: calc(50% - 70px); height: 140px; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; gap: 18px; font-size: 28px; white-space: nowrap; background: #fff8e8; box-shadow: 0 0 0 4px #3b2416; }
+.mk-item img { width: 96px; height: 96px; image-rendering: pixelated; }
+.mk-item b { display: block; margin-top: 6px; font-weight: normal; color: #a8501e; }
+.mk-item.scanned { background: #d8f3dc; }
