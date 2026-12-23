@@ -73,31 +73,39 @@ const StoryBook = (() => {
   // ───────── 3장: 추억 조각 (내 일기) ─────────
   const M = (id, icon, title, cond, hint, body) => ({ id: 'm:' + id, chap: 'memory', icon, title, cond, hint, body, who: 'me' });
   const seasonReached = (i) => () => GameState.date.year > 1 || GameState.date.seasonIndex >= i;
+  // 글은 '장면 한 줄'씩 묶은 배열: 수첩에서는 이어서 보여 주고, 업적 장면에서는 한 줄씩 대사로 씀 (\n 은 수첩 줄바꿈)
+  const servedAll = (n) => () => (GameState.totalServed || 0) >= n;
   const MEMORIES = [
     M('first_day', '🌅', '첫 장사', () => GameState.date.dayCount >= 2 || Boolean(st().firstClose), '첫 영업을 마치면',
-      '혼자 하는 첫 장사.\n반죽을 두 번이나 태웠다.\n그래도 첫 손님이 "맛있어요" 해 줬다.\n할머니도 첫날엔 태웠을까?'),
-    M('served_30', '👋', '서른 번의 인사', () => (GameState.totalServed || 0) >= 30, '손님 30명을 맞으면',
-      '손님 서른 명.\n이제 "어서 오세요"가 입에 붙었다.\n할머니 목소리를 흉내 내다가\n혼자 웃었다.'),
+      ['혼자 하는 첫 장사.\n반죽을 두 번이나 태웠다.', '"맛있어요!"\n첫 손님이 웃어 주었다.', '할머니도 첫날엔 태웠을까?']),
     M('cat', '🐱', '트럭 옆 고양이', () => st().petted >= 1, '트럭 옆에 찾아온 고양이를 쓰다듬으면',
-      '난로 옆에 고양이가 와서 앉았다.\n할머니도 장사하다\n고양이 밥을 챙겼다고 했다.\n이 녀석들,\n그걸 기억하는 걸까.'),
+      ['트럭 옆에\n고양이가 와서 앉았다.', '할머니가 챙겨 주던 밥을\n아직 기억하는 걸까.', '걱정 마.\n이제 내가 챙겨 줄게.']),
     M('clean', '✨', '반짝이는 철판', () => st().cleaned >= 1, '그을린 철판을 깨끗이 닦으면',
-      '철판을 닦다가\n구석에 새겨진 작은 글씨를 찾았다.\n"서두르지 말 것."\n할머니 글씨였다.'),
+      ['철판을 닦다가\n구석에 새겨진 작은 글씨를 찾았다.', '「서두르지 말 것.」', '수첩에서 본 그 글씨.\n할머니였다.']),
+    M('served_50', '👋', '쉰 번의 인사', servedAll(50), '손님 50명을 맞으면',
+      ['이제 "어서 오세요!"가\n입에 붙었다.', '할머니 목소리를 흉내 내 보다가\n혼자 웃었다.']),
+    M('served_333', '🛍️', '봉투 접는 손', servedAll(333), '손님 333명을 맞으면',
+      ['봉투 접는 손이\n제법 빨라졌다.', '할머니가 접던 모양 그대로,\n끝을 한 번 더 접어서.']),
     M('winter', '❄️', '첫눈', seasonReached(1), '겨울이 오면',
-      '첫눈이 왔다.\n붕어빵 줄이 처음으로 골목 끝까지 섰다.\n손은 꽁꽁 얼었는데\n마음은 이상하게 따뜻했다.'),
-    M('served_200', '🛍️', '이백 개의 봉투', () => (GameState.totalServed || 0) >= 200, '손님 200명을 맞으면',
-      '종이봉투 접는 손이 빨라졌다.\n할머니가 접던 모양 그대로,\n끝을 한 번 더 접어서.'),
-    M('spring', '🌸', '봄 냄새', seasonReached(2), '봄이 오면',
-      '봄이 되니 붕어빵 손님이 줄었다.\n대신 꽃구경 나온 아이들이\n트럭 앞에서 사진을 찍었다.\n트럭도 웃는 것 같았다.'),
+      ['첫눈이 왔다.\n줄이 처음으로 골목 끝까지 섰다.', '손은 꽁꽁 얼었는데\n마음은 이상하게 따뜻했다.']),
+    M('served_555', '🙂', '기억하는 얼굴', servedAll(555), '손님 555명을 맞으면',
+      ['이제 얼굴만 봐도 안다.\n이분은 팥, 저 아이는 슈크림.', '「손님 얼굴은 꼭 기억하렴.」', '할머니,\n이런 뜻이었군요.']),
+    M('spring', '🌸', '봄날의 사진', seasonReached(2), '봄이 오면',
+      ['꽃구경 나온 아이들이\n트럭 앞에서 사진을 찍었다.', '"하나, 둘, 셋!"', '트럭도 같이 웃는 것 같았다.']),
     M('summer', '🍧', '얼음 가는 소리', seasonReached(3), '여름이 오면',
-      '붕어빵 틀 옆에서 얼음을 갈았다.\n사각사각 소리에 아이들이 몰려왔다.\n할머니가 왜 빙수를 시작했는지\n알 것 같다.'),
+      ['사각사각, 얼음 가는 소리에\n아이들이 몰려왔다.', '할머니가 여름에도\n트럭을 세우지 않은 까닭을\n알 것 같다.']),
     M('tier2', '🚚', '새 트럭 냄새', () => (GameState.truck.tier || 1) >= 2, '트럭을 Lv.2로 바꾸면',
-      '트럭을 새로 바꿨다.\n할머니 트럭 백미러에 걸려 있던\n붕어빵 방향제만은\n그대로 옮겨 달았다.'),
+      ['트럭을 새로 바꿨다.', '할머니 트럭에 걸려 있던\n붕어빵 방향제만은\n그대로 옮겨 달았다.', '이제야 우리 트럭 같다.']),
     M('rep100', '📣', '소문', () => (GameState.reputation || 0) >= 100, '입소문이 100이 되면',
-      '"노을빛 트럭 붕어빵 먹어 봤어?"\n줄 선 손님들끼리 하는 말을 들었다.\n할머니 트럭 이야기를\n이제 내가 이어 쓰고 있다.'),
+      ['"노을빛 트럭 붕어빵 먹어 봤어?"', '줄 선 손님들끼리\n하는 말을 들었다.', '할머니가 시작한 이야기를\n이제 내가 이어 쓰고 있다.']),
+    M('served_1000', '🎉', '천 번째 손님', servedAll(1000), '손님 1,000명을 맞으면',
+      ['천 번째 손님은\n첫날의 그 첫 손님이었다.', '"그때도 맛있었는데,\n더 맛있어졌네요."', '오늘은 하나 더 넣어 드렸다.']),
     M('year2', '🍂', '한 바퀴', () => GameState.date.year >= 2, '한 해가 지나 다시 가을이 오면',
-      '가을이 다시 왔다.\n처음 차고 문을 열던 날로부터 꼭 한 해.\n얇던 수첩이\n어느새 두꺼워졌다.'),
+      ['다시 가을.\n차고 셔터를 올린 날로부터\n꼭 한 해가 지났다.', '비어 있던 장들이\n어느새 빼곡해졌다.']),
     M('tier4', '🌟', '꿈의 트럭', () => (GameState.truck.tier || 1) >= 4, '트럭을 Lv.4로 바꾸면',
-      '할머니가 수첩 구석에 그려 둔\n"언젠가 갖고 싶은 트럭".\n오늘 그 트럭의 열쇠를 받았다.\n그림이랑 똑같았다.')
+      ['수첩 구석에 그려진\n「언젠가 갖고 싶은 트럭」.', '오늘, 그 트럭의 열쇠를 받았다.', '할머니,\n그림이랑 똑같아요.']),
+    M('served_9999', '🐟', '만 번째 붕어빵', servedAll(9999), '손님 9,999명을 맞으면',
+      ['구천구백구십구 번째 손님을\n맞았다.', '만 번째 붕어빵은\n팔지 않기로 했다.', '할머니 몫으로 구워\n창가에 올려놓았다.'])
   ];
 
   // ───────── 4장: 엔딩 ─────────
@@ -117,7 +125,7 @@ const StoryBook = (() => {
     { key: 'town', name: '동네 이야기', tab: '동네', color: '#4a8a4a',
       intro: '할머니 트럭이 다니던 동네들.\n그곳에서 만난 사람들 이야기를\n내 글씨로 이어 적는다.' },
     { key: 'memory', name: '추억 조각', tab: '추억', color: '#3a6aa8',
-      intro: '장사하며 생긴 작은 일들.\n하나씩 모으다 보면\n할머니의 여름이\n조금씩 이해가 될까.' },
+      intro: '장사하며 생긴 작은 일들.\n하나씩 모으다 보면\n할머니의 마음도\n조금씩 알게 될까.' },
     { key: 'ending', name: '마지막 장', tab: '엔딩', color: '#b88a2a',
       intro: '아직 비어 있는 뒤쪽 장들.\n수첩을 끝까지 채우면\n뒤표지에서 무언가 나온다고 했다.' }
   ];
@@ -131,10 +139,11 @@ const StoryBook = (() => {
     }
     s.got = s.got || {}; s.read = s.read || {}; s.servedIn = s.servedIn || {};
     s.petted = s.petted || 0; s.cleaned = s.cleaned || 0;
+    if (!s.seen) { s.seen = {}; Object.keys(s.got).forEach((id) => { s.seen[id] = true; }); }   // 업적 장면을 본 기록 (장면이 생기기 전에 얻은 추억은 이미 본 것으로)
     return s;
   }
   const has = (id) => Boolean(st().got[id]);
-  const textOf = (e) => (typeof e.body === 'function' ? e.body() : e.body);
+  const textOf = (e) => (typeof e.body === 'function' ? e.body() : Array.isArray(e.body) ? e.body.join('\n') : e.body);
   const hintOf = (e) => (typeof e.hint === 'function' ? e.hint() : e.hint);
   const unreadCount = () => ALL.filter((e) => has(e.id) && !st().read[e.id]).length;
 
@@ -148,7 +157,7 @@ const StoryBook = (() => {
       if (ok) { s.got[e.id] = GameState.date.dayCount || 1; fresh.push(e); }
     });
     if (fresh.length) {
-      if (!silent) { toast(fresh); SaveManager.saveGame(); }
+      if (!silent) { toast(fresh.filter((e) => e.chap !== 'memory')); SaveManager.saveGame(); }   // 추억은 장사 중에 알리지 않고, 정산 뒤 업적 장면으로 보여 줌
       refreshBadges();
     }
     return fresh;
@@ -162,6 +171,32 @@ const StoryBook = (() => {
     else if (kind === 'cleaned') s.cleaned += 1;
     check();
   }
+
+  // ───────── 업적 장면 (정산 → 오늘의 추억 → 차고) ─────────
+  // 추억 글의 배열 한 칸이 대사 한 줄. 「」만 있는 줄은 할머니 글씨, "" 만 있는 줄은 손님 말
+  const sceneLines = (id) => {
+    const e = MEMORIES.find((m) => m.id === id); if (!e) return [];
+    return e.body.map((t) => { const text = t.replace(/\n/g, ' '); return { who: /^「.*」$/.test(text) ? 'book' : /^".*"$/.test(text) ? 'guest' : 'me', text }; });
+  };
+  const titleOf = (id) => (MEMORIES.find((m) => m.id === id) || {}).title || '';
+  let playing = false;
+  function playNew(onDone) {
+    if (playing) return;
+    const s = st(), done = () => { playing = false; if (onDone) onDone(); };
+    check();
+    const list = MEMORIES.filter((e) => s.got[e.id] && !s.seen[e.id]);
+    if (!list.length || typeof StoryScenes === 'undefined') return done();
+    playing = true;
+    const step = (i) => {
+      if (i >= list.length) return done();
+      const id = list[i].id, next = () => { s.seen[id] = true; SaveManager.saveGame(); step(i + 1); };
+      SoundManager.playSFX && SoundManager.playSFX('coin');
+      try { StoryScenes.play(id, next, list.length > 1 ? `오늘의 추억 ${i + 1}/${list.length}` : '오늘의 추억'); } catch (err) { console.error(err); next(); }
+    };
+    step(0);
+  }
+  // 정산 영수증의 "심야 차고로 이동"
+  function closeDay(goGarage) { st().firstClose = true; playNew(goGarage); }
 
   // ───────── 화면 위 쪽지 ─────────
   let toastQ = [], toastBusy = false;
@@ -222,6 +257,14 @@ const StoryBook = (() => {
     refreshBadges();
   }
 
+  // 추억 쪽에 붙이는 작은 그림 (장면의 한순간)
+  const thumbs = {};
+  function drawThumb(cvs, id) {
+    if (typeof MemoryScenes === 'undefined' || !MemoryScenes[id]) return;
+    if (!thumbs[id]) { const c = document.createElement('canvas'); c.width = 160; c.height = 90; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; MemoryScenes[id]().draw(g, 300); thumbs[id] = c; }
+    cvs.getContext('2d').drawImage(thumbs[id], 0, 0);
+  }
+
   function render() {
     const wrap = document.getElementById('storyBook'); if (!wrap) return;
     const s = st();
@@ -264,13 +307,14 @@ const StoryBook = (() => {
         <div class="sb-title">${e.icon} ${e.title}</div>
         <div class="sb-body ${e.who === 'grandma' ? 'grandma' : 'me'} ${e.letter ? 'letter' : ''}">${textOf(e).replace(/\n/g, '<br/>')}</div>
         <div class="sb-sign">${sign}</div>
-        ${e.letter ? `<button type="button" class="sb-replay" data-scene="ending">🎞 엔딩 장면 다시 보기</button>` : ""}`;
+        ${e.letter ? `<button type="button" class="sb-replay" data-scene="ending">🎞 엔딩 장면 다시 보기</button>` : ""}
+        ${cur.chap === 'memory' ? `<button type="button" class="sb-replay sb-thumb" data-scene="${e.id}"><canvas width="160" height="66"></canvas><span>▶ 다시 보기</span></button>` : ''}`;
     }
 
     wrap.innerHTML = `
       <div class="sb-book">
         <div class="sb-tabs">${tabs}</div>
-        <div class="nb-page sb-left">
+        <div class="nb-page sb-left ${list.length > 9 ? 'wide' : ''}">
           <div class="sb-chap" style="color:${ch.color}">${ch.name}</div>
           <div class="sb-list ${list.length > 9 ? 'two' : ''}">${items}</div>
         </div>
@@ -285,6 +329,7 @@ const StoryBook = (() => {
     wrap.querySelectorAll('.sb-item').forEach((b) => b.addEventListener('click', () => {
       cur.id = b.dataset.id; SoundManager.playSFX && SoundManager.playSFX('click'); render();
     }));
+    const th = wrap.querySelector('.sb-thumb canvas'); if (th) drawThumb(th, cur.id);
     wrap.querySelector('.sb-close').addEventListener('click', close);
     wrap.querySelectorAll(".sb-replay").forEach((b) => b.addEventListener("click", () => { if (typeof StoryScenes !== "undefined") StoryScenes.play(b.dataset.scene); }));
     refreshBadges();
@@ -313,6 +358,11 @@ const StoryBook = (() => {
         const orig = NightScene[fn]; if (typeof orig !== 'function') return;
         NightScene[fn] = function (...a) { const r = orig.apply(this, a); st(); check(); return r; };
       });
+    }
+    // 트럭을 새로 사면: 축하 창을 닫은 뒤 바로 그 추억 장면
+    if (typeof ModalManager !== 'undefined' && ModalManager.showUpgradeCelebration) {
+      const uc = ModalManager.showUpgradeCelebration;
+      ModalManager.showUpgradeCelebration = function (title, tier, lines, onOk) { return uc.call(this, title, tier, lines, () => playNew(onOk)); };
     }
     // 운전석: 계기판 위 빨간 수첩을 누르면 펼쳐짐 (안 읽은 글이 있으면 반짝이는 빨간 점)
     if (typeof DriveScene !== "undefined" && typeof DriveScene.renderCockpit === "function") {
@@ -365,6 +415,6 @@ const StoryBook = (() => {
     }
   }
 
-  return { open, close, check, note, hook, refreshBadges, unreadCount, ALL, CHAPTERS, _st: st };
+  return { open, close, check, closeDay, sceneLines, titleOf, note, hook, refreshBadges, unreadCount, ALL, CHAPTERS, _st: st };
 })();
 StoryBook.hook();

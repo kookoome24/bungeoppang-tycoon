@@ -349,7 +349,7 @@ const NightScene = {
 
           <div style="margin-top:14px;">
             <button class="pixel-btn primary" style="width:100%; font-size:calc(16px * var(--fs, 1)); padding:12px;"
-              onclick="SoundManager.playSFX('click'); NightScene.goToGarage(); NightScene.checkMasterEnding();">
+              onclick="SoundManager.playSFX('click'); StoryBook.closeDay(() => { NightScene.goToGarage(); NightScene.checkMasterEnding(); });">
               🛠️ 심야 차고로 이동
             </button>
           </div>
@@ -1174,4 +1174,4 @@ const NightScene = {
       }
     );
   }
-};
+};

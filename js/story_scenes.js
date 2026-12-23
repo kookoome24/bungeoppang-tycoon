@@ -5,7 +5,7 @@
    - 고양이는 사용자가 직접 그린 그림(img/cats/*.png)을 그대로 줄여서 올림
    - 아래 대사 상자: 한 글자씩 나오고, 화면을 누르면 다음 대사 (글자가 나오는 중이면 한 번에 다 보여 줌)
    - 오른쪽 위 "건너뛰기"
-   StoryScenes.play('prologue' | 'ending', 끝나면 할 일)
+   StoryScenes.play('prologue' | 'ending' | 'm:추억id', 끝나면 할 일)
    ========================================================= */
 const StoryScenes = (() => {
   const W = 160, H = 90, SH = 9, CELL = 6;   // SH: 대사 상자에 가리지 않게 장면을 위로 올리는 칸 수
@@ -239,14 +239,16 @@ const StoryScenes = (() => {
         vignette(ctx);
       },
       lines: [
-        { who: 'me', text: '할머니가 떠나고, 처음으로 차고 셔터를 올렸다.' },
-        { who: 'me', text: '할머니의 트럭은… 그 여름 그대로였다.' },
-        { who: 'me', text: '문틈으로 들어온 노을빛이, 먼지 쌓인 차체를 천천히 쓸고 지나갔다.' },
-        { who: 'me', text: '문 앞에는 동네 고양이가 동그랗게 잠들어 있었다. 할머니가 밥을 챙겨 주던 아이다.' },
+        { who: 'me', text: '할머니가 떠난 뒤, 처음으로 차고 셔터를 올렸다.' },
+        { who: 'me', text: '먼지 쌓인 트럭 위로, 노을빛이 천천히 내려앉았다.' },
+        { who: 'me', text: '어릴 때 나는, 이 트럭 옆에서 갓 구운 붕어빵을 호호 불며 자랐다.' },
+        { who: 'me', text: '"어서 오세요!" 할머니 목소리가 아직도 들리는 것 같다.' },
+        { who: 'me', text: '문 앞에는 고양이 한 마리가 잠들어 있었다. 할머니가 밥을 챙겨 주던 아이다.' },
         { who: 'me', text: '작업대 위에, 낡은 수첩 한 권이 놓여 있었다.' },
         { who: 'book', text: '「반죽은 서두르지 말고, 손님 얼굴은 꼭 기억하렴.」' },
-        { who: 'me', text: '…할머니, 이 트럭은 제가 이어서 몰아 볼게요.' },
-        { who: 'me', text: '오늘부터, 다시 붕어빵을 굽는다.' }
+        { who: 'me', text: '그 뒤로는, 빈 장이 한참 남아 있었다.' },
+        { who: 'me', text: '할머니, 남은 장은 제가 채워 볼게요.' },
+        { who: 'me', text: '오늘, 다시 붕어빵을 굽는다.' }
       ]
     };
   }
@@ -388,9 +390,12 @@ const StoryScenes = (() => {
   const TITLE = { prologue: ['프롤로그', '할머니의 차고'], ending: ['에필로그', '노을 해변'] };
 
   // ───────── 재생기 ─────────
-  function play(key, onDone) {
+  // key 가 'm:…' 이면 추억 장면 (그림은 js/memory_scenes.js, 대사는 js/story.js)
+  function play(key, onDone, tag) {
     const old = document.getElementById('storyScene'); if (old) old.remove();
-    const sc = BUILD[key](), [label, name] = TITLE[key];
+    const mem = !BUILD[key];
+    const sc = mem ? { ...MemoryScenes[key](), lines: StoryBook.sceneLines(key) } : BUILD[key]();
+    const [label, name] = mem ? [tag || '추억 조각', StoryBook.titleOf(key)] : TITLE[key];
     const host = document.getElementById('gameViewport') || document.body;
     const wrap = document.createElement('div');
     wrap.id = 'storyScene';
@@ -453,5 +458,5 @@ const StoryScenes = (() => {
     wrap.querySelector('.ss-skip').addEventListener('click', finish);
   }
 
-  return { play };
+  return { play, kit: { W, H, paintR, buildTruck, vignette, drawZz } };
 })();

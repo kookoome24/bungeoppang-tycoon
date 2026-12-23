@@ -1789,7 +1789,7 @@
 }
 #storyBook.sb-closing { opacity: 0; transition: opacity 0.18s; }
 .sb-book {
-  position: relative; display: flex; width: 860px; height: 480px; padding: 14px;
+  position: relative; display: flex; width: min(1100px, calc(100% - 50px)); height: 480px; margin-top: 50px; padding: 14px;
   background: #7a3a2a; box-shadow: 0 0 0 4px #2a1430, inset 0 0 0 3px #a8583a, 0 10px 0 #1a0c20;
   animation: nbOpen 0.4s cubic-bezier(.2, 1.4, .4, 1);
 }
@@ -1813,13 +1813,15 @@
 
 .sb-chap { font-size: calc(22px * var(--fs-tight, 1)); height: 35px; line-height: 30px; margin-bottom: 0; text-shadow: 1px 1px 0 #fff4d8; }
 .sb-list { display: flex; flex-direction: column; }
-.sb-list.two { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, 35px); grid-auto-flow: column; column-gap: 6px; }
+.sb-list.two { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(8, 35px); grid-auto-flow: column; column-gap: 6px; }
 .sb-item {
   position: relative; height: 35px; padding: 0 4px 4px; border: 0; background: transparent; cursor: pointer; text-align: left;
   font-family: inherit; font-size: calc(16px * var(--fs-tight, 1)); color: #5a3a2a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   display: flex; align-items: flex-end;
 }
-.sb-list.two .sb-item { font-size: calc(14px * var(--fs-tight, 1)); }
+.sb-list.two .sb-item { font-size: calc(15px * var(--fs-tight, 1)); }
+.sb-left.wide { flex-basis: 44%; }
+.sb-list.two .sb-item.new::after { content: ''; flex: none; width: 8px; height: 8px; padding: 0; }
 .sb-no { display: inline-block; min-width: 22px; color: #b88a6a; font-size: .8em; }
 .sb-item.locked { color: #c4a888; }
 .sb-item.on { background: rgba(255, 210, 120, .45); }
@@ -1890,3 +1892,7 @@
   font-size: calc(15px * var(--fs-tight, 1)); color: #fff4dc; background: rgba(40, 20, 50, .7); box-shadow: 0 0 0 3px #3a2418;
 }
 .sb-replay { margin-top: 10px; border: 0; cursor: pointer; font-family: inherit; padding: 4px 12px; font-size: calc(14px * var(--fs-tight, 1)); color: #7a3a2a; background: #f3d8a8; box-shadow: 0 0 0 2px #a8703e; }
+/* 추억 쪽 왼쪽 아래: 업적 장면의 한순간 + 다시 보기 */
+.sb-thumb { position: absolute; left: 44px; bottom: 16px; margin: 0; padding: 5px; width: 234px; background: #fff8e8; box-shadow: 0 0 0 2px #a8703e, 4px 5px 0 2px rgba(90, 50, 30, .25); }
+.sb-thumb canvas { display: block; width: 224px; height: 92px; image-rendering: pixelated; }
+.sb-thumb span { position: absolute; left: 5px; bottom: 5px; padding: 2px 8px; color: #fff4dc; background: rgba(58, 24, 20, .82); }
