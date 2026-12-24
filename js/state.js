@@ -969,6 +969,24 @@ const TimeManager = {
     UIHeader.update();
   },
 
+  // 장사는 오후 1시에 문을 엶 (노을을 보면서 장사하도록).
+  // timeMinutes(실제 흐른 시간)는 그대로 두고 '보이는 시각'만 바꿔서, 장사하는 길이와 손님 수는 변하지 않음
+  OPEN_AT: 780,    // 보이는 여는 시각 13:00
+  CLOSE_AT: 1380,  // 닫는 시각 23:00
+  opened: null,
+
+  openShop() {
+    this.opened = { day: GameState.date.dayCount, at: GameState.timeMinutes };
+    UIHeader.update();
+  },
+
+  // 화면에 보이는 시각 (시계 · 하늘색)
+  now() {
+    const t = GameState.timeMinutes, o = this.opened;
+    if (!o || o.day !== GameState.date.dayCount || t < o.at || o.at >= this.OPEN_AT) return t;
+    return Math.floor(this.OPEN_AT + (t - o.at) * (this.CLOSE_AT - this.OPEN_AT) / (this.CLOSE_AT - o.at));
+  },
+
   addMinutes(mins) {
     GameState.timeMinutes += mins;
     UIHeader.update();
@@ -1009,7 +1027,7 @@ const UIHeader = {
 
     const cEl = document.getElementById('topClockText');
     if (cEl) {
-      cEl.textContent = `${TimeManager.isPaused ? '⏸️' : '⏰'} ${TimeManager.formatTime(GameState.timeMinutes)}`;
+      cEl.textContent = `${TimeManager.isPaused ? '⏸️' : '⏰'} ${TimeManager.formatTime(TimeManager.now())}`;
     }
 
     const wEl = document.getElementById('topWeatherText');

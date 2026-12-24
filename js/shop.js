@@ -217,7 +217,9 @@ const ShopScene = {
     UIHeader.show(`🔥 8단계: 본 영업 중`);
     const phaseBadge = document.getElementById('topPhaseText');
     if (phaseBadge) phaseBadge.style.display = 'none';
+    TimeManager.openShop();
     TimeManager.startClock();
+    this.floatingReactions.push({ x: this.myTruckX, y: 195, text: '⏰ 오후 1시, 장사 시작!', color: '#e8b46a', timer: 130 });
 
     const isWarm = GameState.isWarmSeason();
     const isTako = GameState.prepared.mainPanType === 'takoyaki';

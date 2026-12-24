@@ -3,7 +3,7 @@
    1) 🧽 철판 청소: 붕어빵을 구울수록 철판에 그을음이 쌓이고(GameState.truck.soot),
       그을음이 많을수록 빵이 더 빨리 탐. 손가락으로 문질러 닦으면 깨끗해짐.
    2) 🐱 동네 고양이: 장사 중 가끔 트럭 옆에 고양이가 찾아옴.
-      눌러서 쓰다듬어 주면 2시간 동안 손님들이 덜 조급해함 (인내심 줄어드는 속도 ×0.7).
+      눌러서 쓰다듬어 주면 한동안(게임 속 120분) 손님들이 덜 조급해함 (인내심 줄어드는 속도 ×0.7).
    - 두 게임 모두 손님이 있어도 할 수 있음 (게임 중 시간은 그대로 흐르니 손님이 기다림)
    ========================================================= */
 const MiniGames = (() => {
@@ -269,7 +269,7 @@ const MiniGames = (() => {
     if (cat.state === 'happy') {
       if (performance.now() - (cat.purrAt || -9999) < 1200) return;
       cat.purrAt = performance.now(); SoundManager.playSFX('pop');
-      say(`🐱 골골골… 벌써 기분이 좋아요 (${Math.max(1, Math.ceil(cat.until - GameState.timeMinutes))}분 남음)`, '#ff9ac0');
+      say(`🐱 골골골… 벌써 기분이 좋아요`, '#ff9ac0');
       return;
     }
     if (cat.state !== 'sit') return;
@@ -309,10 +309,10 @@ const MiniGames = (() => {
       cat.state = 'happy'; cat.until = GameState.timeMinutes + 120; cat.fade = 1;
       SoundManager.playSFX('perfect');
       if (typeof StoryBook !== 'undefined') StoryBook.note('petted');
-      const hint = document.getElementById('mgCatHint'); if (hint) hint.textContent = '골골골… 2시간 동안 손님들이 느긋해져요!';
+      const hint = document.getElementById('mgCatHint'); if (hint) hint.textContent = '골골골… 한동안 손님들이 느긋해져요!';
       ov.classList.add('mg-done');
       for (let k = 0; k < 7; k++) st.hearts.push({ x: cx0 + 6 + Math.random() * (NC - 16), y: cy0 + Math.random() * 14, t: 40 + Math.random() * 30 });
-      setTimeout(() => { closeCard(); say(`🐱 ${c.name} 덕분에 손님들이 느긋해져요 (2시간)`, '#ff9ac0'); }, 1800);
+      setTimeout(() => { closeCard(); say(`🐱 ${c.name} 덕분에 손님들이 느긋해졌어요`, '#ff9ac0'); }, 1800);
     };
 
     let tick = 0;

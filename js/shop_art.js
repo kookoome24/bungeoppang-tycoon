@@ -8,8 +8,8 @@ Object.assign(ShopScene, {
   O: '#3b2416',
 
   shopPalette() {
-    const bucket = Math.floor(GameState.timeMinutes / 20);
-    if (this._palBucket !== bucket) { this._palBucket = bucket; this._pal = Art.paletteForTime(GameState.timeMinutes); this._palVer = (this._palVer || 0) + 1; }
+    const now = TimeManager.now(), bucket = Math.floor(now / 20);
+    if (this._palBucket !== bucket) { this._palBucket = bucket; this._pal = Art.paletteForTime(now); this._palVer = (this._palVer || 0) + 1; }
     return this._pal;
   },
 
