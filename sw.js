@@ -2,7 +2,7 @@
    sw.js — 오프라인 캐시 (한 번 열면 인터넷 없이도 실행)
    - 게임 파일을 고치면 CACHE 이름의 숫자를 올려야 폰에도 새 버전이 받아집니다
    ========================================================= */
-const CACHE = 'bungeo-tycoon-v30';
+const CACHE = 'bungeo-tycoon-v31';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './js/pixel_kit.js', './js/ui_skin.js', './js/pixel_icons.js', './js/art.js', './js/sprites.js', './js/state.js',
@@ -13,7 +13,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -26,7 +26,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === location.origin) {
-    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req).then((r) => r || caches.match('./index.html'))));
+    // no-cache: 휴대폰에 남은 옛 파일과 새 파일이 섞이지 않게, 바뀌었는지 늘 물어봄
+    e.respondWith(fetch(req.url, { cache: 'no-cache' }).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; }).catch(() => caches.match(req).then((r) => r || caches.match('./index.html'))));
   } else if (url.hostname.includes('jsdelivr')) {
     e.respondWith(caches.match(req).then((r) => r || fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; })));
   }

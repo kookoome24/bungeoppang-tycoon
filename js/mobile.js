@@ -56,6 +56,10 @@
 
   // ===== 4) 오프라인 캐시 등록 (http/https 주소에서만) =====
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    // 새 버전이 받아지면 첫 화면을 만지기 전에만 한 번 새로 열어서, 껐다 켜지 않아도 바로 새 버전이 나오게 함
+    let touched = false;
+    window.addEventListener('pointerdown', () => { touched = true; }, { capture: true, once: true });
+    if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!touched) { touched = true; location.reload(); } });
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   }
 })();

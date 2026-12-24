@@ -211,7 +211,8 @@ const MiniGames = (() => {
   // 거리 위 고양이 상태: none → appear(살며시 나타남) → sit(쓰다듬기 가능) → happy(효과 중) → leave(사라짐)
   // waitFrames: 고양이가 없던 시간 (손님이 있어도 셈 → 바쁜 날에도 찾아옴)
   const cat = { state: 'none', key: 'cheese', x: 0, timer: 0, fade: 0, visits: 0, until: -1, waitFrames: 0 };
-  function catSpot() { return ShopScene.myTruckX + 258; }
+  // 난로 오른쪽에 앉음. 화면이 짧은 휴대폰은 거기가 화면 밖이라 손님 줄 왼쪽에 앉음 (430 = '내 트럭' 카메라 자리)
+  function catSpot() { const right = ShopScene.myTruckX + 258; return right - 430 < (ShopScene._cw || 700) - 40 ? right : ShopScene.myTruckX - 215; }
   function catCalm() { return GameState.timeMinutes < cat.until ? 0.7 : 1; }
 
   function updateStreet(tick) {
@@ -255,20 +256,29 @@ const MiniGames = (() => {
     if (cat.state === 'happy') { if (c.sleep) drawZ(mg, 4, 10, Math.floor(tick / 30) % 3 + 1); else if (Math.floor(tick / 40) % 3 === 0) drawHeart(mg, 6, 7 - (tick % 40) / 10 | 0, '#ff9ac0'); }
     ctx.drawImage(mark, cx - 10 * k + (c.sleep ? 6 * k : 0), y - 15 * k, 20 * k, 16 * k);
     ctx.restore();
-    // 누르는 범위는 고양이보다 넉넉하게 (폰에선 고양이가 작아서 빗나가기 쉬움)
-    if (cat.state === 'sit') ShopScene._catRect = { x: x / k - 14, y: (y / k) - 22, w: w / k + 28, h: H / k + 30 };
+    // 누르는 범위는 손가락보다 넉넉하게: 하트 위부터 발아래 주문서 테두리까지 (왼쪽은 난로가 있어 조금만)
+    if (cat.state !== 'leave') ShopScene._catRect = { x: x / k - 16, y: y / k - 46, w: w / k + 62, h: H / k + 60 };
   }
 
   /* ---------- 쓰다듬기 창 ---------- */
   const SW = 160, SH = 96;
   function openPet() {
-    if (cat.state !== 'sit' || document.getElementById('mgOverlay')) return;
+    if (document.getElementById('mgOverlay')) return;
+    if (cat.state === 'appear') { cat.state = 'sit'; cat.fade = 1; cat.timer = 60 * 45; }
+    // 이미 쓰다듬은 고양이도 눌리면 대답해 줌
+    if (cat.state === 'happy') {
+      if (performance.now() - (cat.purrAt || -9999) < 1200) return;
+      cat.purrAt = performance.now(); SoundManager.playSFX('pop');
+      say(`🐱 골골골… 벌써 기분이 좋아요 (${Math.max(1, Math.ceil(cat.until - GameState.timeMinutes))}분 남음)`, '#ff9ac0');
+      return;
+    }
+    if (cat.state !== 'sit') return;
     const c = CATS[cat.key];
     SoundManager.playSFX('pop');
     const ov = openCard('mg-cat', `🐱 동네 고양이 · ${c.name}`, `
       <canvas id="mgCatCvs" class="mg-cvs" width="${SW}" height="${SH}"></canvas>
       <div class="mg-row"><span class="mg-label">기분</span><div class="mg-hearts" id="mgHearts">${'<i></i>'.repeat(5)}</div></div>
-      <div class="mg-hint" id="mgCatHint">고양이를 손가락으로 살살 쓰다듬어 주세요</div>
+      <div class="mg-hint" id="mgCatHint">고양이를 쓰다듬거나 톡톡 눌러 주세요</div>
       <div class="mg-actions"><button class="pixel-btn" id="mgCatStop">그만하기</button></div>`);
     if (!ov) return;
     const cvs = document.getElementById('mgCatCvs'), g = cvs.getContext('2d');
@@ -276,8 +286,14 @@ const MiniGames = (() => {
     const pc = CatPixel.get(cat.key, c.sleep ? 30 : 42);   // 쓰다듬기 창도 굵은 도트 고양이
     const NC = pc ? pc.width : c.NC, NR = pc ? pc.height : c.NR;
     const cx0 = Math.round((SW - NC) / 2), cy0 = SH - 5 - NR;
-    const onCat = (p) => p.x >= cx0 + 2 && p.x <= cx0 + NC - 2 && p.y >= cy0 && p.y <= cy0 + NR;
-    cvs.onpointerdown = (e) => { st.down = true; st.p = canvasPoint(cvs, e); try { cvs.setPointerCapture(e.pointerId); } catch (err) {} };
+    const onCat = (p) => p.x >= cx0 - 14 && p.x <= cx0 + NC + 14 && p.y >= cy0 - 12;
+    cvs.onpointerdown = (e) => {
+      st.down = true; st.p = canvasPoint(cvs, e); try { cvs.setPointerCapture(e.pointerId); } catch (err) {}
+      // 문지르지 않고 톡톡 눌러도 좋아함
+      if (st.done || !onCat(st.p)) return;
+      st.love = Math.min(100, st.love + 8); st.stroking = 20; SoundManager.playSFX('pop'); st.hearts.push({ x: st.p.x - 3, y: st.p.y - 8, t: 50 });
+      if (st.love >= 100) finish();
+    };
     cvs.onpointermove = (e) => {
       const p = canvasPoint(cvs, e), q = st.p; st.p = p;
       if (!st.down || !q || st.done || !onCat(p)) return;
@@ -323,7 +339,7 @@ const MiniGames = (() => {
         const n = Math.floor(st.love / 20 + 0.001);
         document.querySelectorAll('#mgHearts i').forEach((el, i) => el.classList.toggle('on', i < n));
         const hint = document.getElementById('mgCatHint');
-        if (hint && !st.done) hint.textContent = idle() ? '고양이를 손가락으로 살살 쓰다듬어 주세요' : '🔔 손님이 기다려요! 쓰다듬는 동안에도 시간이 흘러요';
+        if (hint && !st.done) hint.textContent = idle() ? '고양이를 쓰다듬거나 톡톡 눌러 주세요' : '🔔 손님이 기다려요! 쓰다듬는 동안에도 시간이 흘러요';
       }
       requestAnimationFrame(loop);
     };
@@ -385,15 +401,15 @@ const MiniGames = (() => {
     _bind.call(this);
     const cvs = document.getElementById('shopStreetCanvas');
     if (!cvs) return;
-    const orig = cvs.onpointerdown;
-    cvs.onpointerdown = (e) => {
+    // 거리 그림만이 아니라 왼쪽 칸 전체에서 먼저 확인 (고양이 발 바로 아래는 주문서 테두리라 그림 밖임)
+    const side = cvs.closest('.shop-left-2-3') || cvs;
+    side.addEventListener('pointerdown', (e) => {
       const R = this._catRect;
-      if (R) {
+      if (R && !e.target.closest('button, .ocard')) {
         const r = cvs.getBoundingClientRect(), k = this._k || (390 / 270);
         const bx = ((e.clientX - r.left) / r.width) * (this._cw || 700) / k, by = ((e.clientY - r.top) / r.height) * 390 / k;
-        if (bx >= R.x && bx <= R.x + R.w && by >= R.y && by <= R.y + R.h) { MiniGames.openPet(); return; }
+        if (bx >= R.x && bx <= R.x + R.w && by >= R.y && by <= R.y + R.h) { e.stopPropagation(); MiniGames.openPet(); }
       }
-      return orig && orig.call(cvs, e);
-    };
+    }, true);
   };
 })();

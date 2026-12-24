@@ -110,9 +110,11 @@
       // 이름을 쓰는 동안(키보드가 올라온 동안)에는 게임판을 줄이지 않음
       if (document.getElementById('namePop')) return;
 
-      const turned = window.innerHeight > window.innerWidth && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
-      const css = getComputedStyle(document.documentElement), inset = (n) => (turned ? 0 : parseFloat(css.getPropertyValue(n)) || 0);
-      const insL = inset('--safe-l'), insR = inset('--safe-r');     // 카메라 구멍·홈 버튼 자리는 비워 둠
+      const phone = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || matchMedia('(pointer: coarse)').matches;
+      const turned = phone && window.innerHeight > window.innerWidth;
+      const css = getComputedStyle(document.documentElement), inset = (n) => parseFloat(css.getPropertyValue(n)) || 0;
+      // 카메라 구멍·홈 버튼 자리는 비워 둠 (돌려 보여 줄 때는 휴대폰 위쪽이 게임판 왼쪽)
+      const insL = inset(turned ? '--safe-t' : '--safe-l'), insR = inset(turned ? '--safe-b' : '--safe-r');
       const screenW = (turned ? window.innerHeight : window.innerWidth) - insL - insR;
       const screenH = turned ? window.innerWidth : window.innerHeight;
 
@@ -122,7 +124,7 @@
 
       vp.style.width = `${dynamicW}px`;
       vp.style.height = `${baseH}px`;
-      vp.style.transform = `translate(-50%, -50%) translateX(${(insL - insR) / 2}px) ${turned ? 'rotate(90deg) ' : ''}scale(${scale})`;
+      vp.style.transform = `translate(-50%, -50%) ${turned ? 'translateY' : 'translateX'}(${(insL - insR) / 2}px) ${turned ? 'rotate(90deg) ' : ''}scale(${scale})`;
 
       GameState.viewportWidth = dynamicW;
       GameState.viewportHeight = baseH;
@@ -139,7 +141,13 @@
       const dot = 16 / (scale * (window.devicePixelRatio || 1));
       const t2 = [1, 2, 3, 4].map((k) => dot * k).find((v) => v >= 17 && v <= 20.5) || 18;
       root.setProperty('--t2', `${t2.toFixed(3)}px`);
+      // 첫 화면 그림도 새 크기에 맞춤
+      const art = document.querySelector('#stageContainer canvas.scene-canvas');
+      if (art) Art.fitCanvas(art, document.getElementById('stageContainer'));
+      fitGameToScreen.size = `${window.innerWidth}x${window.innerHeight}`;
     }
+    // 휴대폰이 '화면이 바뀌었다'는 알림을 빼먹어도 늘 맞는 방향으로 다시 맞춤
+    setInterval(() => { if (fitGameToScreen.size !== `${window.innerWidth}x${window.innerHeight}`) fitGameToScreen(); }, 500);
 
     window.addEventListener('resize', fitGameToScreen);
     window.addEventListener('orientationchange', () => setTimeout(fitGameToScreen, 150));
