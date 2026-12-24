@@ -230,8 +230,6 @@ const IntroScene = {
   renderDayCard(stage) {
     GameState.ensureNewMenuSchema();
     const d = GameState.date;
-    const season = CalendarManager.getCurrentSeason();
-    const dow = CalendarManager.getDayOfWeek();
     const w = GameState.weather;
     const tmw = GameState.tomorrowWeather;
     const mkt = GameState.marketMultiplier;
@@ -247,19 +245,16 @@ const IntroScene = {
         </div>`;
     }
 
-    // 시세: 할인(초록 ▼) · 보통 · 급등(빨강 ▲)
+    // 시세: 평소보다 얼마나 싼지(초록 ▼) · 비싼지(빨강 ▲)
     const mkItem = (icon, name, val) => {
-      const v = val || 1.0, pct = Math.round(v * 100);
-      const cls = v <= 0.88 ? 'down' : (v >= 1.15 ? 'up' : 'flat');
-      const tag = v <= 0.88 ? `▼${pct}%` : (v >= 1.15 ? `▲${pct}%` : `${pct}%`);
+      const diff = Math.round(((val || 1) - 1) * 100);
+      const cls = diff <= -12 ? 'down' : (diff >= 15 ? 'up' : 'flat');
+      const tag = cls === 'flat' ? '–' : `${diff < 0 ? '▼' : '▲'}${Math.abs(diff)}%`;
       return `<div class="bf-mk-item"><span>${icon} ${name}</span><b class="${cls}">${tag}</b></div>`;
     };
     const seasonalItems = isWarm
-      ? mkItem('🍈', '빙수시럽', mkt.melonSyrup) + mkItem('🍦', '우유원액', mkt.milkMix) + mkItem('🧊', '각얼음', mkt.ice)
+      ? mkItem('🍈', '시럽', mkt.melonSyrup) + mkItem('🍦', '우유', mkt.milkMix) + mkItem('🧊', '얼음', mkt.ice)
       : mkItem('🍢', '어묵', mkt.odengPack) + mkItem('🥞', '꿀설탕', mkt.hotteokSugar) + mkItem('🪵', '장작', mkt.firewood);
-
-    const fridgeNow = GameState.getCurrentFridgeWeight(), fridgeMax = GameState.getMaxFridgeCapacity();
-    const fridgePct = Math.min(100, Math.round((fridgeNow / fridgeMax) * 100));
 
     // 배경: 새벽 거리 (계절 가로수 + 날씨)
     this.prepareStreet('morning');
@@ -269,42 +264,34 @@ const IntroScene = {
 
         <div class="briefing-panel px-window">
           <div class="bf-head">
-            <div>
-              <div class="bf-season" style="color:${season.color};">${season.icon} ${d.year}년차 ${season.name} · 통산 ${d.dayCount}일차</div>
-              <h2>${season.name} ${d.day}일 (${dow}요일) 아침이 밝았어요!</h2>
-            </div>
-            <div class="bf-money"><span>보유 자금</span><strong>🪙 ${GameState.money.toLocaleString()}원</strong></div>
+            <h2>좋은 아침이에요!</h2>
+            <span class="bf-days">장사 ${d.dayCount}일째</span>
           </div>
 
           <div class="bf-cal">${calendarCellsHTML}</div>
 
           <div class="bf-grid">
             <div class="bf-box">
-              <h3>🌤️ 오늘의 날씨</h3>
+              <h3>🌤️ 날씨</h3>
               <div class="bf-weather">
                 <span class="icon">${w.icon}</span>
-                <div><div class="name">${w.name}</div><div class="bonus">✨ ${w.bonusText}</div></div>
+                <div><div class="name">${w.name}</div><div class="bonus">${w.bonusText.replace(' (', '<br/>(')}</div></div>
               </div>
-              ${tmw ? `<div class="bf-tomorrow">🔭 내일: ${tmw.icon} ${tmw.name}</div>` : ''}
+              ${tmw ? `<div class="bf-tomorrow">내일 ${tmw.icon} ${tmw.name}</div>` : ''}
             </div>
             <div class="bf-box">
-              <h3>📈 오늘 마트 시세 ${CalendarManager.isMarketDay() ? '<em>🎪 장날 특가!</em>' : ''}</h3>
+              <h3>📈 마트 물가 ${CalendarManager.isMarketDay() ? '<em>🎪 장날</em>' : ''}</h3>
               <div class="bf-mk-grid">
                 ${mkItem('🌾', '밀가루', mkt.flour)}${mkItem('🫘', '통팥', mkt.redbean)}${mkItem('🍮', '슈크림', mkt.cream)}
                 ${mkItem('🍕', '피자소', mkt.pizza)}${mkItem('🐙', '문어', mkt.octopus)}${mkItem('🦐', '새우', mkt.shrimp)}
                 ${seasonalItems}
               </div>
-              <div class="bf-fridge">
-                <span>❄️ 트럭 냉장고</span>
-                <div class="bar"><i style="width:${fridgePct}%;"></i></div>
-                <span>${fridgeNow}/${fridgeMax}g</span>
-              </div>
             </div>
           </div>
 
           <div class="bf-actions">
-            <button class="px-btn small" onclick="IntroScene.goBackToMainMenu()">🏠 메인으로</button>
-            <button class="px-btn primary" onclick="SoundManager.playSFX('click'); SceneManager.changeScene('mart')">🛒 동네 마트로 장보러 출발 ▶</button>
+            <button class="px-btn small" onclick="IntroScene.goBackToMainMenu()">🏠 처음으로</button>
+            <button class="px-btn primary" onclick="SoundManager.playSFX('click'); SceneManager.changeScene('mart')">🛒 장보러 가기 ▶</button>
           </div>
         </div>
       </div>

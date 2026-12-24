@@ -402,30 +402,30 @@ const CalendarManager = {
       weathers: [
         { id: 'sunny', name: '높고 푸른 가을날', icon: '☀️', bonusText: '나들이객 증가 (슈크림·피자 +25%)', martSaleBoost: 0, patienceDrainMult: 0.95, demandMult: { redbean: 1.1, cream: 1.25, pizza: 1.25, octopus: 1.15, shrimp: 1.15, odeng: 1.0, hotteok: 1.1 } },
         { id: 'windy', name: '쌀쌀한 가을바람', icon: '🌬️', bonusText: '따뜻한 어묵·호떡·팥붕 주문 +35%', martSaleBoost: 0.05, patienceDrainMult: 1.15, demandMult: { redbean: 1.35, cream: 1.0, pizza: 1.1, octopus: 1.2, shrimp: 1.2, odeng: 1.35, hotteok: 1.35 } },
-        { id: 'rain',  name: '가을비 추적추적', icon: '🌧️', bonusText: '마트 특가 증가! / 타코야끼·호떡 인기', martSaleBoost: 0.25, patienceDrainMult: 1.25, demandMult: { redbean: 1.15, cream: 1.0, pizza: 1.2, octopus: 1.3, shrimp: 1.3, odeng: 1.3, hotteok: 1.3 } }
+        { id: 'rain',  name: '가을비 추적추적', icon: '🌧️', bonusText: '마트 특가 · 타코야끼·호떡 인기', martSaleBoost: 0.25, patienceDrainMult: 1.25, demandMult: { redbean: 1.15, cream: 1.0, pizza: 1.2, octopus: 1.3, shrimp: 1.3, odeng: 1.3, hotteok: 1.3 } }
       ]
     },
     {
       key: 'winter', name: '겨울', icon: '❄️', color: '#72efdd',
       weathers: [
-        { id: 'cold',  name: '매서운 겨울 한파', icon: '🥶', bonusText: '붕어빵·어묵·호떡 주문 대폭발 (+45%)', martSaleBoost: 0, patienceDrainMult: 1.3, demandMult: { redbean: 1.45, cream: 1.3, pizza: 1.35, octopus: 1.3, shrimp: 1.3, odeng: 1.5, hotteok: 1.5 } },
-        { id: 'snow',  name: '펑펑 함박눈',      icon: '🌨️', bonusText: '낭만 손님 팁 증가 / 국도 미끄러짐 주의', martSaleBoost: 0.15, patienceDrainMult: 1.2, demandMult: { redbean: 1.4, cream: 1.4, pizza: 1.4, octopus: 1.35, shrimp: 1.35, odeng: 1.4, hotteok: 1.45 } },
-        { id: 'clear', name: '맑은 겨울 햇살',   icon: '🌤️', bonusText: '전 메뉴 고른 주문 상승 (+20%)', martSaleBoost: 0, patienceDrainMult: 1.0, demandMult: { redbean: 1.2, cream: 1.2, pizza: 1.2, octopus: 1.2, shrimp: 1.2, odeng: 1.2, hotteok: 1.2 } }
+        { id: 'cold',  name: '매서운 겨울 한파', icon: '🥶', bonusText: '붕어빵·어묵·호떡 인기 (+45%)', martSaleBoost: 0, patienceDrainMult: 1.3, demandMult: { redbean: 1.45, cream: 1.3, pizza: 1.35, octopus: 1.3, shrimp: 1.3, odeng: 1.5, hotteok: 1.5 } },
+        { id: 'snow',  name: '펑펑 함박눈',      icon: '🌨️', bonusText: '팁 증가 · 길 미끄러움', martSaleBoost: 0.15, patienceDrainMult: 1.2, demandMult: { redbean: 1.4, cream: 1.4, pizza: 1.4, octopus: 1.35, shrimp: 1.35, odeng: 1.4, hotteok: 1.45 } },
+        { id: 'clear', name: '맑은 겨울 햇살',   icon: '🌤️', bonusText: '모든 메뉴 인기 (+20%)', martSaleBoost: 0, patienceDrainMult: 1.0, demandMult: { redbean: 1.2, cream: 1.2, pizza: 1.2, octopus: 1.2, shrimp: 1.2, odeng: 1.2, hotteok: 1.2 } }
       ]
     },
     {
       key: 'spring', name: '봄', icon: '🌸', color: '#ffb3c6',
       weathers: [
-        { id: 'blossom', name: '벚꽃 흩날리는 봄날', icon: '🌸', bonusText: '과일빙수·소프트콘·타코야끼 인기 (+35%)', martSaleBoost: 0, patienceDrainMult: 0.85, demandMult: { redbean: 1.0, cream: 1.3, pizza: 1.25, octopus: 1.35, shrimp: 1.35, melon: 1.35, straw: 1.35, choco: 1.35, icecream: 1.35 } },
-        { id: 'warm',    name: '포근한 봄바람',      icon: '🦋', bonusText: '손님 대기 인내심 증가 (여유로운 장사)', martSaleBoost: 0.05, patienceDrainMult: 0.8, demandMult: { redbean: 1.0, cream: 1.2, pizza: 1.2, octopus: 1.2, shrimp: 1.2, melon: 1.25, straw: 1.25, choco: 1.25, icecream: 1.3 } }
+        { id: 'blossom', name: '벚꽃 흩날리는 봄날', icon: '🌸', bonusText: '빙수·콘·타코야끼 인기 (+35%)', martSaleBoost: 0, patienceDrainMult: 0.85, demandMult: { redbean: 1.0, cream: 1.3, pizza: 1.25, octopus: 1.35, shrimp: 1.35, melon: 1.35, straw: 1.35, choco: 1.35, icecream: 1.35 } },
+        { id: 'warm',    name: '포근한 봄바람',      icon: '🦋', bonusText: '손님이 느긋해요', martSaleBoost: 0.05, patienceDrainMult: 0.8, demandMult: { redbean: 1.0, cream: 1.2, pizza: 1.2, octopus: 1.2, shrimp: 1.2, melon: 1.25, straw: 1.25, choco: 1.25, icecream: 1.3 } }
       ]
     },
     {
       key: 'summer', name: '여름', icon: '🏖️', color: '#80ed99',
       weathers: [
-        { id: 'heatwave', name: '폭염 주의보 발령!', icon: '🔥', bonusText: '과일빙수·소프트아이스크림 주문 폭주 (+60%)', martSaleBoost: 0.1, patienceDrainMult: 1.35, demandMult: { redbean: 0.8, cream: 1.0, pizza: 1.1, octopus: 1.2, shrimp: 1.2, melon: 1.65, straw: 1.65, choco: 1.65, icecream: 1.65 } },
-        { id: 'tropical', name: '무더운 여름 햇살',  icon: '🌴', bonusText: '빙수·소프트콘·타코야끼 주문 증가', martSaleBoost: 0, patienceDrainMult: 1.15, demandMult: { redbean: 0.9, cream: 1.1, pizza: 1.15, octopus: 1.35, shrimp: 1.35, melon: 1.45, straw: 1.45, choco: 1.45, icecream: 1.45 } },
-        { id: 'shower',   name: '시원한 여름 소나기', icon: '⛈️', bonusText: '마트 반짝 세일 증가! / 타코야끼 인기', martSaleBoost: 0.3, patienceDrainMult: 1.2, demandMult: { redbean: 1.1, cream: 1.15, pizza: 1.25, octopus: 1.4, shrimp: 1.4, melon: 1.2, straw: 1.2, choco: 1.2, icecream: 1.2 } }
+        { id: 'heatwave', name: '폭염 주의보 발령!', icon: '🔥', bonusText: '빙수·콘 주문 폭주 (+60%)', martSaleBoost: 0.1, patienceDrainMult: 1.35, demandMult: { redbean: 0.8, cream: 1.0, pizza: 1.1, octopus: 1.2, shrimp: 1.2, melon: 1.65, straw: 1.65, choco: 1.65, icecream: 1.65 } },
+        { id: 'tropical', name: '무더운 여름 햇살',  icon: '🌴', bonusText: '빙수·콘·타코야끼 인기', martSaleBoost: 0, patienceDrainMult: 1.15, demandMult: { redbean: 0.9, cream: 1.1, pizza: 1.15, octopus: 1.35, shrimp: 1.35, melon: 1.45, straw: 1.45, choco: 1.45, icecream: 1.45 } },
+        { id: 'shower',   name: '시원한 여름 소나기', icon: '⛈️', bonusText: '마트 특가 · 타코야끼 인기', martSaleBoost: 0.3, patienceDrainMult: 1.2, demandMult: { redbean: 1.1, cream: 1.15, pizza: 1.25, octopus: 1.4, shrimp: 1.4, melon: 1.2, straw: 1.2, choco: 1.2, icecream: 1.2 } }
       ]
     }
   ],
@@ -671,10 +671,10 @@ const ModalManager = {
         <div class="pixel-modal-body">${message.replace(/\n/g, '<br/>')}</div>
         <div class="pixel-modal-footer">
           <button class="pixel-btn green" id="modalBtnYes" style="min-width:110px; padding:10px 16px;">
-            네 (확인)
+            네
           </button>
           <button class="pixel-btn" id="modalBtnNo" style="min-width:110px; padding:10px 16px;">
-            아니오 (취소)
+            아니요
           </button>
         </div>
       </div>

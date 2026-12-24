@@ -676,6 +676,8 @@ const CookArt = {
   };
 
   // ---------- 보온 트레이: 픽셀 음식 아이콘 ----------
+  // 칸이 좁아서 짧은 이름으로 (여름에는 여섯 칸)
+  const TRAY_NAME = { redbean: '팥', cream: '슈', pizza: '피자', octopus: '문어', shrimp: '새우', odeng: '어묵', hotteok: '호떡', melon: '메론', straw: '딸기', choco: '초코', icecream: '콘' };
   ShopScene.renderVisualTray = function () {
     const box = document.getElementById('visualTrayContainer');
     if (!box) return;
@@ -686,7 +688,7 @@ const CookArt = {
       return `<div class="warm-cell ${cnt > 0 ? 'has' : ''}">
         ${CookArt.foodImgTag(k, 'warm-ico')}
         <span class="warm-cnt">${cnt}</span>
-        <span class="warm-name">${this.MENU_META[k].label}</span>
+        <span class="warm-name">${TRAY_NAME[k] || this.MENU_META[k].label}</span>
       </div>`;
     }).join('')}</div>`;
   };
@@ -702,12 +704,11 @@ const CookArt = {
     let html = '';
     for (let i = 0; i < this.MAX_CUSTOMERS; i++) {
       const c = this.customers[i];
-      if (!c) { html += `<div class="ocard empty"><span>${i + 1}번 자리</span></div>`; continue; }
+      if (!c) { html += `<div class="ocard empty"></div>`; continue; }
       const items = Object.keys(c.order).filter((k) => c.order[k] > 0).map((k) =>
         `<span class="oitem">${CookArt.foodImgTag(k, 'oico')}<b>×${c.order[k]}</b></span>`).join('');
       if (c.isGivingUp) {
         html += `<div class="ocard leaving" id="orderCard_${i}">
-          <em class="onum">${i + 1}</em>
           <div class="ocard-items">${items}</div>
           <div class="ocard-tag" id="orderActionTag_${i}">돌아가요…</div>
           <span id="orderPatience_${i}" hidden></span>
@@ -717,10 +718,9 @@ const CookArt = {
       const ready = this.canFulfillOrder(c.order);
       const pat = Math.max(0, Math.ceil(c.patience));
       html += `<div class="ocard ${ready ? 'ready' : ''}" id="orderCard_${i}" onpointerdown="ShopScene.serveCustomer(${i})">
-        <em class="onum">${i + 1}</em>
         <div class="ocard-items">${items}</div>
         <div class="ocard-pat"><i id="orderPatience_${i}" class="${pat <= 35 ? 'low' : ''}" style="width:${pat}%"></i></div>
-        <div class="ocard-tag" id="orderActionTag_${i}">${ready ? '👆 건네기' : '준비 중…'}</div>
+        <div class="ocard-tag" id="orderActionTag_${i}">${ready ? '👆 건네기' : ''}</div>
       </div>`;
     }
     box.innerHTML = html;
@@ -738,7 +738,7 @@ const CookArt = {
       const pat = Math.max(0, Math.ceil(c.patience));
       patEl.style.width = pat + '%';
       patEl.className = pat <= 35 ? 'low' : '';
-      tagEl.textContent = ready ? '👆 건네기' : '준비 중…';
+      tagEl.textContent = ready ? '👆 건네기' : '';
     });
   };
 })();

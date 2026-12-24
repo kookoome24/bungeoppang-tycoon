@@ -224,9 +224,9 @@ const ShopScene = {
     const fuelBtnText = isWarm ? '🧊 얼음넣기' : '🪵 장작넣기';
 
     const tab1Label = isTako ? '🐙 타코야끼' : '🐟 붕어빵';
-    const tab2Label = isWarm ? '🍧 과일빙수' : '🍢 어묵';
+    const tab2Label = isWarm ? '🍧 빙수' : '🍢 어묵';
     const tab3Unlocked = GameState.isRecipeUnlocked(isWarm ? 'icecream' : 'hotteok');
-    const tab3Label = (isWarm ? '🍦 소프트콘' : '🥞 호떡') + (tab3Unlocked ? '' : ' 🔒');
+    const tab3Label = (isWarm ? '🍦 콘' : '🥞 호떡') + (tab3Unlocked ? '' : ' 🔒');
 
     stage.innerHTML = `
       <div class="shop-2-1-layout">
@@ -303,10 +303,10 @@ const ShopScene = {
   confirmEarlyClose() {
     SoundManager.playSFX('click');
     ModalManager.confirm(
-      '오늘 영업을 지금 마감하고\n일일 정산 영수증 화면으로 이동하시겠습니까?',
+      '오늘 장사를 여기서 마칠까요?',
       () => this.closeShopAndGoNight(false),
       null,
-      '🌙 영업 조기 마감'
+      '🌙 마감'
     );
   },
 
@@ -444,14 +444,10 @@ const ShopScene = {
         modal.classList.remove('hidden');
         modal.innerHTML = `
           <div class="soldout-card">
-            <h2 style="font-size:24px; color:var(--tx-gold); margin-bottom:8px;">🎉 오늘 판매 가능한 재료 모두 소진 (영업 완료)!</h2>
-            <p style="font-size:max(calc(13px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-sub); line-height:1.6; margin-bottom:14px;">
-              오늘 준비한 재료가 남김없이 소진되어 폐기 손실 없이 깔끔하게 마감합니다!<br/>
-              완판 보너스로 동네 입소문 점수가 <strong style="color:var(--tx-good);">+3pt</strong> 추가 상승합니다!
-            </p>
-            <button class="pixel-btn green" style="width:100%; font-size:calc(16px * var(--fs, 1)); padding:13px;"
-              onclick="ShopScene.closeShopAndGoNight(true)">
-              🧾 기분 좋게 장사 마감하고 일일 정산 영수증 보기 ▶
+            <h2>🎉 완판했어요!</h2>
+            <p>준비한 재료를 남김없이 다 팔았어요.<br/>입소문 <strong>+3</strong></p>
+            <button class="pixel-btn green" onclick="ShopScene.closeShopAndGoNight(true)">
+              🧾 정산하러 가기 ▶
             </button>
           </div>
         `;
@@ -501,42 +497,28 @@ const ShopScene = {
         </div>
       `).join('');
 
+      const toolBtn = (key, label, left) => `
+            <button class="shop-tool-btn ${this.activeTool === key ? 'active' : ''}" onclick="ShopScene.selectTool('${key}')">
+              <span>${label}</span>${left === undefined ? '' : `<strong class="${left ? '' : 'out'}">${left}</strong>`}
+            </button>`;
       const toolsBarHTML = isTako
         ? `
-          <div class="bungeo-tool-bar-2x2">
-            <button class="shop-tool-btn ${this.activeTool === 'kettle' ? 'active' : ''}" onclick="ShopScene.selectTool('kettle')">
-              <span>🫖 반죽</span><strong style="color:var(--tx-good);">${p.batterAmount}회</strong>
-            </button>
-            <button class="shop-tool-btn ${this.activeTool === 'octopus' ? 'active' : ''}" onclick="ShopScene.selectTool('octopus')">
-              <span>🐙 문어</span><strong style="color:var(--tx-gold);">${p.octopusTub}개</strong>
-            </button>
-            <button class="shop-tool-btn ${this.activeTool === 'shrimp' ? 'active' : ''}" onclick="ShopScene.selectTool('shrimp')">
-              <span>🦐 새우</span><strong style="color:var(--tx-gold);">${p.shrimpTub}개</strong>
-            </button>
-            <button class="shop-tool-btn ${this.activeTool === 'pick' ? 'active' : ''}" onclick="ShopScene.selectTool('pick')">
-              <span>🥢 꼬챙이</span><small style="color:var(--tx-cool);">굴리기/꺼내기</small>
-            </button>
+          <div class="st-tools two">
+            ${toolBtn('kettle', '🫖 반죽', p.batterAmount)}
+            ${toolBtn('octopus', '🐙 문어', p.octopusTub)}
+            ${toolBtn('shrimp', '🦐 새우', p.shrimpTub)}
+            ${toolBtn('pick', '🥢 꼬챙이')}
           </div>
         `
         : `
-          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:3px; margin-bottom:3px;">
-            <button class="shop-tool-btn ${this.activeTool === 'kettle' ? 'active' : ''}" style="padding:4px 5px;" onclick="ShopScene.selectTool('kettle')">
-              <span>🫖반죽</span><strong style="color:var(--tx-good);">${p.batterAmount}</strong>
-            </button>
-            <button class="shop-tool-btn ${this.activeTool === 'redbean' ? 'active' : ''}" style="padding:4px 5px;" onclick="ShopScene.selectTool('redbean')">
-              <span>🫘팥</span><strong style="color:var(--tx-gold);">${p.redbeanTub}</strong>
-            </button>
-            <button class="shop-tool-btn ${this.activeTool === 'cream' ? 'active' : ''}" style="padding:4px 5px;" onclick="ShopScene.selectTool('cream')">
-              <span>🍮슈</span><strong style="color:var(--tx-gold);">${p.creamTub}</strong>
-            </button>
+          <div class="st-tools three">
+            ${toolBtn('kettle', '🫖 반죽', p.batterAmount)}
+            ${toolBtn('redbean', '🫘 팥', p.redbeanTub)}
+            ${toolBtn('cream', '🍮 슈', p.creamTub)}
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px; margin-bottom:2px;">
-            <button class="shop-tool-btn ${this.activeTool === 'pizza' ? 'active' : ''}" style="padding:4px 6px;" onclick="ShopScene.selectTool('pizza')">
-              <span>🍕 피자앙금</span><strong style="color:var(--tx-bad);">${p.pizzaTub}개</strong>
-            </button>
-            <button class="shop-tool-btn ${this.activeTool === 'pick' ? 'active' : ''}" style="padding:4px 6px;" onclick="ShopScene.selectTool('pick')">
-              <span>🥢 꼬챙이</span><small style="color:var(--tx-cool);">뒤집기/꺼내기</small>
-            </button>
+          <div class="st-tools two">
+            ${toolBtn('pizza', '🍕 피자', p.pizzaTub)}
+            ${toolBtn('pick', '🥢 꼬챙이')}
           </div>
         `;
 
@@ -560,28 +542,24 @@ const ShopScene = {
 
       if (!isWarm) {
         body.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
-            <span style="font-size:max(calc(11px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-gold);">🍢 남은 어묵: <strong style="color:var(--tx-good);" id="sub1RemainCount">${p.odengSkewers}꼬치</strong></span>
-            <div style="display:flex; gap:4px;">
-              <button class="pixel-btn primary" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:3px 7px;" onclick="ShopScene.fillAllSub1Slots()">+ 모두 담그기</button>
-              <button class="pixel-btn green" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:3px 7px;" onclick="ShopScene.takeOutAllReadySub1()">♨️ 모두 건지기</button>
-            </div>
+          <div class="st-head">
+            <span>🍢 <b id="sub1RemainCount">${p.odengSkewers}</b></span>
+            <button class="pixel-btn primary" onclick="ShopScene.fillAllSub1Slots()">모두 담기</button>
+            <button class="pixel-btn green" onclick="ShopScene.takeOutAllReadySub1()">모두 건지기</button>
           </div>
           <div class="grid-2x4">${slotsHTML}</div>
         `;
       } else {
         body.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); margin-bottom:3px;">
-            <span style="color:var(--tx-cool);">🍧빙수얼음: <strong style="color:#fff;">${p.shavedIceBowls}그릇</strong></span>
-            <button class="pixel-btn primary" style="font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px)); padding:2px 6px;" onclick="ShopScene.fillAllSub1Slots()">+ 모두 얼음갈기</button>
+          <div class="st-head">
+            <span>🧊 <b>${p.shavedIceBowls}</b></span>
+            <button class="pixel-btn green" onclick="ShopScene.fillAllSub1Slots()">모두 얼음 갈기</button>
           </div>
-          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:3px; margin-bottom:3px;">
-            <button class="pixel-btn ${this.bingsuSyrupTool === 'melon' ? 'green' : ''}" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:3px 2px;"
-              onclick="ShopScene.selectBingsuSyrupTool('melon')">🍈메론(${p.melonTub})</button>
-            <button class="pixel-btn ${this.bingsuSyrupTool === 'straw' ? 'primary' : ''}" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:3px 2px;"
-              onclick="ShopScene.selectBingsuSyrupTool('straw')">🍓딸기(${p.strawTub})</button>
-            <button class="pixel-btn ${this.bingsuSyrupTool === 'choco' ? 'primary' : ''}" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:3px 2px;"
-              onclick="ShopScene.selectBingsuSyrupTool('choco')">🍫초코(${p.chocoTub})</button>
+          <div class="st-tools three">
+            ${[['melon', '🍈 메론', p.melonTub], ['straw', '🍓 딸기', p.strawTub], ['choco', '🍫 초코', p.chocoTub]].map(([k, label, left]) => `
+            <button class="shop-tool-btn ${this.bingsuSyrupTool === k ? 'active' : ''}" onclick="ShopScene.selectBingsuSyrupTool('${k}')">
+              <span>${label}</span><strong class="${left ? '' : 'out'}">${left}</strong>
+            </button>`).join('')}
           </div>
           <div class="grid-2x4">${slotsHTML}</div>
         `;
@@ -606,22 +584,11 @@ const ShopScene = {
         `).join('');
 
         body.innerHTML = `
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px; margin-bottom:3px;">
-            <button class="shop-tool-btn ${this.hotteokTool === 'kettle' ? 'active' : ''}" style="padding:4px 6px;"
-              onclick="ShopScene.selectHotteokTool('kettle')">
-              <span>🫖 반죽</span><strong style="color:var(--tx-good);">${p.batterAmount}회</strong>
-            </button>
-            <button class="shop-tool-btn ${this.hotteokTool === 'sugar' ? 'active' : ''}" style="padding:4px 6px;"
-              onclick="ShopScene.selectHotteokTool('sugar')">
-              <span>🥞 꿀설탕</span><strong style="color:var(--tx-gold);">${p.hotteokSugarTub}개</strong>
-            </button>
-          </div>
-          <div style="margin-bottom:2px;">
-            <button class="shop-tool-btn ${this.hotteokTool === 'presser' ? 'active' : ''}" style="width:100%; padding:4px 8px;"
-              onclick="ShopScene.selectHotteokTool('presser')">
-              <span>🔘 호떡 누르개</span>
-              <small style="color:var(--tx-cool);">꾹 눌러 뒤집기 / 완성 꺼내기</small>
-            </button>
+          <div class="st-tools three">
+            ${[['kettle', '🫖 반죽', p.batterAmount], ['sugar', '🥞 설탕', p.hotteokSugarTub], ['presser', '🔘 누르개']].map(([k, label, left]) => `
+            <button class="shop-tool-btn ${this.hotteokTool === k ? 'active' : ''}" onclick="ShopScene.selectHotteokTool('${k}')">
+              <span>${label}</span>${left === undefined ? '' : `<strong class="${left ? '' : 'out'}">${left}</strong>`}
+            </button>`).join('')}
           </div>
           <div style="display:flex; justify-content:space-between; font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-sub); margin: 1px 0;">
             <span>💡 앞·뒤 <strong>모두 황금빛(초록)</strong> 성공 시 <strong>✨2개!</strong></span>
@@ -640,12 +607,10 @@ const ShopScene = {
         `).join('');
 
         body.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
-            <span style="font-size:max(calc(11px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-cool);">🍦 남은 소프트원액: <strong style="color:var(--tx-good);" id="sub2RemainCount">${p.icecreamMixCups}콘</strong></span>
-            <div style="display:flex; gap:4px;">
-              <button class="pixel-btn primary" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:3px 7px;" onclick="ShopScene.fillAllSub2Slots()">+ 모두 채우기</button>
-              <button class="pixel-btn green" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:3px 7px;" onclick="ShopScene.takeOutAllReadySub2()">🍦 모두 꺼내기</button>
-            </div>
+          <div class="st-head">
+            <span>🍦 <b id="sub2RemainCount">${p.icecreamMixCups}</b></span>
+            <button class="pixel-btn primary" onclick="ShopScene.fillAllSub2Slots()">모두 채우기</button>
+            <button class="pixel-btn green" onclick="ShopScene.takeOutAllReadySub2()">모두 꺼내기</button>
           </div>
           <div class="grid-2x4">${slotsHTML}</div>
         `;
@@ -906,7 +871,7 @@ const ShopScene = {
         const maxTray = this.getTrayMax();
         if (this.tray.hotteok >= maxTray) {
           SoundManager.playSFX('error');
-          ModalManager.alert(`보온 트레이(🥞호떡)가 가득 찼습니다! (최대 ${maxTray}개)`);
+          ModalManager.alert(`🥞 호떡 자리가 가득 찼어요. (최대 ${maxTray}개)`);
           return;
         }
 
@@ -1229,7 +1194,7 @@ const ShopScene = {
         const maxTray = this.getTrayMax();
         if (this.tray[m.filling] >= maxTray) {
           SoundManager.playSFX('error');
-          ModalManager.alert(`보온 트레이(${this.MENU_META[m.filling].label})가 가득 찼습니다! (최대 ${maxTray}개)`);
+          ModalManager.alert(`${this.MENU_META[m.filling].label} 자리가 가득 찼어요. (최대 ${maxTray}개)`);
           return;
         }
 
@@ -1566,7 +1531,7 @@ const ShopScene = {
     const fillQ = qVals.length ? qVals.reduce((a, b) => a + b, 0) / qVals.length : GameState.prepared.batterQuality;
     const avgQ = (GameState.prepared.batterQuality + fillQ) / 2;
 
-    let reactionText = '맛있게 잘 먹겠습니다!';
+    let reactionText = '🙂 잘 먹을게요!';
     let tip = 0;
     // ★ 7시간 밸런스: 입소문은 확률적으로 오름 (취향 농도 + 고급 재료일수록 확률↑)
     let repChance = 0.025;
@@ -1574,16 +1539,16 @@ const ShopScene = {
     if (isViscMatch && avgQ >= 1.5) {
       tip = 80;
       repChance = 0.10;
-      reactionText = `😍 "겉바속촉 미쳤다!" (+팁 ${tip}원)`;
+      reactionText = `😍 겉바속촉! 팁 ${tip}원`;
     } else if (isViscMatch) {
       tip = 40;
       repChance = 0.06;
-      reactionText = `😋 "딱 내 취향 식감이네!" (+팁 ${tip}원)`;
+      reactionText = `😋 딱 내 취향! 팁 ${tip}원`;
     } else if (c.patience < 30) {
       repChance = 0;
-      reactionText = `😤 "오래 기다렸지만 맛있네요"`;
+      reactionText = `😤 늦었지만 맛있네요`;
     } else {
-      reactionText = `🙂 "정성 가득 맛있네요!"`;
+      reactionText = `🙂 맛있네요!`;
     }
     if (Math.random() < repChance) {
       GameState.reputation += 1;
@@ -1604,7 +1569,7 @@ const ShopScene = {
     const qx = this.queueX(custIdx);
     this.floatingReactions.push({
       x: qx, y: 195,
-      text: `${reactionText} [+${finalEarned.toLocaleString()}원]`,
+      text: `${reactionText} +${finalEarned.toLocaleString()}원`,
       color: '#80ed99', timer: 85
     });
 
@@ -1675,14 +1640,14 @@ const ShopScene = {
     if (isWarm) {
       if ((rm.ice || 0) <= 0) {
         SoundManager.playSFX('error');
-        ModalManager.alert('냉장고에 보유한 각얼음(🧊)이 없습니다!\n내일 아침 마트에서 구매하세요.');
+        ModalManager.alert('🧊 얼음이 없어요.\n내일 아침 마트에서 살 수 있어요.');
         return;
       }
       rm.ice -= 1;
     } else {
       if ((rm.firewood || 0) <= 0) {
         SoundManager.playSFX('error');
-        ModalManager.alert('보유한 참나무 장작(🪵)이 없습니다!\n내일 아침 마트에서 구매하세요.');
+        ModalManager.alert('🪵 장작이 없어요.\n내일 아침 마트에서 살 수 있어요.');
         return;
       }
       rm.firewood -= 1;
@@ -1824,7 +1789,7 @@ const ShopScene = {
           if (c.giveUpTimer <= 0) {
             this.floatingReactions.push({
               x: this.queueX(i), y: 195,
-              text: `👋 "재료가 모자라네, 다음에 올게요~" ([${c.orderText}] 포기)`,
+              text: `👋 다음에 올게요`,
               color: '#ff9f1c', timer: 75
             });
             this.customers.splice(i, 1);
@@ -1839,7 +1804,7 @@ const ShopScene = {
         if (c.patience <= 0) {
           this.floatingReactions.push({
             x: this.queueX(i), y: 195,
-            text: '😡 "너무 기다리게 하네!" (손님 이탈)',
+            text: '😡 너무 오래 걸려요!',
             color: '#ff4d6d', timer: 70
           });
           GameState.reputation = Math.max(0, GameState.reputation - 1);
