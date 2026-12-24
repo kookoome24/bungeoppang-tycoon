@@ -1,7 +1,7 @@
 /* =========================================================
    js/mobile.js — 휴대폰 대응
-   1) 터치할 때마다 전체 화면 + 가로 고정인지 확인하고, 풀려 있으면 다시 맞춤
-      (앱 설정이 전체 화면이어도 휴대폰에 따라 배터리 줄·홈 버튼이 남아 있어서 직접 요청함)
+   1) 터치할 때마다 화면이 꽉 차 있는지 확인하고, 배터리 줄·홈 버튼·주소창이 자리를 차지할 때만 전체 화면을 요청함
+      (요청하면 크롬이 '전체 화면을 종료하려면…' 안내를 꼭 띄움. 앱은 처음부터 전체 화면이라 요청할 필요가 없음)
    2) 가로 고정이 안 되는 기기에서는 게임판을 돌려서 보여 주고(index.html) 터치 위치도 함께 바꿈
    3) 길게 누르기 메뉴 · 두 번 탭 확대 · 당겨서 새로고침 막기
    4) 오프라인 캐시(sw.js) 등록 → 홈 화면에 추가하면 앱처럼 실행
@@ -28,6 +28,14 @@
   const isFull = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
   const refit = () => { if (typeof fitGameToScreen === 'function') fitGameToScreen(); };
 
+  // 배터리 줄이나 홈 버튼이 자리를 차지하고 있나?
+  // 짧은 쪽이 모자라면 줄이 있는 것. 긴 쪽은 카메라 구멍만큼(50쯤) 비어 있을 수 있어서 넉넉히 봄
+  const barsShown = () => {
+    const short = Math.min(screen.width, screen.height) - Math.min(window.innerWidth, window.innerHeight);
+    const long = Math.max(screen.width, screen.height) - Math.max(window.innerWidth, window.innerHeight);
+    return short > 12 || long > 64;
+  };
+
   // 'landscape-primary': 휴대폰을 어느 쪽으로 돌려도 화면이 따라 돌지 않음
   const lockLandscape = async () => {
     const o = screen.orientation;
@@ -38,6 +46,7 @@
   const goFullscreen = async (e) => {
     if (busy || !isTouch || isFull() || document.getElementById('namePop')) return;
     if (e.pointerType === 'mouse') return;
+    if (!barsShown()) { lockLandscape(); return; }
     busy = true;
     try { if (request) await request.call(el, { navigationUI: 'hide' }); } catch (err) { /* 지원하지 않는 기기(아이폰 등)는 그냥 진행 */ }
     await lockLandscape();
