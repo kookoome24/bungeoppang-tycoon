@@ -2045,3 +2045,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .vp-short .ocard.ready .ocard-items:has(.oitem:nth-child(2)) .oico { width: 24px !important; height: 17px !important; }
 .warm-cell { padding: 0 1px; }
 .vp-short .warm-cnt { font-size: 21px; }
+/* 거리 위 글자: 손님 반응 · 난로 · 자리 이름 · 경쟁 트럭 (js/shop_art.js streetTag) */
+.street-view-wrap { overflow: hidden; }
+.st-tag { position: absolute; left: 0; top: 0; z-index: 10; pointer-events: none; padding: 4px 10px 5px; white-space: nowrap; font-size: 20px; line-height: 1.15; color: #3b2416; background: #fff6e0; box-shadow: inset 0 -3px 0 var(--ac, #e8b46a), 0 0 0 2px #3b2416; }
+.st-tag.say { z-index: 12; padding: 6px 14px 8px; font-size: 26px; }

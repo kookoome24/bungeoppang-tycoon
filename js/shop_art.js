@@ -20,6 +20,30 @@ Object.assign(ShopScene, {
     A.R(g, x, y, w, h, bg); A.R(g, x, y, w, 1, Art.mix(bg, '#ffffff', 0.6)); A.R(g, x + 2, y + h - 2, w - 4, 1, accent);
   },
 
+  // 거리 위 글자는 그림에 그리지 않고 진짜 글자로 올림 (그림에 그리면 작고 흐려짐)
+  // x·y는 그림 좌표, y는 글자 상자의 아래쪽. 화면 밖으로 나가지 않게 좌우를 맞춤
+  streetTag(key, text, x, y, accent, opt = {}) {
+    const cvs = document.getElementById('shopStreetCanvas'), box = cvs && cvs.parentElement;
+    if (!box) return null;
+    this._tags = this._tags || {};
+    let el = this._tags[key];
+    if (!el || el.parentElement !== box) { el = this._tags[key] = document.createElement('span'); el.className = 'st-tag' + (opt.say ? ' say' : ''); box.appendChild(el); }
+    if (el._text !== text) { el._text = text; el.textContent = text; }
+    if (el._accent !== accent) { el._accent = accent; el.style.setProperty('--ac', accent); }
+    const u = cvs.clientHeight / 270, W = cvs.clientWidth, w = el.offsetWidth;
+    let left = x * u - w / 2;
+    if (opt.keepIn) left = Math.max(8, Math.min(W - w - 8, left));
+    const top = cvs.offsetTop + y * u - el.offsetHeight;
+    el.style.transform = `translate(${Math.round(cvs.offsetLeft + left)}px, ${Math.round(top)}px)`;
+    el.style.opacity = opt.alpha === undefined ? 1 : opt.alpha;
+    el._seen = this._tagTick;
+    return { left, w, h: el.offsetHeight / u };
+  },
+  // 이번에 안 그린 글자는 지움
+  sweepTags() {
+    Object.keys(this._tags || {}).forEach((key) => { const el = this._tags[key]; if (el._seen !== this._tagTick) { el.remove(); delete this._tags[key]; } });
+  },
+
   // 시각이 바뀔 때만 다시 그리는 배경 묶음
   buildShopLayers(p) {
     const A = Art, T = A.tintFn(p), L = A.LINES, k = this._k;
@@ -63,6 +87,7 @@ Object.assign(ShopScene, {
 
   drawShopStreetCanvas(ctx, cvs, tick) {
     const A = Art, L = A.LINES, O = this.O;
+    this._tagTick = (this._tagTick || 0) + 1;
     // 캔버스 내부 크기를 화면 비율에 맞춤 (가로는 세계 좌표와 1:1)
     const aspect = (cvs.clientWidth || 700) / (cvs.clientHeight || 390);
     const CW = Math.max(560, Math.min(1100, Math.round(390 * aspect)));
@@ -99,11 +124,9 @@ Object.assign(ShopScene, {
       if (bx > BW || bx + b.bw < -20) return;
       g.drawImage(b.img, bx, 0);
       if (b.main) {
-        const sp = GameState.selectedSpot || {}, label = `${sp.grade || 'B'}급 ${sp.buildingName || ''}`;
-        g.font = '8px DungGeunMo'; const tw = Math.min(b.bw - 8, Math.ceil(g.measureText(label).width) + 18), lx = bx + 5 + (b.bw - tw) / 2, ly = L.BB - 36;
-        this.sCard(g, lx, ly, tw, 11, '#e8b46a');
-        A.R(g, lx, ly, 12, 11, ({ S: '#ffbe0b', A: '#80ed99', B: '#72efdd', C: '#b8add1', D: '#adb5bd' })[sp.grade] || '#72efdd');
-        g.fillStyle = O; g.fillText(sp.grade || 'B', lx + 3, ly + 9); g.fillStyle = '#5a3a22'; g.fillText((sp.buildingName || '').slice(0, 14), lx + 15, ly + 9);
+        // 내 트럭 간판에 가리지 않게 건물 위쪽에
+        const sp = GameState.selectedSpot || {};
+        this.streetTag('spot', `${sp.grade || 'B'}급 ${sp.buildingName || ''}`, bx + 5 + b.bw / 2, L.BB - 56, ({ S: '#e8a81e', A: '#3f9a4c', B: '#2f8a8a', C: '#8a7aa8', D: '#8a8a92' })[sp.grade] || '#2f8a8a');
       }
     });
     // 건너편 인도 행인 (오가는 방향에 맞춰 뒤집어 그림)
@@ -127,8 +150,7 @@ Object.assign(ShopScene, {
       const cx = Math.round(toB(rv.x + 7)), bx = cx - 70; if (bx > BW || bx < -150) return;
       g.drawImage(Ly.rivals[i], bx, 0);
       for (let gi = 0; gi < rv.guestCount; gi++) { const look = Art.randomLook(500 + i * 10 + gi); Art.person(g, cx - 20 + gi * 14, L.NS_FEET, look, tick); }
-      g.font = '8px DungGeunMo'; const t2 = `${rv.name}: ${rv.bubble}`, tw = Math.ceil(g.measureText(t2).width) + 8;
-      this.sCard(g, cx - tw / 2, 158, tw, 11, '#e2483a'); g.fillStyle = '#a83a2a'; PXI.fillText(g, t2, cx - tw / 2 + 4, 167);
+      this.streetTag('rival' + i, `${rv.name}: ${rv.bubble}`, cx, 170, '#e2483a');
     });
 
     // 내 트럭 · 난로/냉풍기
@@ -139,12 +161,9 @@ Object.assign(ShopScene, {
     Art.drawTruckFx(g, { bulbs: { x: mfx.bulbs.x + mox, y: mfx.bulbs.y, len: mfx.bulbs.len }, sign: { x: mfx.sign.x + mox, y: mfx.sign.y, w: mfx.sign.w, h: mfx.sign.h }, steam: { x: mfx.steam.x + mox, y: mfx.steam.y, w: mfx.steam.w } }, tick, this.truckFxSteam, p);
     const sx = Math.round(toB(this.myTruckX + 175)), sy = L.NS_FEET;
     this.drawStove(g, sx, sy, this.climateFuel > 0, isWarm, tick);
-    this._stoveRect = { x: sx - 4, y: sy - 50, w: 40, h: 54 };
-    g.font = '8px DungGeunMo';
-    const fuelTxt = this.climateFuel > 0 ? `${isWarm ? '냉풍기' : '난로'} ${Math.ceil(this.climateFuel)}%` : `${isWarm ? '🧊' : '🪵'} 터치!`;
-    const fw = Math.ceil(g.measureText(fuelTxt).width) + 8;
-    this.sCard(g, sx + 14 - fw / 2, sy - 62, fw, 11, this.climateFuel > 0 ? '#80ed99' : '#e2483a');
-    g.fillStyle = this.climateFuel > 0 ? '#2a7a3a' : '#a83a2a'; PXI.fillText(g, fuelTxt, sx + 18 - fw / 2, sy - 53);
+    this._stoveRect = { x: sx - 10, y: sy - 68, w: 52, h: 72 };
+    const fuelOn = this.climateFuel > 0;
+    this.streetTag('fuel', fuelOn ? `${isWarm ? '냉풍기' : '난로'} ${Math.ceil(this.climateFuel)}%` : `${isWarm ? '🧊' : '🪵'} 터치!`, sx + 14, sy - 50, fuelOn ? '#3f9a4c' : '#e2483a', { keepIn: sx > -10 && sx < BW });
 
     // 줄 선 손님 (주문 말풍선 + 인내심 게이지)
     this._custRects = [];
@@ -172,15 +191,18 @@ Object.assign(ShopScene, {
     });
 
     // 떠오르는 반응 (판매 · 실패 메시지)
+    // 한꺼번에 여러 개가 뜨면 먼저 뜬 것을 위로 밀어 겹치지 않게
+    const placed = [];
     for (let i = this.floatingReactions.length - 1; i >= 0; i--) {
       const fr = this.floatingReactions[i];
-      fr.y -= 0.45; fr.timer--;
-      g.font = '8px DungGeunMo';
-      const txt = fr.text.length > 30 ? fr.text.slice(0, 30) + '…' : fr.text, tw = Math.ceil(g.measureText(txt).width) + 10;
-      const bx = Math.round(toB(fr.x)) - tw / 2, by = Math.round(fr.y / k);
-      A.alpha(g, Math.min(1, fr.timer / 20), () => { this.sCard(g, bx, by, tw, 12, fr.color); g.fillStyle = '#5a3a22'; PXI.fillText(g, txt, bx + 5, by + 9); });
-      if (fr.timer <= 0) this.floatingReactions.splice(i, 1);
+      fr.y -= 0.35; fr.timer -= 0.75;
+      if (fr.timer <= 0) { this.floatingReactions.splice(i, 1); continue; }
+      fr.id = fr.id || (this._frId = (this._frId || 0) + 1);
+      const fit = placed.reduce((y, q) => Math.min(y, q), fr.y / k);
+      const box = this.streetTag('fr' + fr.id, fr.text, toB(fr.x), fit, fr.color, { keepIn: true, say: true, alpha: Math.min(1, fr.timer / 20) });
+      if (box) placed.push(fit - box.h - 2);
     }
+    this.sweepTags();
 
     // 앞 인도 가로등 (밤에 켜짐)
     for (let wx = 60; wx < this.worldWidth; wx += 520) {
