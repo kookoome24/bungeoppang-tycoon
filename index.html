@@ -32,7 +32,6 @@
 
     /* 100% 풀스크린 가변 가로폭 반응형 컨테이너 (검은 여백 제거 & 하단 잘림 방지) */
     #gameViewport.viewport-16-9 {
-      height: 608px !important;
       max-width: none !important;
       max-height: none !important;
       aspect-ratio: auto !important;
@@ -118,9 +117,13 @@
       const screenW = (turned ? window.innerHeight : window.innerWidth) - insL - insR;
       const screenH = turned ? window.innerWidth : window.innerHeight;
 
-      const baseH = 608;
-      const scale = screenH / baseH;
-      const dynamicW = Math.max(960, Math.ceil(screenW / scale));
+      // 긴 화면(휴대폰): 높이 608에 맞추고 옆으로 늘어남
+      // 네모난 화면(태블릿·접는 폰): 너비 1080에 맞추고 아래로 늘어남 → 어떤 비율이든 잘리지 않음
+      const scale = Math.min(screenH / 608, screenW / 1080);
+      const baseH = Math.ceil(screenH / scale);
+      const dynamicW = Math.ceil(screenW / scale);
+      vp.classList.toggle('vp-short', dynamicW < 1155);   // 옆이 좁은 화면 (16:9 휴대폰 · 태블릿)
+      vp.classList.toggle('vp-tall', baseH > 640);        // 위아래가 넉넉한 화면 (태블릿 · 접는 폰)
 
       vp.style.width = `${dynamicW}px`;
       vp.style.height = `${baseH}px`;

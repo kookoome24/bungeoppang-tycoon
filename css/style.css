@@ -1827,8 +1827,8 @@
 .mk-layout button { border: 0; margin: 0; border-radius: 0; font-family: inherit; color: #3b2416; cursor: pointer; text-shadow: none; touch-action: manipulation; }
 #martCanvas { position: absolute; top: 48px; left: 196px; width: calc(100% - 450px); height: calc(100% - 52px); object-fit: contain; }
 /* 폭이 좁은 화면: 매장을 크게, 조이스틱은 매장 아래로 */
-@media (max-aspect-ratio: 19/10) { #martCanvas { left: 84px; width: calc(100% - 338px); object-position: center top; } }
-@media (max-aspect-ratio: 17/10) { #martCanvas { left: 8px; width: calc(100% - 262px); } }
+.vp-short #martCanvas { left: 84px; width: calc(100% - 338px); object-position: center top; }
+.vp-tall #martCanvas { left: 8px; width: calc(100% - 262px); }
 .mk-layout .joystick-label { font-size: 21px; margin-top: 12px; text-shadow: 2px 0 #1a1030, -2px 0 #1a1030, 0 2px #1a1030, 0 -2px #1a1030; pointer-events: none; }
 .mk-cart { position: relative; }
 .mk-layout .mk-cart.has { background: #ffe08a; box-shadow: 0 0 0 4px #3b2416, inset 0 -4px 0 #d8a83a; }
@@ -1909,8 +1909,43 @@
 .night-receipt-wrap, .garage-2-1-layout { --tmin: 0px; }
 #camBtnLeft, #camBtnRight { min-width: 48px; }
 .shop-right-1-3 .c-tab-btn { white-space: nowrap; }
-@media (max-aspect-ratio: 37/20) {
-  #camBtnLeft, #camBtnRight { min-width: 32px; padding-left: 4px !important; padding-right: 4px !important; }
-  .cam-pan-bar { left: 45% !important; }
-  .shop-right-1-3 .shop-tool-btn small { display: none; }
-}
+.vp-short :is(#camBtnLeft, #camBtnRight) { min-width: 32px; padding-left: 4px !important; padding-right: 4px !important; }
+.vp-short .cam-pan-bar { left: 45% !important; }
+.vp-short .shop-right-1-3 .shop-tool-btn small { display: none; }
+/* 휴대폰 설정에서 글자를 크게 해 두어도 게임 글씨가 따로 커져서 칸을 넘치지 않게 */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* =========================================================
+   [화면 비율] vp-short: 옆이 좁은 화면(16:9 휴대폰·태블릿) / vp-tall: 위아래가 넉넉한 화면(태블릿·접는 폰)
+   ========================================================= */
+.global-top-bar .top-left-info { flex: 1 1 auto; min-width: 0; }
+.global-top-bar .top-left-info > * { flex: none; }
+.global-top-bar .top-left-info > .weather-badge { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.global-top-bar .top-right-info { flex: none; margin-left: 8px; }
+/* 소리 버튼은 그림만 */
+.vp-short .global-top-bar .top-util-btn { width: 40px; padding: 4px 0 4px 10px !important; overflow: hidden; justify-content: flex-start; gap: 20px !important; }
+/* 주문 쪽지: 두 가지를 시켜도 한 줄에 */
+#gameViewport:not(.vp-tall) .ocard-items { flex-wrap: nowrap !important; }
+#gameViewport:not(.vp-tall) .ocard-items:has(.oitem:nth-child(2)) .oico { width: 30px; height: 21px; }
+#gameViewport:not(.vp-tall) .ocard-items:has(.oitem:nth-child(2)) .oitem { gap: 0 !important; }
+.vp-short:not(.vp-tall) .ocard-items:has(.oitem:nth-child(2)) .oico { width: 24px !important; height: 17px !important; }
+/* 태블릿 장사 화면: 거리 그림이 위아래로 늘어나지 않게 비율을 지키고, 남는 위쪽은 하늘색으로 이어짐 */
+.vp-tall #shopStreetCanvas { flex: none; height: auto; aspect-ratio: 560 / 390; margin-top: auto; }
+.vp-tall .bottom-1x4-orders-bar { height: 128px !important; }
+.vp-tall .opening-screen .title-press { top: 57%; }
+.vp-tall .title-menu-flat { top: 57%; }
+.vp-tall .briefing-panel { top: 90px; }
+/* 짧은 휴대폰의 차고: 맨 아래 '트럭 색'까지 한 화면에 */
+.vp-short:not(.vp-tall) .g2 { gap: 10px; padding: 52px 10px 8px; }
+.vp-short:not(.vp-tall) .g2-left { width: 290px; }
+.vp-short:not(.vp-tall) .upg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vp-short:not(.vp-tall) .g2-body { gap: 7px; padding-bottom: 4px; }
+.vp-short:not(.vp-tall) .g2-next { padding: 5px 10px; }
+.vp-short:not(.vp-tall) .g2-next-txt { gap: 1px; }
+.vp-short:not(.vp-tall) .upg-grid { gap: 7px 9px; }
+.vp-short:not(.vp-tall) .upg-card { padding: 5px 8px !important; }
+.vp-short:not(.vp-tall) .upg-main { gap: 1px; }
+.vp-short:not(.vp-tall) .upg-desc { line-height: 1.2; }
+.vp-short:not(.vp-tall) .g2-colors { padding: 4px 10px; }
+.upg-desc { -webkit-line-clamp: 3; }   /* 설명 끝이 잘리지 않게 */
+.vp-short:not(.vp-tall) .upg-ico { width: 42px; height: 42px; }

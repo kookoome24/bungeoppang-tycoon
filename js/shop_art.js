@@ -193,6 +193,11 @@ Object.assign(ShopScene, {
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, CW, 390);
     ctx.drawImage(this._buf, 0, 0, BW * k, 390);
+    // 태블릿처럼 위가 남는 화면: 그림 맨 윗줄의 하늘색으로 위쪽을 채움
+    if (tick % 30 === 0 && cvs.offsetTop > 0) {
+      const d = this._buf.getContext('2d').getImageData(3, 0, 1, 1).data;
+      cvs.parentElement.style.background = `rgb(${d[0]},${d[1]},${d[2]})`;
+    }
   },
 
   // 거리 클릭: 난로 · 손님 터치, 그 외는 화면 끌기

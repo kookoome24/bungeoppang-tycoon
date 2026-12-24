@@ -144,17 +144,26 @@ const Opening = {
     const e = ease(Math.max(0, Math.min(1, drop)));
     const mainW = L.main.width * 2, mainH = L.main.height * 2;
     const mx = Math.round((W - mainW) / 2), my = Math.round(topY - (1 - e) * 90);
-    ctx.drawImage(L.main, mx, my, mainW, mainH);
+    // 네모난 화면(태블릿)에서 양끝이 잘리면 두 줄로: 오늘도 추억을 / 굽습니다
+    const box = document.getElementById('stageContainer');
+    const seenW = box ? box.clientWidth / Math.max(box.clientWidth / W, box.clientHeight / Art.H) : W;
+    let down = 0;
+    if (mainW + 14 > seenW) {
+      const cut = Math.round(L.main.width * 0.614), rest = L.main.width - cut;
+      ctx.drawImage(L.main, 0, 0, cut, L.main.height, Math.round(W / 2 - cut), my, cut * 2, mainH);
+      down = Math.round(mainH * 0.82);
+      ctx.drawImage(L.main, cut, 0, rest, L.main.height, Math.round(W / 2 - rest), my + down, rest * 2, mainH);
+    } else ctx.drawImage(L.main, mx, my, mainW, mainH);
     // 작은 부제목 (조금 늦게 따라 내려옴)
     const e2 = ease(Math.max(0, Math.min(1, drop * 1.15 - 0.15)));
     if (drop > 0.15) {
-      const sx = Math.round((W - L.sub.width) / 2), sy = Math.round(my + mainH + 1 - (1 - e2) * 30);
+      const sx = Math.round((W - L.sub.width) / 2), sy = Math.round(my + down + mainH + 1 - (1 - e2) * 30);
       ctx.globalAlpha = Math.min(1, Math.max(0, (drop - 0.15) * 2.5));
       ctx.drawImage(L.sub, sx, sy);
       ctx.globalAlpha = 1;
     }
     // 반짝임 (글자 둘레에서 가끔)
-    if (drop >= 1) {
+    if (drop >= 1 && !down) {
       const spots = [[mx + 6, my + 6], [mx + mainW - 10, my + 8], [mx + mainW * 0.45, my + 2], [mx + mainW * 0.7, my + mainH - 8]];
       spots.forEach(([x, y], i) => {
         const ph = Math.floor((tick + i * 37) / 10) % 16;
