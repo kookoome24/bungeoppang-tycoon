@@ -1,48 +1,53 @@
 /* =========================================================
    js/mobile.js — 휴대폰 대응
-   1) 세로로 들면 "가로로 돌려 주세요" 안내
-   2) 첫 터치 때 전체 화면 + 가로 고정 (안드로이드 크롬 등 지원 기기)
+   1) 터치할 때마다 전체 화면 + 가로 고정인지 확인하고, 풀려 있으면 다시 맞춤
+      (앱 설정이 전체 화면이어도 휴대폰에 따라 배터리 줄·홈 버튼이 남아 있어서 직접 요청함)
+   2) 가로 고정이 안 되는 기기에서는 게임판을 돌려서 보여 주고(index.html) 터치 위치도 함께 바꿈
    3) 길게 누르기 메뉴 · 두 번 탭 확대 · 당겨서 새로고침 막기
    4) 오프라인 캐시(sw.js) 등록 → 홈 화면에 추가하면 앱처럼 실행
    ========================================================= */
 (() => {
   const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-  const isStandalone = () => window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-  // ===== 1) 가로 화면 안내 =====
-  const overlay = document.createElement('div');
-  overlay.id = 'rotateOverlay';
-  overlay.innerHTML = `
-    <div class="rotate-card">
-      <div class="rotate-phone"><span></span></div>
-      <div class="rotate-title">휴대폰을 가로로 돌려 주세요</div>
-      <div class="rotate-sub">「오늘도 추억을 굽습니다」는 가로 화면 전용이에요 🐟</div>
-    </div>`;
-  document.addEventListener('DOMContentLoaded', () => document.body.appendChild(overlay));
-  const checkOrientation = () => {
-    const portrait = window.innerHeight > window.innerWidth;
-    overlay.classList.toggle('show', isTouch && portrait);
+  // ===== 2) 화면을 돌려서 보여 줄 때: 터치 위치와 물건 위치도 가로 기준으로 바꿔 줌 =====
+  // (조이스틱·재료 끌기·철판·지도가 저마다 계산하지 않아도 모두 맞음)
+  const isTurned = () => !!(typeof GameState !== 'undefined' && GameState.viewportTurned);
+  const px = Object.getOwnPropertyDescriptor(MouseEvent.prototype, 'clientX');
+  const py = Object.getOwnPropertyDescriptor(MouseEvent.prototype, 'clientY');
+  const rectOf = Element.prototype.getBoundingClientRect;
+  Object.defineProperty(MouseEvent.prototype, 'clientX', { ...px, get() { return isTurned() ? py.get.call(this) : px.get.call(this); } });
+  Object.defineProperty(MouseEvent.prototype, 'clientY', { ...py, get() { return isTurned() ? window.innerWidth - px.get.call(this) : py.get.call(this); } });
+  Element.prototype.getBoundingClientRect = function () {
+    const r = rectOf.call(this);
+    return isTurned() ? new DOMRect(r.top, window.innerWidth - r.right, r.height, r.width) : r;
   };
-  window.addEventListener('resize', checkOrientation);
-  window.addEventListener('orientationchange', () => setTimeout(checkOrientation, 200));
-  document.addEventListener('DOMContentLoaded', checkOrientation);
 
-  // ===== 2) 첫 터치 → 전체 화면 + 가로 고정 =====
-  let triedFullscreen = false;
-  const goFullscreen = () => {
-    if (triedFullscreen || !isTouch || isStandalone()) return;
-    triedFullscreen = true;
-    const el = document.documentElement;
-    const req = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (!req) return;
-    try {
-      const p = req.call(el, { navigationUI: 'hide' });
-      if (p && p.then) p.then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {});
-    } catch (e) { /* 지원하지 않는 기기(아이폰 사파리 등)는 그냥 넘어감 */ }
+  // ===== 1) 전체 화면 + 가로 고정 =====
+  const el = document.documentElement;
+  const request = el.requestFullscreen || el.webkitRequestFullscreen;
+  const isFull = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  const refit = () => { if (typeof fitGameToScreen === 'function') fitGameToScreen(); };
+
+  // 'landscape-primary': 휴대폰을 어느 쪽으로 돌려도 화면이 따라 돌지 않음
+  const lockLandscape = async () => {
+    const o = screen.orientation;
+    if (!o || !o.lock) return;
+    try { await o.lock('landscape-primary'); } catch (e) { try { await o.lock('landscape'); } catch (e2) { /* 지원하지 않는 기기 */ } }
   };
-  window.addEventListener('pointerdown', goFullscreen, { once: false, passive: true });
-  // 전체 화면 들어가고 나올 때 게임 크기 다시 맞추기
-  document.addEventListener('fullscreenchange', () => setTimeout(() => { if (typeof fitGameToScreen === 'function') fitGameToScreen(); }, 120));
+  let busy = false;
+  const goFullscreen = async (e) => {
+    if (busy || !isTouch || isFull() || document.getElementById('namePop')) return;
+    if (e.pointerType === 'mouse') return;
+    busy = true;
+    try { if (request) await request.call(el, { navigationUI: 'hide' }); } catch (err) { /* 지원하지 않는 기기(아이폰 등)는 그냥 진행 */ }
+    await lockLandscape();
+    busy = false;
+    setTimeout(refit, 120);
+  };
+  // 손가락 터치는 '누를 때'가 아니라 '뗄 때'만 전체 화면 요청이 허락됨
+  window.addEventListener('pointerup', goFullscreen, { capture: true, passive: true });
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((n) => document.addEventListener(n, () => setTimeout(refit, 120)));
+  lockLandscape();   // 이미 전체 화면으로 열린 앱이면 터치 전에도 가로로 고정됨
 
   // ===== 3) 모바일 오작동 막기 =====
   document.addEventListener('contextmenu', (e) => { if (!e.target.closest('input, textarea')) e.preventDefault(); });

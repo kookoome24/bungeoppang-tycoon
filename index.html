@@ -103,12 +103,18 @@
   <script src="js/memory_scenes.js"></script>
   <script src="js/story.js"></script>
   <script>
+    // 게임은 언제나 가로 화면. 휴대폰이 세로면 게임판을 90도 돌려서 가로로 보여 줌.
     function fitGameToScreen() {
       const vp = document.getElementById('gameViewport');
       if (!vp) return;
+      // 이름을 쓰는 동안(키보드가 올라온 동안)에는 게임판을 줄이지 않음
+      if (document.getElementById('namePop')) return;
 
-      const screenW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-      const screenH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      const turned = window.innerHeight > window.innerWidth && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
+      const css = getComputedStyle(document.documentElement), inset = (n) => (turned ? 0 : parseFloat(css.getPropertyValue(n)) || 0);
+      const insL = inset('--safe-l'), insR = inset('--safe-r');     // 카메라 구멍·홈 버튼 자리는 비워 둠
+      const screenW = (turned ? window.innerHeight : window.innerWidth) - insL - insR;
+      const screenH = turned ? window.innerWidth : window.innerHeight;
 
       const baseH = 608;
       const scale = screenH / baseH;
@@ -116,24 +122,27 @@
 
       vp.style.width = `${dynamicW}px`;
       vp.style.height = `${baseH}px`;
-      vp.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      vp.style.transform = `translate(-50%, -50%) translateX(${(insL - insR) / 2}px) ${turned ? 'rotate(90deg) ' : ''}scale(${scale})`;
 
       GameState.viewportWidth = dynamicW;
       GameState.viewportHeight = baseH;
       GameState.viewportScale = scale;
+      GameState.viewportTurned = turned;
       // 휴대폰처럼 화면이 작아 게임판이 많이 줄어들면, 작은 글자만 그만큼 키워서 읽기 쉽게 함
       // (예: 배율 0.65 → 글자 1.35배 / PC처럼 배율이 1 이상이면 그대로)
       const fs = Math.min(1.35, Math.max(1, 0.88 / scale));
-      document.documentElement.style.setProperty('--fs', fs.toFixed(3));
+      const root = document.documentElement.style;
+      root.setProperty('--fs', fs.toFixed(3));
       // 내용이 꽉 찬 화면(밤 정산 영수증 등)은 조금만 키움
-      document.documentElement.style.setProperty('--fs-tight', Math.min(fs, 1.12).toFixed(3));
+      root.setProperty('--fs-tight', Math.min(fs, 1.12).toFixed(3));
+      // 도트 글꼴(16칸)이 뭉개지지 않는 글자 크기: 글자의 점 하나가 화면 점 몇 개에 딱 맞음
+      const dot = 16 / (scale * (window.devicePixelRatio || 1));
+      const t2 = [1, 2, 3, 4].map((k) => dot * k).find((v) => v >= 17 && v <= 20.5) || 18;
+      root.setProperty('--t2', `${t2.toFixed(3)}px`);
     }
 
     window.addEventListener('resize', fitGameToScreen);
     window.addEventListener('orientationchange', () => setTimeout(fitGameToScreen, 150));
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', fitGameToScreen);
-    }
 
     window.addEventListener('DOMContentLoaded', () => {
       fitGameToScreen();

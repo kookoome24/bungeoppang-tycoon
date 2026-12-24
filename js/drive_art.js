@@ -195,7 +195,7 @@ Object.assign(DriveScene, {
     // 화면이 넓으면 도로를 옆으로 더 보여줌 (위아래를 자르지 않음)
     const aspect = (cvs.clientWidth || 960) / (cvs.clientHeight || 540);
     const BW = Math.max(400, Math.min(720, Math.round(270 * aspect)));
-    if (!this._buf || this._buf.width !== BW) this._buf = A.layer(BW, 270);
+    if (!this._buf || this._buf.logicalW !== BW) this._buf = A.layer2(BW, 270);
     if (cvs.width !== BW * 2) { cvs.width = BW * 2; cvs.height = 540; }
     const g = this._buf.getContext('2d');
     this._tick = (this._tick || 0) + 1; const tick = this._tick;

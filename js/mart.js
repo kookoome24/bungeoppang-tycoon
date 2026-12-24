@@ -147,8 +147,8 @@ const MartScene = {
     const firstDay = GameState.date.dayCount <= 1;
     stage.innerHTML = `
       <div class="mk-layout" id="martLayout">
-        <!-- 그림은 480×270칸, 글자가 또렷하도록 3배로 그림 -->
-        <canvas id="martCanvas" width="1440" height="810"></canvas>
+        <!-- 그림은 480×270칸, 글자가 또렷하도록 4배로 그림 -->
+        <canvas id="martCanvas" width="1920" height="1080"></canvas>
 
         <!-- 왼손: 이동 조이스틱 -->
         <div class="joystick-zone" id="joystickZone">
@@ -160,7 +160,7 @@ const MartScene = {
 
         <!-- 오른손: 장바구니 · 메뉴판 · 나가기 / 앞에 있는 물건 / 담기 -->
         <div class="mk-side">
-          <button class="mk-btn mk-cart" onclick="MartScene.openBag('cart')">🛒 <span id="cartCount"></span><small id="cartTotal"></small></button>
+          <button class="mk-btn mk-cart" id="btnCart" onclick="MartScene.openBag('cart')">🛒 <span id="cartCount"></span><small id="cartTotal"></small><i class="mk-new">NEW</i></button>
           <button class="mk-btn" onclick="InfoBoard.open('menu')">📖 메뉴판</button>
           <button class="mk-btn good" onclick="MartScene.leaveMart()">🚪 다 샀어요</button>
           <div class="mk-pick" id="martPick"></div>
@@ -198,10 +198,12 @@ const MartScene = {
 
   // ===== 장바구니 · 되팔기 창 (조리실 메뉴판과 같은 모양, 스크롤 없음) =====
   bagTab: 'cart',
+  cartNew: false,
   sellPick: null,
 
   openBag(tab, silent) {
     this.bagTab = tab;
+    if (tab === 'cart') this.cartNew = false;   // 장바구니를 열어 보면 NEW 표시를 뗌
     if (!silent) SoundManager.playSFX('click');
     document.getElementById('martToast').classList.remove('show');
     if (!document.getElementById('martBag')) {
@@ -224,6 +226,9 @@ const MartScene = {
     const cnt = document.getElementById('cartCount'), tot = document.getElementById('cartTotal');
     if (cnt) cnt.textContent = `${this.cart.length}/${GameState.getMaxCapacity('cart')}`;
     if (tot) tot.textContent = this.won(this.cartSum());
+    const btn = document.getElementById('btnCart');
+    if (!this.cart.length) this.cartNew = false;
+    if (btn) { btn.classList.toggle('has', this.cart.length > 0); btn.classList.toggle('new', this.cartNew); }
     const el = document.getElementById('martBag');
     if (!el) return;
     const scanning = this.autoScan.isRunning && this.cart.length > 0;
@@ -366,7 +371,9 @@ const MartScene = {
 
     const base = document.getElementById('joystickBase');
     const knob = document.getElementById('joystickKnob');
+    const zone = document.getElementById('joystickZone');   // 동그라미 둘레까지 넉넉하게 눌림
     if (!base || !knob) return;
+    let finger = null;
 
     const maxRadius = 44;
 
@@ -390,27 +397,32 @@ const MartScene = {
       this.joyVec.dy = dy / maxRadius;
     };
 
-    const resetStick = () => {
+    const resetStick = (e) => {
+      if (e && e.pointerId !== finger) return;
+      finger = null;
       this.joyVec.active = false;
       this.joyVec.dx = 0;
       this.joyVec.dy = 0;
       knob.style.transform = `translate(0px, 0px)`;
     };
 
-    base.onpointerdown = (e) => {
+    zone.onpointerdown = (e) => {
       e.preventDefault();
-      base.setPointerCapture(e.pointerId);
+      if (finger !== null) return;
+      finger = e.pointerId;
+      try { zone.setPointerCapture(e.pointerId); } catch (_) {}
       this.joyVec.active = true;
       updateStick(e.clientX, e.clientY);
     };
 
-    base.onpointermove = (e) => {
-      if (!this.joyVec.active) return;
+    zone.onpointermove = (e) => {
+      if (!this.joyVec.active || e.pointerId !== finger) return;
       updateStick(e.clientX, e.clientY);
     };
 
-    base.onpointerup = resetStick;
-    base.onpointercancel = resetStick;
+    zone.onpointerup = resetStick;
+    zone.onpointercancel = resetStick;
+    zone.onlostpointercapture = resetStick;
   },
 
   isCollidingWithObstacles(nx, ny, radius = 5, ignoreNpcId = null) {
@@ -606,7 +618,7 @@ const MartScene = {
     for (let x = 4; x < 480; x += 8) A.R(g, x, 256, 4, 1, '#4a4078');
     A.R(g, 188, 254, 104, 16, '#2a2450');
     A.alpha(g, 0.55, () => { A.R(g, 192, 255, 46, 15, '#bfe0ff'); A.R(g, 242, 255, 46, 15, '#bfe0ff'); });
-    A.R(g, 238, 254, 4, 16, '#2a2450'); A.R(g, 196, 257, 2, 10, '#ffffff'); A.R(g, 246, 257, 2, 10, '#ffffff');
+    A.R(g, 238, 254, 4, 16, '#2a2450'); A.R(g, 196, 257, 2, 10, '#ffffff'); A.R(g, 284, 257, 2, 10, '#ffffff');
     A.alpha(g, 0.18, () => A.R(g, 180, 240, 120, 14, '#fff0d0'));
     return c;
   },
@@ -693,8 +705,8 @@ const MartScene = {
       ctx.fillStyle = sh.isSale ? '#c8302a' : '#3b2416'; ctx.fillText(this.won(sh.price), x + 28, y + 12);
       for (let i = 0; i < sh.stock; i++) A.R(ctx, x + 28 + i * 7, y + 15, 5, 2, '#3f9a56');
       if (sh.isSale) { // 특가 스티커 (반짝)
-        A.R(ctx, x + w - 22, y - 10, 24, 11, O); A.R(ctx, x + w - 21, y - 9, 22, 9, Math.floor(t / 20) % 2 ? '#ff4a5a' : '#e0304a');
-        ctx.font = '10px DungGeunMo'; ctx.fillStyle = '#ffffff'; ctx.fillText('특가', x + w - 20, y - 1);
+        A.R(ctx, x + w - 25, y - 11, 28, 13, O); A.R(ctx, x + w - 24, y - 10, 26, 11, Math.floor(t / 20) % 2 ? '#ff4a5a' : '#e0304a');
+        ctx.fillStyle = '#ffffff'; ctx.fillText('특가', x + w - 23, y - 1);
       }
     });
 
@@ -742,8 +754,22 @@ const MartScene = {
     this.drawChibi(ctx, px, py, { seller: true }, moved ? (Math.floor(t / 8) % 2) + 1 : 0);
 
     // 출구 안내
-    ctx.font = '12px DungGeunMo'; ctx.fillStyle = '#fff3cf';
-    ctx.fillText('▼ 출구 ▼', 240 - ctx.measureText('▼ 출구 ▼').width / 2, 266);
+    this.drawExitSign(ctx, t);
+  },
+
+  // 출구 글씨: 문 위로 올려서 크게 + 진한 테두리 + 그림자, 양옆 화살표는 아래로 까딱까딱
+  drawExitSign(ctx, t) {
+    const A = Art, bob = Math.floor(t / 24) % 2, y = 259;
+    [206, 263].forEach((x) => {
+      const tri = (dx, dy, grow, col) => { for (let i = 0; i < 6 + grow; i++) A.R(ctx, x + dx + i - grow, y - 9 + bob + dy + i - grow, 12 - i * 2 + grow * 2, 1, col); };
+      tri(1, 2, 1, 'rgba(20,10,36,.45)'); tri(0, 0, 1, this.INK); tri(0, 0, 0, '#ffd35a');
+    });
+    ctx.save();
+    ctx.font = '16px DungGeunMo'; ctx.lineJoin = 'round';
+    ctx.fillStyle = 'rgba(20,10,36,.45)'; ctx.fillText('출구', 226, y + 3);
+    ctx.lineWidth = 4; ctx.strokeStyle = this.INK; ctx.strokeText('출구', 224, y);
+    ctx.fillStyle = '#ffffff'; ctx.fillText('출구', 224, y);
+    ctx.restore();
   },
 
   putNearbyIntoCart() {
@@ -772,6 +798,9 @@ const MartScene = {
     SoundManager.playSFX('click');
     s.stock--;
     this.cart.push({ ...s });
+    this.cartNew = true;
+    const btn = document.getElementById('btnCart');
+    if (btn) { btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump'); }   // 담을 때마다 통통 튀기
     this.showMartToast(`${this.itemName(s)} 담았어요 · 남은 돈 ${this.won(GameState.money - cartTotal - s.price)}`);
     this.updateQuickGrabButton();
     this.refreshBag();
@@ -888,4 +917,4 @@ const MartScene = {
       doExit();
     }
   }
-};
+};

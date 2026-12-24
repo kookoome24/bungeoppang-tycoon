@@ -318,9 +318,8 @@ const NameBook = {
         <div class="nb-rings"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="nb-page nb-right">
           <div class="nb-head">첫 장</div>
-          <label class="nb-label" for="nbInput">이 수첩의 새 주인:</label>
-          <div class="nb-line"><input id="nbInput" maxlength="${this.MAX}" autocomplete="off" spellcheck="false" placeholder="이름을 적어 주세요" /></div>
-          <div class="nb-count"><span id="nbCount">0</span>/${this.MAX}자</div>
+          <div class="nb-label">이 수첩의 새 주인:</div>
+          <button class="nb-line" id="nbName" type="button"><span class="empty">여기를 눌러 적어요</span></button>
           <div class="nb-warn" id="nbWarn"></div>
           <div class="nb-actions">
             <button class="tm-item nb-cancel" type="button"><span class="tm-label">돌아가기</span></button>
@@ -332,21 +331,60 @@ const NameBook = {
     const fishCv = wrap.querySelector('.nb-fish');
     if (Opening.logo && Opening.logo.fish) fishCv.getContext('2d').drawImage(Opening.logo.fish, 0, 0);
     else { const f = Opening.buildFish(); fishCv.getContext('2d').drawImage(f, 0, 0); }
-    const input = wrap.querySelector('#nbInput'), warn = wrap.querySelector('#nbWarn'), cnt = wrap.querySelector('#nbCount');
-    const clean = (s) => s.replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, this.MAX);
-    input.addEventListener('input', () => { cnt.textContent = [...input.value].length; warn.textContent = ''; });
+    const line = wrap.querySelector('#nbName'), warn = wrap.querySelector('#nbWarn');
+    let name = '';
+    const write = () => this.openPop(name, (v) => {
+      name = v; warn.textContent = '';
+      line.innerHTML = name ? `<span>${name}</span>` : '<span class="empty">여기를 눌러 적어요</span>';
+    });
+    line.addEventListener('click', write);
     const ok = () => {
-      const name = clean(input.value);
-      if (!name) { warn.textContent = '이름을 한 글자 이상 적어 주세요'; input.focus(); SoundManager.playSFX && SoundManager.playSFX('click'); return; }
-      input.blur();
+      if (!name) { SoundManager.playSFX('click'); write(); return; }
       wrap.classList.add('nb-done');
       wrap.querySelector('.nb-right').insertAdjacentHTML('beforeend', `<div class="nb-stamp">${name}</div>`);
       SoundManager.playSFX('coin');
       setTimeout(() => { wrap.remove(); onDone(name); }, 900);
     };
     wrap.querySelector('.nb-ok').addEventListener('click', ok);
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok(); });
-    wrap.querySelector('.nb-cancel').addEventListener('click', () => { input.blur(); wrap.remove(); });
-    setTimeout(() => input.focus(), 350);
+    wrap.querySelector('.nb-cancel').addEventListener('click', () => wrap.remove());
+  },
+
+  clean(s) { return s.replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, this.MAX); },
+
+  // 이름 쓰는 창: 게임판 밖(화면 맨 위)에 떠서 키보드에 가리지 않고 글자도 크게 보임
+  openPop(value, onDone) {
+    const old = document.getElementById('namePop'); if (old) old.remove();
+    const pop = document.createElement('div');
+    pop.id = 'namePop';
+    pop.innerHTML = `
+      <form class="np-card">
+        <label class="np-title" for="npInput">이름을 적어 주세요 <span id="npCount"></span></label>
+        <div class="np-row">
+          <input id="npInput" maxlength="${this.MAX}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" />
+          <button class="np-ok" type="submit">확인</button>
+          <button class="np-no" type="button">취소</button>
+        </div>
+      </form>`;
+    document.body.appendChild(pop);
+    const card = pop.querySelector('.np-card'), input = pop.querySelector('input'), cnt = pop.querySelector('#npCount'), vv = window.visualViewport;
+    const count = () => { cnt.textContent = `${input.value.length}/${this.MAX}`; };
+    // 키보드 위에 남은 자리의 가운데. (키보드 높이를 안 알려 주는 휴대폰도 있어 위쪽 42% 안에 둠)
+    const touch = navigator.maxTouchPoints > 0;
+    const place = () => {
+      const seen = vv ? vv.height : innerHeight, room = touch ? Math.min(seen, innerHeight * 0.42) : seen;
+      card.style.top = `${(vv ? vv.offsetTop : 0) + Math.max(6, (room - card.offsetHeight) / 2)}px`;
+    };
+    const close = () => {
+      if (vv) { vv.removeEventListener('resize', place); vv.removeEventListener('scroll', place); }
+      input.blur(); pop.remove();
+      // 키보드가 내려간 뒤 화면 크기 다시 맞추기
+      [0, 300, 700].forEach((ms) => setTimeout(() => { window.scrollTo(0, 0); if (typeof fitGameToScreen === 'function') fitGameToScreen(); }, ms));
+    };
+    input.value = value; count(); place();
+    if (vv) { vv.addEventListener('resize', place); vv.addEventListener('scroll', place); }
+    input.addEventListener('input', count);
+    card.addEventListener('submit', (e) => { e.preventDefault(); const v = this.clean(input.value); if (!v) { input.focus(); return; } SoundManager.playSFX('click'); close(); onDone(v); });
+    pop.querySelector('.np-no').addEventListener('click', () => { SoundManager.playSFX('click'); close(); });
+    input.focus();
   }
 };

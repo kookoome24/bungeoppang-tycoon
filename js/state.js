@@ -792,7 +792,7 @@ const ModalManager = {
         style="position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); margin:0;">
         <div style="font-size:34px; margin-bottom:6px;">🌅</div>
         <h3 style="font-size:21px; color:var(--tx-gold); margin-bottom:8px;">${nextDayTitle}</h3>
-        <p style="font-size:calc(13px * var(--fs, 1)); color:var(--tx-sub); line-height:1.6; margin-bottom:16px;">
+        <p style="font-size:max(calc(13px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-sub); line-height:1.6; margin-bottom:16px;">
           ${nextDayBody.replace(/\n/g, '<br/>')}
         </p>
         <button class="pixel-btn primary" id="btnWakeUpConfirm" style="width:100%; font-size:calc(16px * var(--fs, 1)); padding:13px;">

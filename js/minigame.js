@@ -236,13 +236,13 @@ const MiniGames = (() => {
     ShopScene._catRect = null;
     if (cat.state === 'none') return;
     const c = CATS[cat.key], k = ShopScene._k || (390 / 270);
-    const camX = Math.max(0, Math.min(ShopScene.worldWidth - cvs.width, ShopScene.camX));
+    const camX = Math.max(0, Math.min(ShopScene.worldWidth - (ShopScene._cw || 700), ShopScene.camX));
     const feet = Math.round(Art.LINES.NS_FEET * k), cx = Math.round(((cat.x - camX) / k) * k);
     // 게임 도트 크기로 옮긴 고양이 (한 칸 = 거리 그림 한 칸)
     const im = CatPixel.get(cat.key, c.sleep ? 12 : 17);
     if (!im) return;
     const w = Math.round(im.width * k), H = Math.round(im.height * k);
-    if (cx < -w || cx > cvs.width + w) return;
+    if (cx < -w || cx > (ShopScene._cw || 700) + w) return;
     const x = cx - (w >> 1), y = feet - H + Math.round((1 - cat.fade) * -6 * k);
     ctx.save();
     ctx.imageSmoothingEnabled = false;
@@ -390,7 +390,7 @@ const MiniGames = (() => {
       const R = this._catRect;
       if (R) {
         const r = cvs.getBoundingClientRect(), k = this._k || (390 / 270);
-        const bx = ((e.clientX - r.left) / r.width) * cvs.width / k, by = ((e.clientY - r.top) / r.height) * cvs.height / k;
+        const bx = ((e.clientX - r.left) / r.width) * (this._cw || 700) / k, by = ((e.clientY - r.top) / r.height) * 390 / k;
         if (bx >= R.x && bx <= R.x + R.w && by >= R.y && by <= R.y + R.h) { MiniGames.openPet(); return; }
       }
       return orig && orig.call(cvs, e);

@@ -2,7 +2,7 @@
    [8단계 본 영업 - 호떡 전용 도구바(반죽·꿀설탕·🔘호떡누르개) 완벽 적용판] js/shop.js
    - 전체 선택(Ctrl+A) 후 덮어쓰기(Ctrl+V) 하시면 됩니다.
    - 탭 1 (메인 철판): [🐟붕어빵(팥·슈·피자 + 🥢꼬챙이)] 또는 [🐙타코야끼(문어·새우 + 🥢꼬챙이)]
-   - 탭 2 (계절 서브 1): 동절기 [🍢어묵(8칸)] / 하절기 [🍧과일빙수(메론·딸기·초코)]
+   - 탭 2 (계절 서브 1): 동절기 [🍢어묵] / 하절기 [🍧과일빙수(메론·딸기·초코)]
    - 탭 3 (계절 서브 2): 동절기 [🥞호떡(🫖반죽 · 🥞꿀설탕 · 🔘호떡누르개)] / 하절기 [🍦소프트콘]
    ========================================================= */
 
@@ -59,7 +59,7 @@
       z-index: 2;
     }
     .bungeo-back-scales {
-      font-size: calc(10px * var(--fs, 1)); font-weight: bold; color: rgba(60, 25, 5, 0.75);
+      font-size: max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); font-weight: bold; color: rgba(60, 25, 5, 0.75);
       user-select: none; pointer-events: none;
     }
   `;
@@ -223,10 +223,10 @@ const ShopScene = {
     const isTako = GameState.prepared.mainPanType === 'takoyaki';
     const fuelBtnText = isWarm ? '🧊 얼음넣기' : '🪵 장작넣기';
 
-    const tab1Label = isTako ? '🐙 타코야끼(8구)' : '🐟 붕어빵(8구)';
-    const tab2Label = isWarm ? '🍧 과일빙수(8칸)' : '🍢 어묵(8칸)';
+    const tab1Label = isTako ? '🐙 타코야끼' : '🐟 붕어빵';
+    const tab2Label = isWarm ? '🍧 과일빙수' : '🍢 어묵';
     const tab3Unlocked = GameState.isRecipeUnlocked(isWarm ? 'icecream' : 'hotteok');
-    const tab3Label = (isWarm ? '🍦 소프트콘(8칸)' : '🥞 호떡(8구)') + (tab3Unlocked ? '' : ' 🔒');
+    const tab3Label = (isWarm ? '🍦 소프트콘' : '🥞 호떡') + (tab3Unlocked ? '' : ' 🔒');
 
     stage.innerHTML = `
       <div class="shop-2-1-layout">
@@ -237,12 +237,12 @@ const ShopScene = {
             <!-- 우측 상단 플로팅 버튼: [장작/얼음] & [마감] -->
             <div style="position:absolute; top:10px; right:12px; z-index:20; display:flex; gap:6px;">
               <button class="cam-pan-btn" id="btnQuickFuel"
-                style="padding:3px 10px; font-size:calc(12px * var(--fs, 1));"
+                style="padding:3px 10px; font-size:max(calc(12px * var(--fs, 1)), var(--tmin, 0px));"
                 onclick="ShopScene.addClimateFuel()">
                 ${fuelBtnText}
               </button>
               <button class="cam-pan-btn danger"
-                style="padding:3px 10px; font-size:calc(12px * var(--fs, 1));"
+                style="padding:3px 10px; font-size:max(calc(12px * var(--fs, 1)), var(--tmin, 0px));"
                 onclick="ShopScene.confirmEarlyClose()">
                 🌙 마감
               </button>
@@ -250,9 +250,9 @@ const ShopScene = {
 
             <!-- 중앙 상단 플로팅 버튼: [왼쪽 라인 / 내 푸드트럭 중앙 / 오른쪽 라인] -->
             <div class="cam-pan-bar ui-card" style="position:absolute; top:6px; left:50%; transform:translateX(-50%); z-index:20; display:flex; gap:5px; padding:3px 6px; white-space:nowrap;">
-              <button class="cam-pan-btn" id="camBtnLeft" onclick="ShopScene.panCameraTo(40, 'left')">◀ 왼쪽</button>
+              <button class="cam-pan-btn" id="camBtnLeft" onclick="ShopScene.panCameraTo(40, 'left')">◀</button>
               <button class="cam-pan-btn active" id="camBtnCenter" onclick="ShopScene.panCameraTo(430, 'center')">📍 내 트럭</button>
-              <button class="cam-pan-btn" id="camBtnRight" onclick="ShopScene.panCameraTo(860, 'right')">오른쪽 ▶</button>
+              <button class="cam-pan-btn" id="camBtnRight" onclick="ShopScene.panCameraTo(860, 'right')">▶</button>
             </div>
           </div>
 
@@ -445,7 +445,7 @@ const ShopScene = {
         modal.innerHTML = `
           <div class="soldout-card">
             <h2 style="font-size:24px; color:var(--tx-gold); margin-bottom:8px;">🎉 오늘 판매 가능한 재료 모두 소진 (영업 완료)!</h2>
-            <p style="font-size:calc(13px * var(--fs, 1)); color:var(--tx-sub); line-height:1.6; margin-bottom:14px;">
+            <p style="font-size:max(calc(13px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-sub); line-height:1.6; margin-bottom:14px;">
               오늘 준비한 재료가 남김없이 소진되어 폐기 손실 없이 깔끔하게 마감합니다!<br/>
               완판 보너스로 동네 입소문 점수가 <strong style="color:var(--tx-good);">+3pt</strong> 추가 상승합니다!
             </p>
@@ -542,7 +542,7 @@ const ShopScene = {
 
       body.innerHTML = `
         ${toolsBarHTML}
-        <div style="display:flex; justify-content:space-between; font-size:calc(10px * var(--fs, 1)); color:var(--tx-sub); margin: 1px 0;">
+        <div style="display:flex; justify-content:space-between; font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-sub); margin: 1px 0;">
           <span>💡 앞·뒤 <strong>모두 황금빛(초록)</strong> 성공 시 <strong>✨2개!</strong></span>
           <span id="burnWarningBanner" style="color:var(--tx-bad); font-weight:bold;"></span>
         </div>
@@ -561,26 +561,26 @@ const ShopScene = {
       if (!isWarm) {
         body.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
-            <span style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-gold);">🍢 남은 어묵: <strong style="color:var(--tx-good);" id="sub1RemainCount">${p.odengSkewers}꼬치</strong></span>
+            <span style="font-size:max(calc(11px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-gold);">🍢 남은 어묵: <strong style="color:var(--tx-good);" id="sub1RemainCount">${p.odengSkewers}꼬치</strong></span>
             <div style="display:flex; gap:4px;">
-              <button class="pixel-btn primary" style="font-size:calc(10px * var(--fs, 1)); padding:3px 7px;" onclick="ShopScene.fillAllSub1Slots()">+ 모두 담그기</button>
-              <button class="pixel-btn green" style="font-size:calc(10px * var(--fs, 1)); padding:3px 7px;" onclick="ShopScene.takeOutAllReadySub1()">♨️ 모두 건지기</button>
+              <button class="pixel-btn primary" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:3px 7px;" onclick="ShopScene.fillAllSub1Slots()">+ 모두 담그기</button>
+              <button class="pixel-btn green" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:3px 7px;" onclick="ShopScene.takeOutAllReadySub1()">♨️ 모두 건지기</button>
             </div>
           </div>
           <div class="grid-2x4">${slotsHTML}</div>
         `;
       } else {
         body.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:calc(10px * var(--fs, 1)); margin-bottom:3px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); margin-bottom:3px;">
             <span style="color:var(--tx-cool);">🍧빙수얼음: <strong style="color:#fff;">${p.shavedIceBowls}그릇</strong></span>
-            <button class="pixel-btn primary" style="font-size:calc(9px * var(--fs, 1)); padding:2px 6px;" onclick="ShopScene.fillAllSub1Slots()">+ 모두 얼음갈기</button>
+            <button class="pixel-btn primary" style="font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px)); padding:2px 6px;" onclick="ShopScene.fillAllSub1Slots()">+ 모두 얼음갈기</button>
           </div>
           <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:3px; margin-bottom:3px;">
-            <button class="pixel-btn ${this.bingsuSyrupTool === 'melon' ? 'green' : ''}" style="font-size:calc(10px * var(--fs, 1)); padding:3px 2px;"
+            <button class="pixel-btn ${this.bingsuSyrupTool === 'melon' ? 'green' : ''}" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:3px 2px;"
               onclick="ShopScene.selectBingsuSyrupTool('melon')">🍈메론(${p.melonTub})</button>
-            <button class="pixel-btn ${this.bingsuSyrupTool === 'straw' ? 'primary' : ''}" style="font-size:calc(10px * var(--fs, 1)); padding:3px 2px;"
+            <button class="pixel-btn ${this.bingsuSyrupTool === 'straw' ? 'primary' : ''}" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:3px 2px;"
               onclick="ShopScene.selectBingsuSyrupTool('straw')">🍓딸기(${p.strawTub})</button>
-            <button class="pixel-btn ${this.bingsuSyrupTool === 'choco' ? 'primary' : ''}" style="font-size:calc(10px * var(--fs, 1)); padding:3px 2px;"
+            <button class="pixel-btn ${this.bingsuSyrupTool === 'choco' ? 'primary' : ''}" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:3px 2px;"
               onclick="ShopScene.selectBingsuSyrupTool('choco')">🍫초코(${p.chocoTub})</button>
           </div>
           <div class="grid-2x4">${slotsHTML}</div>
@@ -623,7 +623,7 @@ const ShopScene = {
               <small style="color:var(--tx-cool);">꾹 눌러 뒤집기 / 완성 꺼내기</small>
             </button>
           </div>
-          <div style="display:flex; justify-content:space-between; font-size:calc(10px * var(--fs, 1)); color:var(--tx-sub); margin: 1px 0;">
+          <div style="display:flex; justify-content:space-between; font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-sub); margin: 1px 0;">
             <span>💡 앞·뒤 <strong>모두 황금빛(초록)</strong> 성공 시 <strong>✨2개!</strong></span>
             <span id="hotteokBurnWarning" style="color:var(--tx-bad); font-weight:bold;"></span>
           </div>
@@ -641,10 +641,10 @@ const ShopScene = {
 
         body.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
-            <span style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-cool);">🍦 남은 소프트원액: <strong style="color:var(--tx-good);" id="sub2RemainCount">${p.icecreamMixCups}콘</strong></span>
+            <span style="font-size:max(calc(11px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-cool);">🍦 남은 소프트원액: <strong style="color:var(--tx-good);" id="sub2RemainCount">${p.icecreamMixCups}콘</strong></span>
             <div style="display:flex; gap:4px;">
-              <button class="pixel-btn primary" style="font-size:calc(10px * var(--fs, 1)); padding:3px 7px;" onclick="ShopScene.fillAllSub2Slots()">+ 모두 채우기</button>
-              <button class="pixel-btn green" style="font-size:calc(10px * var(--fs, 1)); padding:3px 7px;" onclick="ShopScene.takeOutAllReadySub2()">🍦 모두 꺼내기</button>
+              <button class="pixel-btn primary" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:3px 7px;" onclick="ShopScene.fillAllSub2Slots()">+ 모두 채우기</button>
+              <button class="pixel-btn green" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:3px 7px;" onclick="ShopScene.takeOutAllReadySub2()">🍦 모두 꺼내기</button>
             </div>
           </div>
           <div class="grid-2x4">${slotsHTML}</div>
@@ -764,7 +764,7 @@ const ShopScene = {
     this.sub1Slots.forEach((s) => { if (s.state === 'ready') readyCount++; });
     const tabAlert = document.getElementById('sub1TabAlert');
     if (tabAlert) {
-      tabAlert.innerHTML = readyCount > 0 ? `<span style="background:#2b9348; color:#fff; padding:1px 4px; font-size:calc(9px * var(--fs, 1));">${readyCount}</span>` : '';
+      tabAlert.innerHTML = readyCount > 0 ? `<span style="background:#2b9348; color:#fff; padding:1px 4px; font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px));">${readyCount}</span>` : '';
     }
     if (this.workTab !== 'sub1') return;
 
@@ -779,19 +779,19 @@ const ShopScene = {
         if (s.state === 'empty') {
           slotEl.className = 'odeng-pot-slot empty';
           tagEl.innerHTML = `<span style="color:var(--tx-cool);">👆담그기</span>`;
-          visEl.innerHTML = `<span style="color:var(--tx-off); font-size:calc(10px * var(--fs, 1));">♨️ 빈 육수칸</span>`;
+          visEl.innerHTML = `<span style="color:var(--tx-off); font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px));">♨️ 빈 육수칸</span>`;
           barEl.style.width = '0%';
         } else if (s.state === 'boiling') {
           const pct = Math.min(100, Math.round(s.progress));
           slotEl.className = 'odeng-pot-slot boiling';
           tagEl.innerHTML = `<span style="color:var(--tx-gold);">${pct}%</span>`;
-          visEl.innerHTML = `<div style="display:flex; align-items:center; gap:4px;"><span style="font-size:calc(16px * var(--fs, 1));">🍢</span><span style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-gold);">보글보글</span></div>`;
+          visEl.innerHTML = `<div style="display:flex; align-items:center; gap:4px;"><span style="font-size:calc(16px * var(--fs, 1));">🍢</span><span style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-gold);">보글보글</span></div>`;
           barEl.style.width = `${pct}%`;
           barEl.style.background = '#3a86ff';
         } else if (s.state === 'ready') {
           slotEl.className = 'odeng-pot-slot ready';
           tagEl.innerHTML = `<span style="color:var(--tx-good); font-weight:bold;">✨완성!</span>`;
-          visEl.innerHTML = `<div style="display:flex; align-items:center; gap:4px;"><span style="font-size:calc(16px * var(--fs, 1));">🍢</span><span style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-good);">👆건지기</span></div>`;
+          visEl.innerHTML = `<div style="display:flex; align-items:center; gap:4px;"><span style="font-size:calc(16px * var(--fs, 1));">🍢</span><span style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-good);">👆건지기</span></div>`;
           barEl.style.width = '100%';
           barEl.style.background = '#80ed99';
         }
@@ -800,19 +800,19 @@ const ShopScene = {
         if (s.state === 'empty') {
           slotEl.className = 'odeng-pot-slot empty';
           tagEl.innerHTML = `<span style="color:var(--tx-cool);">👆얼음갈기</span>`;
-          visEl.innerHTML = `<span style="color:var(--tx-off); font-size:calc(10px * var(--fs, 1));">🍧 빈 빙수기</span>`;
+          visEl.innerHTML = `<span style="color:var(--tx-off); font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px));">🍧 빈 빙수기</span>`;
           barEl.style.width = '0%';
         } else if (s.state === 'boiling') {
           const pct = Math.min(100, Math.round(s.progress));
           slotEl.className = 'odeng-pot-slot boiling';
           tagEl.innerHTML = `<span style="color:var(--tx-cool);">🧊${pct}%</span>`;
-          visEl.innerHTML = `<span style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-cool);">❄️눈꽃얼음 가는중</span>`;
+          visEl.innerHTML = `<span style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-cool);">❄️눈꽃얼음 가는중</span>`;
           barEl.style.width = `${pct}%`;
           barEl.style.background = '#00b4d8';
         } else if (s.state === 'ready') {
           slotEl.className = 'odeng-pot-slot ready';
           tagEl.innerHTML = `<span style="color:var(--tx-good); font-weight:bold;">👆${flavIcon}뿌리기!</span>`;
-          visEl.innerHTML = `<div style="display:flex; align-items:center; gap:4px;"><span style="font-size:calc(16px * var(--fs, 1));">🍧</span><span style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-good);">눈꽃얼음 준비됨</span></div>`;
+          visEl.innerHTML = `<div style="display:flex; align-items:center; gap:4px;"><span style="font-size:calc(16px * var(--fs, 1));">🍧</span><span style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-good);">눈꽃얼음 준비됨</span></div>`;
           barEl.style.width = '100%';
           barEl.style.background = '#80ed99';
         }
@@ -1028,9 +1028,9 @@ const ShopScene = {
     const tabAlert = document.getElementById('sub2TabAlert');
     if (tabAlert) {
       if (!isWarm && burningHotteokNumbers.length > 0) {
-        tabAlert.innerHTML = `<span style="background:#e63946; color:#fff; padding:1px 4px; font-size:calc(9px * var(--fs, 1));">🚨</span>`;
+        tabAlert.innerHTML = `<span style="background:#e63946; color:#fff; padding:1px 4px; font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px));">🚨</span>`;
       } else {
-        tabAlert.innerHTML = alertCount > 0 ? `<span style="background:#0077b6; color:#fff; padding:1px 4px; font-size:calc(9px * var(--fs, 1));">${alertCount}</span>` : '';
+        tabAlert.innerHTML = alertCount > 0 ? `<span style="background:#0077b6; color:#fff; padding:1px 4px; font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px));">${alertCount}</span>` : '';
       }
     }
     if (this.workTab !== 'sub2') return;
@@ -1047,17 +1047,17 @@ const ShopScene = {
         tagEl.textContent = '';
 
         if (s.state === 'empty') {
-          visEl.innerHTML = `<div class="hotteok-pan-cavity" style="opacity:0.45;"><span style="color:var(--tx-off); font-size:calc(10px * var(--fs, 1));">🥞 빈 호떡철판</span></div>`;
+          visEl.innerHTML = `<div class="hotteok-pan-cavity" style="opacity:0.45;"><span style="color:var(--tx-off); font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px));">🥞 빈 호떡철판</span></div>`;
           barEl.style.width = '0%';
         } else if (s.state === 'failed') {
           slotEl.classList.add('mold-failed');
-          visEl.innerHTML = `<div style="color:var(--tx-bad); font-size:calc(10px * var(--fs, 1));">💥${s.failText || '호떡 실패!'}</div>`;
+          visEl.innerHTML = `<div style="color:var(--tx-bad); font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px));">💥${s.failText || '호떡 실패!'}</div>`;
           tagEl.innerHTML = `<span style="color:var(--tx-bad);">🔘청소</span>`;
           barEl.style.width = '100%';
           barEl.style.background = '#ff0055';
         } else if (s.state === 'burnt') {
           slotEl.classList.add('mold-burnt');
-          visEl.innerHTML = `<div style="color:var(--tx-off); font-size:calc(10px * var(--fs, 1));">💨까맣게 탐!</div>`;
+          visEl.innerHTML = `<div style="color:var(--tx-off); font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px));">💨까맣게 탐!</div>`;
           tagEl.innerHTML = `<span style="color:var(--tx-bad);">🗑️폐기</span>`;
           barEl.style.width = '100%';
           barEl.style.background = '#ff0055';
@@ -1070,7 +1070,7 @@ const ShopScene = {
           if (s.state === 'sideA') {
             const sugarHTML = s.hasSugar
               ? `<div class="bungeo-filling-dollop" style="background:#8b4513; border:1px solid var(--tx-gold);"></div>`
-              : `<span style="font-size:calc(8px * var(--fs, 1)); color:#5c4d3c;">꿀설탕넣기</span>`;
+              : `<span style="font-size:max(calc(8px * var(--fs, 1)), var(--tmin, 0px)); color:#5c4d3c;">꿀설탕넣기</span>`;
             visEl.innerHTML = `
               <div class="hotteok-pan-cavity">
                 <div style="width:42px; height:28px; border-radius:50%; background:${bakeCol.bg}; border:2px solid ${bakeCol.border}; display:flex; justify-content:center; align-items:center; box-shadow:${bakeCol.glow};">
@@ -1093,12 +1093,12 @@ const ShopScene = {
 
           if (pct < 45) {
             barEl.style.background = '#e63946';
-            tagEl.innerHTML = `<span style="color:var(--tx-bad); font-size:calc(9px * var(--fs, 1));">덜익음(실패)</span>`;
+            tagEl.innerHTML = `<span style="color:var(--tx-bad); font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px));">덜익음(실패)</span>`;
           } else if (pct < 66) {
             barEl.style.background = '#3a86ff';
             tagEl.innerHTML = s.state === 'sideA'
-              ? `<span style="color:var(--tx-cool); font-size:calc(9px * var(--fs, 1));">🔘누르기(1배)</span>`
-              : `<span style="color:var(--tx-cool); font-size:calc(9px * var(--fs, 1));">🔘꺼내기(1개)</span>`;
+              ? `<span style="color:var(--tx-cool); font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px));">🔘누르기(1배)</span>`
+              : `<span style="color:var(--tx-cool); font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px));">🔘꺼내기(1개)</span>`;
           } else if (pct < 86) {
             if (s.state === 'sideA') {
               barEl.style.background = '#80ed99';
@@ -1111,7 +1111,7 @@ const ShopScene = {
                 tagEl.innerHTML = `<span style="color:var(--tx-good); font-weight:bold;">★꺼내기(2개!)</span>`;
               } else {
                 barEl.style.background = '#3a86ff';
-                tagEl.innerHTML = `<span style="color:var(--tx-cool); font-size:calc(9px * var(--fs, 1));">🔘꺼내기(1개·앞면1배)</span>`;
+                tagEl.innerHTML = `<span style="color:var(--tx-cool); font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px));">🔘꺼내기(1개·앞면1배)</span>`;
               }
             }
           } else {
@@ -1124,19 +1124,19 @@ const ShopScene = {
         if (s.state === 'empty') {
           slotEl.className = 'slush-cup-slot empty';
           tagEl.innerHTML = `<span style="color:var(--tx-cool);">👆원액넣기</span>`;
-          visEl.innerHTML = `<span style="color:var(--tx-off); font-size:calc(10px * var(--fs, 1));">🍦 빈 냉각기</span>`;
+          visEl.innerHTML = `<span style="color:var(--tx-off); font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px));">🍦 빈 냉각기</span>`;
           barEl.style.width = '0%';
         } else if (s.state === 'freezing') {
           const pct = Math.min(100, Math.round(s.progress));
           slotEl.className = 'slush-cup-slot freezing';
           tagEl.innerHTML = `<span style="color:var(--tx-cool);">❄️${pct}%</span>`;
-          visEl.innerHTML = `<span style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-main);">🍦우유 급속냉각중</span>`;
+          visEl.innerHTML = `<span style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-main);">🍦우유 급속냉각중</span>`;
           barEl.style.width = `${pct}%`;
           barEl.style.background = '#3a86ff';
         } else if (s.state === 'ready') {
           slotEl.className = 'slush-cup-slot ready';
           tagEl.innerHTML = `<span style="color:var(--tx-good); font-weight:bold;">✨콘짜기!</span>`;
-          visEl.innerHTML = `<div style="display:flex; align-items:center; gap:4px;"><span style="font-size:calc(17px * var(--fs, 1));">🍦</span><span style="font-size:calc(10px * var(--fs, 1)); color:var(--tx-good);">👆꺼내기</span></div>`;
+          visEl.innerHTML = `<div style="display:flex; align-items:center; gap:4px;"><span style="font-size:calc(17px * var(--fs, 1));">🍦</span><span style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-good);">👆꺼내기</span></div>`;
           barEl.style.width = '100%';
           barEl.style.background = '#80ed99';
         }
@@ -1284,7 +1284,7 @@ const ShopScene = {
 
     const bTabAlert = document.getElementById('mainTabAlert');
     if (bTabAlert) {
-      bTabAlert.innerHTML = burningMoldNumbers.length > 0 ? `<span style="background:#e63946; color:#fff; padding:1px 4px; font-size:calc(9px * var(--fs, 1));">🚨</span>` : '';
+      bTabAlert.innerHTML = burningMoldNumbers.length > 0 ? `<span style="background:#e63946; color:#fff; padding:1px 4px; font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px));">🚨</span>` : '';
     }
     if (this.workTab !== 'main') return;
 
@@ -1308,18 +1308,18 @@ const ShopScene = {
 
       if (m.state === 'empty') {
         visEl.innerHTML = isTako
-          ? `<div class="tako-mold-cavity" style="opacity:0.45;"><span style="color:var(--tx-off); font-size:calc(9px * var(--fs, 1));">🐙빈구</span></div>`
-          : `<div class="bungeo-mold-cavity" style="opacity:0.45;"><span style="color:var(--tx-off); font-size:calc(10px * var(--fs, 1));">🐟 빈 주물틀</span></div>`;
+          ? `<div class="tako-mold-cavity" style="opacity:0.45;"><span style="color:var(--tx-off); font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px));">🐙빈구</span></div>`
+          : `<div class="bungeo-mold-cavity" style="opacity:0.45;"><span style="color:var(--tx-off); font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px));">🐟 빈 주물틀</span></div>`;
         barEl.style.width = '0%';
       } else if (m.state === 'failed') {
         slotEl.classList.add('mold-failed');
-        visEl.innerHTML = `<div style="color:var(--tx-bad); font-size:calc(10px * var(--fs, 1));">💥${m.failText}</div>`;
+        visEl.innerHTML = `<div style="color:var(--tx-bad); font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px));">💥${m.failText}</div>`;
         alertEl.innerHTML = `<span style="color:var(--tx-bad);">🥢청소</span>`;
         barEl.style.width = '100%';
         barEl.style.background = '#ff0055';
       } else if (m.state === 'burnt') {
         slotEl.classList.add('mold-burnt');
-        visEl.innerHTML = `<div style="color:var(--tx-off); font-size:calc(10px * var(--fs, 1));">💨까맣게 탐!</div>`;
+        visEl.innerHTML = `<div style="color:var(--tx-off); font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px));">💨까맣게 탐!</div>`;
         alertEl.innerHTML = `<span style="color:var(--tx-bad);">🗑️폐기</span>`;
         barEl.style.width = '100%';
         barEl.style.background = '#ff0055';
@@ -1333,7 +1333,7 @@ const ShopScene = {
           if (m.state === 'sideA') {
             const fHTML = m.filling
               ? `<div class="bungeo-filling-dollop" style="background:${dollopColors[m.filling]};"></div>`
-              : `<span style="font-size:calc(9px * var(--fs, 1)); color:#5c4d3c;">앙금넣기</span>`;
+              : `<span style="font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px)); color:#5c4d3c;">앙금넣기</span>`;
             visEl.innerHTML = `
               <div class="bungeo-mold-cavity">
                 <div class="bungeo-batter-body" style="background:${bakeCol.bg}; border:2px solid ${bakeCol.border}; box-shadow:${bakeCol.glow};">
@@ -1356,7 +1356,7 @@ const ShopScene = {
           if (m.state === 'sideA') {
             const fHTML = m.filling
               ? `<div style="width:14px; height:14px; border-radius:50%; background:${dollopColors[m.filling]};"></div>`
-              : `<span style="font-size:calc(8px * var(--fs, 1)); color:#5c4d3c;">속넣기</span>`;
+              : `<span style="font-size:max(calc(8px * var(--fs, 1)), var(--tmin, 0px)); color:#5c4d3c;">속넣기</span>`;
             visEl.innerHTML = `
               <div class="tako-mold-cavity">
                 <div class="tako-batter-ball" style="background:${bakeCol.bg}; border:2px solid ${bakeCol.border};">
@@ -1379,12 +1379,12 @@ const ShopScene = {
 
         if (pct < 45) {
           barEl.style.background = '#e63946';
-          alertEl.innerHTML = `<span style="color:var(--tx-bad); font-size:calc(9px * var(--fs, 1));">덜익음(실패)</span>`;
+          alertEl.innerHTML = `<span style="color:var(--tx-bad); font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px));">덜익음(실패)</span>`;
         } else if (pct < 66) {
           barEl.style.background = '#3a86ff';
           alertEl.innerHTML = m.state === 'sideA'
-            ? `<span style="color:var(--tx-cool); font-size:calc(9px * var(--fs, 1));">뒤집기(1배)</span>`
-            : `<span style="color:var(--tx-cool); font-size:calc(9px * var(--fs, 1));">꺼내기(1개)</span>`;
+            ? `<span style="color:var(--tx-cool); font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px));">뒤집기(1배)</span>`
+            : `<span style="color:var(--tx-cool); font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px));">꺼내기(1개)</span>`;
         } else if (pct < 86) {
           if (m.state === 'sideA') {
             barEl.style.background = '#80ed99';
@@ -1397,7 +1397,7 @@ const ShopScene = {
               alertEl.innerHTML = `<span style="color:var(--tx-good); font-weight:bold;">★꺼내기(2개!)</span>`;
             } else {
               barEl.style.background = '#3a86ff';
-              alertEl.innerHTML = `<span style="color:var(--tx-cool); font-size:calc(9px * var(--fs, 1));">꺼내기(1개·앞면1배)</span>`;
+              alertEl.innerHTML = `<span style="color:var(--tx-cool); font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px));">꺼내기(1개·앞면1배)</span>`;
             }
           }
         } else {
@@ -1428,11 +1428,11 @@ const ShopScene = {
       for (let s = 0; s < stackVisualCount; s++) {
         stackIconsHTML += `<span class="tray-stacked-icon" style="transform: translateY(${-s * 2}px);">${meta.icon}</span>`;
       }
-      if (stackVisualCount === 0) stackIconsHTML = `<span style="font-size:calc(9px * var(--fs, 1)); color:var(--tx-off);">0</span>`;
+      if (stackVisualCount === 0) stackIconsHTML = `<span style="font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-off);">0</span>`;
 
       return `
         <div class="steel-tray-cell ${cnt > 0 ? 'has-food' : ''}">
-          <div class="tray-cell-header" style="font-size:calc(9px * var(--fs, 1));">
+          <div class="tray-cell-header" style="font-size:max(calc(9px * var(--fs, 1)), var(--tmin, 0px));">
             <span style="color:${meta.color};">${meta.label}</span>
             <span class="tray-count-badge">${cnt}/${maxTray}</span>
           </div>
@@ -1623,15 +1623,15 @@ const ShopScene = {
     for (let i = 0; i < 4; i++) {
       const c = this.customers[i];
       if (!c) {
-        html += `<div class="order-card-1x4 empty-slot"><span style="color:var(--tx-off); font-size:calc(11px * var(--fs, 1));">대기 손님 빈자리 #${i + 1}</span></div>`;
+        html += `<div class="order-card-1x4 empty-slot"><span style="color:var(--tx-off); font-size:max(calc(11px * var(--fs, 1)), var(--tmin, 0px));">대기 손님 빈자리 #${i + 1}</span></div>`;
       } else if (c.isGivingUp) {
         html += `
           <div class="order-card-1x4" id="orderCard_${i}" style="border-color:var(--tx-warn); background:#2b2118;">
-            <div style="display:flex; justify-content:space-between; font-size:calc(11px * var(--fs, 1));">
+            <div style="display:flex; justify-content:space-between; font-size:max(calc(11px * var(--fs, 1)), var(--tmin, 0px));">
               <strong style="color:var(--tx-warn);">👋 ${c.name}</strong>
               <span id="orderPatience_${i}" style="color:var(--tx-warn);">주문포기</span>
             </div>
-            <div style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-off); text-decoration:line-through; margin:2px 0;">${c.orderText}</div>
+            <div style="font-size:max(calc(11px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-off); text-decoration:line-through; margin:2px 0;">${c.orderText}</div>
             <div class="order-card-action-tag" id="orderActionTag_${i}" style="background:#9b2226; color:#fff;">😢 재료 부족으로 돌아가는 중...</div>
           </div>
         `;
@@ -1639,11 +1639,11 @@ const ShopScene = {
         const ready = this.canFulfillOrder(c.order);
         html += `
           <div class="order-card-1x4 ${ready ? 'ready' : ''}" id="orderCard_${i}" onpointerdown="ShopScene.serveCustomer(${i})">
-            <div style="display:flex; justify-content:space-between; font-size:calc(11px * var(--fs, 1));">
+            <div style="display:flex; justify-content:space-between; font-size:max(calc(11px * var(--fs, 1)), var(--tmin, 0px));">
               <strong>👤 ${c.name}</strong>
               <span id="orderPatience_${i}" style="color:var(--tx-good);">${Math.ceil(c.patience)}%</span>
             </div>
-            <div style="font-size:calc(11px * var(--fs, 1)); color:var(--tx-gold); font-weight:bold; margin:2px 0;">${c.orderText}</div>
+            <div style="font-size:max(calc(11px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-gold); font-weight:bold; margin:2px 0;">${c.orderText}</div>
             <div class="order-card-action-tag" id="orderActionTag_${i}">${ready ? '⚡ 여기를 터치해 즉시 서빙!' : '⏳ 조리 대기 중...'}</div>
           </div>
         `;
@@ -1699,8 +1699,8 @@ const ShopScene = {
     const isWarm = GameState.isWarmSeason();
     const rm = GameState.rawMaterials;
     btn.innerHTML = isWarm
-      ? `🧊 얼음(${rm.ice || 0}) [${this.climateFuel > 0 ? Math.ceil(this.climateFuel) + '%' : '꺼짐'}]`
-      : `🪵 장작(${rm.firewood || 0}) [${this.climateFuel > 0 ? Math.ceil(this.climateFuel) + '%' : '꺼짐'}]`;
+      ? `🧊 ${rm.ice || 0}개 · ${this.climateFuel > 0 ? Math.ceil(this.climateFuel) + '%' : '꺼짐'}`
+      : `🪵 ${rm.firewood || 0}개 · ${this.climateFuel > 0 ? Math.ceil(this.climateFuel) + '%' : '꺼짐'}`;
   },
 
   // (거리 클릭 판정 · 거리 그림은 js/shop_art.js 로 옮겼습니다)

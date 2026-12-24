@@ -27,7 +27,7 @@ Object.assign(PrepScene, {
     if (aspect >= 360 / 540) H = Math.min(1000, Math.round(540 * aspect));
     else W = Math.min(1200, Math.round(360 / aspect));
     W = Math.ceil(W / 4) * 4; H = Math.ceil(H / 4) * 4;          // 도트 칸에 딱 맞게
-    if (cvs.width !== W || cvs.height !== H) { cvs.width = W; cvs.height = H; this._kitchenKey = null; }
+    if (this._cw !== W || this._ch !== H || cvs.width !== W * 3) { this._cw = W; this._ch = H; cvs.width = W * 3; cvs.height = H * 3; this._kitchenKey = null; }  // 3배로 촘촘하게 → 글자가 또렷
     this.offX = Math.floor((W - 540) / 8) * 4;
     this.offY = Math.floor(((H - 360) * 0.55) / 4) * 4;          // 위쪽(상부장·조명)에 조금 더 공간
   },
@@ -36,8 +36,8 @@ Object.assign(PrepScene, {
     const cvs = document.getElementById('prepCanvas');
     const r = cvs.getBoundingClientRect();
     return {
-      x: ((e.clientX - r.left) / r.width) * cvs.width - this.offX,
-      y: ((e.clientY - r.top) / r.height) * cvs.height - this.offY
+      x: ((e.clientX - r.left) / r.width) * (this._cw || 540) - this.offX,
+      y: ((e.clientY - r.top) / r.height) * (this._ch || 360) - this.offY
     };
   },
 
@@ -175,10 +175,10 @@ Object.assign(PrepScene, {
 
   drawPrepCanvas(ctx, cvs, tick) {
     this.fitPrepCanvas(cvs);
-    const key = `${cvs.width}x${cvs.height}`;
-    if (this._kitchenKey !== key) { this._kitchenBg = this.buildKitchenBg(cvs.width, cvs.height, this.offX, this.offY); this._kitchenKey = key; }
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    const key = `${this._cw}x${this._ch}`;
+    if (this._kitchenKey !== key) { this._kitchenBg = this.buildKitchenBg(this._cw, this._ch, this.offX, this.offY); this._kitchenKey = key; }
+    ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, this._cw, this._ch);
     ctx.drawImage(this._kitchenBg, 0, 0);
     ctx.save(); ctx.translate(this.offX, this.offY);
     if (this.currentTab === 'batter') this.drawBatterWorkbench(ctx, cvs, tick);

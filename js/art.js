@@ -37,6 +37,13 @@ const Art = (() => {
   // 외곽선 있는 도트 스프라이트: 1px 테두리 → 본색
   function outlined(c, rects, oc) { rects.forEach(([x, y, w, h]) => R(c, x - 1, y - 1, w + 2, h + 2, oc)); rects.forEach(([x, y, w, h, col]) => R(c, x, y, w, h, col)); }
   const layer = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  // 2배로 촘촘한 바탕. 좌표는 그대로 쓰고, 글자만 원래 도트 크기(16점)로 또렷하게 나옴
+  const layer2 = (w, h) => {
+    const c = layer(w * 2, h * 2), g = c.getContext('2d'), put = g.fillText;
+    g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false; c.logicalW = w;
+    g.fillText = (s, x, y) => put.call(g, s, Math.round(x * 2) / 2, Math.round(y * 2) / 2);
+    return c;
+  };
   const alpha = (c, a, fn) => { const prev = c.globalAlpha; c.globalAlpha = a; fn(); c.globalAlpha = prev; };
 
   // ===== 하늘 팔레트 4종 =====
@@ -684,6 +691,6 @@ const Art = (() => {
     W, H, LINES, PALETTES, lerpPalette, paletteForTime, tintFn,
     mk, mix, R, P, circle, ring, line, wire, outlined, layer, alpha,
     drawSky, makeCloud, drawWindow, drawNearBuilding, drawVending, drawTree, drawLamp,
-    drawFish, drawTruck, drawTruckFx, truckWidth, TRUCK_SPECS, person, pxLook, SELLER_LOOK, cat, randomLook, createStreet, fitCanvas
+    drawFish, drawTruck, drawTruckFx, truckWidth, TRUCK_SPECS, person, pxLook, SELLER_LOOK, cat, randomLook, createStreet, fitCanvas, layer2
   };
 })();

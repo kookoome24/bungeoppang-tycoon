@@ -66,15 +66,16 @@ Object.assign(ShopScene, {
     // 캔버스 내부 크기를 화면 비율에 맞춤 (가로는 세계 좌표와 1:1)
     const aspect = (cvs.clientWidth || 700) / (cvs.clientHeight || 390);
     const CW = Math.max(560, Math.min(1100, Math.round(390 * aspect)));
-    if (cvs.width !== CW || cvs.height !== 390) { cvs.width = CW; cvs.height = 390; }
-    this._k = 390 / 270;
-    const k = this._k, BW = Math.ceil(CW / k);
+    this._k = 390 / 270; this._cw = CW;                      // 그림 좌표는 CW×390, 실제 점은 거리 그림 1칸 = 2점
+    const k = this._k, BW = Math.ceil(CW / k), R = 2 / k;
+    if (cvs.width !== Math.round(CW * R) || cvs.height !== 540) { cvs.width = Math.round(CW * R); cvs.height = 540; }
+    ctx.setTransform(R, 0, 0, R, 0, 0);
     const p = this.shopPalette();
     // 시각(하늘)이 바뀌거나 새 영업일이면(차고에서 트럭 색을 바꿨을 수 있음) 다시 그림
     const dayKey = GameState.date.dayCount + '|' + (GameState.truck.bodyColor || '') + (GameState.truck.stripeColor || '') + '|' + GameState.truck.tier;
     if (this._layerVer !== this._palVer || !this._layers || this._layerDay !== dayKey) { this._layers = this.buildShopLayers(p); this._layerVer = this._palVer; this._layerDay = dayKey; }
     const Ly = this._layers, S = Ly.strips, T = Ly.T;
-    if (!this._buf || this._buf.width !== BW) this._buf = A.layer(BW, 270);
+    if (!this._buf || this._buf.logicalW !== BW) this._buf = A.layer2(BW, 270);
     const g = this._buf.getContext('2d');
     const camX = Math.max(0, Math.min(this.worldWidth - CW, this.camX));
     const toB = (wx) => (wx - camX) / k;
@@ -190,7 +191,7 @@ Object.assign(ShopScene, {
     Art.drawWeatherOn(g, BW, 270, tick); // 비·눈 오는 날은 하늘도 흐리게
 
     ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    ctx.clearRect(0, 0, CW, 390);
     ctx.drawImage(this._buf, 0, 0, BW * k, 390);
   },
 
@@ -198,7 +199,7 @@ Object.assign(ShopScene, {
   bindStreetCanvasEvents() {
     const cvs = document.getElementById('shopStreetCanvas');
     if (!cvs) return;
-    const toCanvas = (e) => { const r = cvs.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * cvs.width, y: ((e.clientY - r.top) / r.height) * cvs.height }; };
+    const toCanvas = (e) => { const r = cvs.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * (this._cw || 700), y: ((e.clientY - r.top) / r.height) * 390 }; };
     const inside = (bx, by, R) => R && bx >= R.x && bx <= R.x + R.w && by >= R.y && by <= R.y + R.h;
     cvs.onpointerdown = (e) => {
       const { x, y } = toCanvas(e), k = this._k || (390 / 270), bx = x / k, by = y / k;
@@ -209,7 +210,7 @@ Object.assign(ShopScene, {
     cvs.onpointermove = (e) => {
       if (!this.isDraggingStreet) return;
       const { x } = toCanvas(e);
-      this.camTargetX = Math.max(0, Math.min(this.worldWidth - cvs.width, this.camStartX + (this.dragStartX - x)));
+      this.camTargetX = Math.max(0, Math.min(this.worldWidth - (this._cw || 700), this.camStartX + (this.dragStartX - x)));
       this.camX = this.camTargetX;
     };
   }
