@@ -46,7 +46,6 @@
             <div class="g2-truck-name">${tierSpec ? tierSpec.name : ''}</div>
             <div class="g2-stats">
               <span>❄️ 냉장고 <b>${GameState.getMaxFridgeCapacity()}g</b></span>
-              <span>🎨 간판 <b>${GameState.signW}×${GameState.signH}</b></span>
               <span>⭐ 입소문 <b>${GameState.reputation || 0}</b></span>
               <span>⛽ 유지비 <b>${maint ? maint.toLocaleString() + '원' : '없음'}</b></span>
             </div>
@@ -64,7 +63,6 @@
             <button class="g2-tab ${tab === 'tuning' ? 'on' : ''}" onclick="NightScene.switchGarageTab('tuning')">🔧 트럭</button>
             <button class="g2-tab ${tab === 'container' ? 'on' : ''}" onclick="NightScene.switchGarageTab('container')">📦 설비</button>
             <button class="g2-tab ${tab === 'signboard' ? 'on' : ''}" onclick="NightScene.switchGarageTab('signboard')">🎨 간판</button>
-            <span class="g2-wallet">🪙 ${money().toLocaleString()}원</span>
           </div>
           <div class="garage-tab-body g2-body" id="garageTabBody"></div>
         </section>
@@ -100,14 +98,6 @@
   guardSpend('buyUnlock', function (key) { const sp = this.UNLOCK_SPECS.find((s) => s.key === key); return sp ? sp.cost : 0; });
   guardSpend('buyCityPermit', function (key) { const sp = this.CITY_PERMIT_SPECS.find((s) => s.key === key); return sp ? sp.cost : 0; });
 
-  // 지갑 표시도 함께 갱신
-  const renderTab0 = NightScene.renderGarageTabContent;
-  NightScene.renderGarageTabContent = function () {
-    renderTab0.call(this);
-    const w = document.querySelector('.g2-wallet');
-    if (w) w.textContent = `🪙 ${money().toLocaleString()}원`;
-  };
-
   /* ---------------- 🔧 트럭 탭 ---------------- */
   NightScene.renderTuningTab = function (box) {
     const tier = GameState.truck.tier;
@@ -123,8 +113,8 @@
       banner = `
         <div class="g2-next ${allDone ? 'ready' : ''}">
           <div class="g2-next-txt">
-            <b>🚚 다음 트럭: ${n.name}</b>
-            <span>${allDone ? '부품 튜닝 완료! 새 트럭을 뽑을 수 있어요' : `부품 ${doneCount}/${this.PART_SPECS.length}개를 Lv.${cap}까지 올리면 열려요`}</span>
+            <b>🚚 다음 트럭 · ${n.name}</b>
+            <span>${allDone ? '이제 살 수 있어요! 냉장고와 간판이 커져요' : `아래 부품을 모두 Lv.${cap}로 올리면 살 수 있어요`}</span>
             <div class="g2-bar"><i style="width:${Math.round(doneCount / this.PART_SPECS.length * 100)}%"></i></div>
           </div>
           ${priceBtn(n.cost, `NightScene.buyNextTierTruck(${nextTier}, ${n.cost})`, { locked: !allDone, lockText: `${doneCount}/${this.PART_SPECS.length}` })}
@@ -147,7 +137,7 @@
             <div class="upg-desc">${sp.desc}</div>
             <div class="upg-foot">
               ${pips(lv, cap, 4)}
-              ${priceBtn(cost, `NightScene.upgradeTruckPart('${sp.key}', ${cost}, ${cap})`, { done: capped, doneText: absMax ? 'MAX' : '새 트럭 필요' })}
+              ${priceBtn(cost, `NightScene.upgradeTruckPart('${sp.key}', ${cost}, ${cap})`, { done: capped, doneText: absMax ? '최고' : '새 트럭 뒤' })}
             </div>
           </div>
         </div>`;
@@ -161,7 +151,7 @@
     box.innerHTML = `
       ${banner}
       <div class="upg-grid">${cards}</div>
-      <div class="g2-colors"><span>🎨 트럭 색 (무료)</span>${colors}</div>
+      <div class="g2-colors"><span>🎨 트럭 색</span>${colors}</div>
     `;
   };
 
@@ -181,7 +171,7 @@
             <div class="upg-main">
               <div class="upg-name">${label}</div>
               <div class="upg-desc">${sp.desc}</div>
-              <div class="upg-foot"><span></span>${priceBtn(sp.cost, `NightScene.buyUnlock('${sp.key}')`, { done: owned, doneText: '해금 완료' })}</div>
+              <div class="upg-foot"><span></span>${priceBtn(sp.cost, `NightScene.buyUnlock('${sp.key}')`, { done: owned, doneText: '✔ 팔 수 있음' })}</div>
             </div>
           </div>`;
       }).join('');
@@ -200,7 +190,7 @@
                 <span class="cond ${repOk ? 'ok' : ''}">⭐ 입소문 ${rep}/${sp.reqRep}</span>
                 ${sp.reqTier > 1 ? `<span class="cond ${tierOk ? 'ok' : ''}">🚚 트럭 Lv.${tier}/${sp.reqTier}</span>` : ''}
               </div>
-              <div class="upg-foot"><span></span>${priceBtn(sp.cost, `NightScene.buyCityPermit('${sp.key}')`, { done: owned, doneText: '허가 완료', locked: !owned && !(repOk && tierOk), lockText: '조건 부족' })}</div>
+              <div class="upg-foot"><span></span>${priceBtn(sp.cost, `NightScene.buyCityPermit('${sp.key}')`, { done: owned, doneText: '✔ 갈 수 있음', locked: !owned && !(repOk && tierOk), lockText: '조건 부족' })}</div>
             </div>
           </div>`;
       }).join('');
@@ -221,14 +211,14 @@
             <div class="upg-main">
               <div class="upg-name">${label}</div>
               <div class="upg-desc"><b>${curCap}${sp.unit}</b>${isMax ? ' (최대)' : ` → <b class="up">${nextCap}${sp.unit}</b>`}</div>
-              <div class="upg-foot">${pips(lv, 4, 4)}${priceBtn(cost, `NightScene.upgradeContainer('${sp.key}', ${cost})`, { done: isMax, doneText: 'MAX' })}</div>
+              <div class="upg-foot">${pips(lv, 4, 4)}${priceBtn(cost, `NightScene.upgradeContainer('${sp.key}', ${cost})`, { done: isMax, doneText: '최고' })}</div>
             </div>
           </div>`;
       }).join('');
     }
 
     box.innerHTML = `
-      <div class="g2-segs">${segBtn('unlock', '🔓 새 메뉴 해금')}${segBtn('permit', '🗺️ 도시 허가증')}${segBtn('cap', '📦 용량 늘리기')}</div>
+      <div class="g2-segs">${segBtn('unlock', '🔓 새 메뉴')}${segBtn('permit', '🗺️ 새 도시')}${segBtn('cap', '📦 더 담기')}</div>
       <div class="upg-grid">${cards}</div>
     `;
   };

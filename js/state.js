@@ -700,13 +700,12 @@ const ModalManager = {
 
     overlay.innerHTML = `
       <div class="pixel-modal-card upg-celebration-card">
-        <div class="upg-sparkle-banner">🎉 UPGRADE COMPLETE! 🎉</div>
-        <div class="pixel-modal-header" style="font-size:20px; color:var(--tx-good); margin-top:8px;">${title}</div>
+        <div class="pixel-modal-header" style="font-size:28px; color:var(--tx-good); margin-top:4px;">${title}</div>
         <canvas id="upgPopupTruckCanvas" width="260" height="125"></canvas>
         <div class="upg-benefit-box">${listHTML}</div>
         <div class="pixel-modal-footer" style="margin-top:12px;">
-          <button class="pixel-btn green" id="modalBtnCelebOk" style="width:100%; padding:12px; font-size:calc(15px * var(--fs, 1));">
-            👍 멋져요! 계속하기
+          <button class="pixel-btn green" id="modalBtnCelebOk" style="width:100%; padding:12px; font-size:26px;">
+            👍 좋아요
           </button>
         </div>
       </div>
@@ -756,13 +755,13 @@ const ModalManager = {
 
     const d = GameState.date;
     this.showUpgradeCelebration(
-      '🏆 대한민국 전설의 푸드트럭 명인 등극!',
+      '🏆 푸드트럭 명인이 됐어요!',
       4,
       [
-        `축하합니다! 통산 ${d.dayCount}일(${d.year}년차) 만에 모든 목표를 달성하셨습니다!`,
-        `👑 Lv.4 메가 드림카 출고 & 사계절 전 메뉴 설비 마스터 완료`,
-        `🗺️ 농촌 · 대학가 · 도심 · 해변 4대 상권 모두 제패 (입소문 ${GameState.reputation}pt)`,
-        `💖 이제 자유 영업 모드에서 나만의 드림카로 무제한 장사를 이어갈 수 있습니다!`
+        `${d.dayCount}일 만에 모두 이뤘어요`,
+        `👑 드림카와 모든 메뉴`,
+        `🗺️ 네 도시 모두, 입소문 ${GameState.reputation}`,
+        `💖 장사는 계속할 수 있어요`
       ],
       onOk
     );

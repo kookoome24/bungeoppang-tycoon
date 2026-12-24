@@ -133,94 +133,87 @@ const NightScene = {
   PART_SPECS: [
     {
       key: 'engine',
-      name: '🚀 고출력 터보 엔진',
-      desc: '도시 이동 시간 단축 & 7단계 명당 선점 주행 속도 증가',
+      name: '🚀 터보 엔진',
+      desc: '더 빨리 달려요',
       baseCost: 8800,
       getBenefit: (oldLv, newLv) => [
-        `엔진 등급 상승: Lv.${oldLv} ➔ Lv.${newLv}`,
-        `도시 이동 소요 시간: -${(oldLv - 1) * 6}분 ➔ -${(newLv - 1) * 6}분 추가 단축!`,
-        `7단계 명당 레이스 주행 최고 속도 +22% 향상!`
+        `도시까지 ${(newLv - 1) * 6}분 빨리 가요`,
+        '자리 찾을 때도 더 빨라요'
       ]
     },
     {
       key: 'tires',
-      name: '🛞 사계절 광폭 타이어',
-      desc: '주유비/통행료 12%씩 할인 & Lv.2부터 국도 악천후 서행 무시!',
+      name: '🛞 광폭 타이어',
+      desc: '기름값 12% 할인, 빗길도 안전',
       baseCost: 8000,
       getBenefit: (oldLv, newLv) => [
-        `타이어 등급 상승: Lv.${oldLv} ➔ Lv.${newLv}`,
-        `타 지역 이동 주유비·통행료 할인율: ${(oldLv - 1) * 12}% ➔ ${(newLv - 1) * 12}%`,
-        newLv === 2 ? `☔ 국도 주행 시 눈·비 미끄러짐 지연(+25분) 완전 면역 해금!` : `타이어 접지력 및 내구성 한 단계 강화!`
+        `기름값·통행료 ${(newLv - 1) * 12}% 할인`,
+        newLv === 2 ? '비나 눈이 와도 안 늦어요' : '더 튼튼해졌어요'
       ]
     },
     {
       key: 'burner',
-      name: '🔥 테프론 코팅 화구',
-      desc: '붕어빵·타코야끼·호떡 익는 속도 향상 & 과열 방지',
+      name: '🔥 코팅 화구',
+      desc: '빨리 익고 덜 타요',
       baseCost: 10000,
       getBenefit: (oldLv, newLv) => [
-        `코팅 화구 등급 상승: Lv.${oldLv} ➔ Lv.${newLv}`,
-        `철판 조리 화력 +20% 상승 (더 빠르게 황금 2배 구간 도달!)`,
-        `테프론 코팅 강화로 78% 이후 과열되어 타버리는 속도 감소!`
+        '더 빨리 익어요',
+        '덜 타요'
       ]
     },
     {
       key: 'paint',
-      name: '✨ 프리미엄 외형 광택',
-      desc: '행인 호객 확률 증가 & 대기 손님 인내심 감소율 방어',
+      name: '✨ 반짝 광택',
+      desc: '손님이 더 오고 오래 기다려요',
       baseCost: 8800,
       getBenefit: (oldLv, newLv) => [
-        `외형 광택 등급 상승: Lv.${oldLv} ➔ Lv.${newLv}`,
-        `지나가는 행인이 내 트럭 앞에 멈춰 주문할 확률 +${(newLv - 1) * 4}% 증가!`,
-        `줄 서 있는 손님의 대기 인내심 감소 속도 ${(newLv - 1) * 10}% 완화!`
+        `손님이 멈출 확률 +${(newLv - 1) * 4}%`,
+        `손님이 ${(newLv - 1) * 10}% 더 오래 기다려요`
       ]
     },
     {
       key: 'fan',
-      name: '📢 고성능 환풍기·앰프',
-      desc: '고소한 냄새 확산으로 거리 행인 걸음 속도 및 유입 증가',
+      name: '📢 환풍기·앰프',
+      desc: '손님이 더 빨리 와요',
       baseCost: 7200,
       getBenefit: (oldLv, newLv) => [
-        `환풍기·앰프 등급 상승: Lv.${oldLv} ➔ Lv.${newLv}`,
-        `고소한 냄새 확산으로 거리 행인 이동 속도 +${(newLv - 1) * 15}% 가속!`,
-        `손님 회전율이 빨라져 시간당 주문 건수 상승!`
+        `손님이 ${(newLv - 1) * 15}% 더 빨리 와요`
       ]
     },
     {
       key: 'insulation',
-      name: '🧱 고밀도 차체 단열재',
-      desc: '트럭 냉장고 용량(+150g) 추가 확장 & 난로/냉풍기 연료 절약',
+      name: '🧱 차체 단열재',
+      desc: '냉장고 +150g, 연료 절약',
       baseCost: 7600,
       getBenefit: (oldLv, newLv) => [
-        `차체 단열재 등급 상승: Lv.${oldLv} ➔ Lv.${newLv}`,
-        `❄️ 트럭 냉장고 최대 보관 용량 +150g 즉시 추가 확장!`,
-        `🪵 장작 난로 & 🧊 얼음 냉풍기 연료 지속 시간 +20% 연장!`
+        '냉장고 +150g',
+        '난로·냉풍기가 20% 더 오래가요'
       ]
     }
   ],
 
   CONTAINER_SPECS: [
-    { key: 'kettleLv',   type: 'kettle', unit: '회분', name: '🫖 반죽 주전자 확장',          desc: '붕어빵·타코야끼·호떡에 쓰는 반죽 일일 최대 적재 횟수 증가', costs: [0, 6000, 13000, 24000] },
-    { key: 'tubLv',      type: 'tub',    unit: '개분', name: '🫘 속재료·시럽 스텐통 확장',    desc: '붕어앙금(3종)·타코속(2종)·호떡꿀소·빙수시럽 최대 적재량 증가', costs: [0, 6000, 13000, 24000] },
-    { key: 'odengPotLv', type: 'odeng',  unit: '개',   name: '🍢 어묵·소프트콘 탱크 확장',    desc: '겨울 어묵(1봉=12꼬치) 및 여름 소프트콘 원액 일일 적재 수량 증가', costs: [0, 5000, 11000, 20000] },
-    { key: 'trayLv',     type: 'tray',   unit: '개',   name: '♨️ 스텐 보온·보냉 트레이 확장', desc: '본 영업 중 메뉴별로 미리 만들어 쌓아둘 수 있는 최대 한도 증가', costs: [0, 7000, 15000, 27500] },
-    { key: 'cartLv',     type: 'cart',   unit: '칸',   name: '🛒 마트 카트 베어링 개조',      desc: '마트 장바구니 최대 칸수 증가 & 물건을 담아도 이동 속도 저하 완화', costs: [0, 4500, 9500, 17500] }
+    { key: 'kettleLv',   type: 'kettle', unit: '회분', name: '🫖 반죽 주전자', desc: '반죽을 더 많이 담아요', costs: [0, 6000, 13000, 24000] },
+    { key: 'tubLv',      type: 'tub',    unit: '개분', name: '🫘 속재료 통', desc: '속재료와 시럽을 더 많이 담아요', costs: [0, 6000, 13000, 24000] },
+    { key: 'odengPotLv', type: 'odeng',  unit: '개',   name: '🍢 어묵·콘 통', desc: '어묵과 소프트콘을 더 많이 담아요', costs: [0, 5000, 11000, 20000] },
+    { key: 'trayLv',     type: 'tray',   unit: '개',   name: '♨️ 보온 트레이', desc: '미리 만들어 더 많이 쌓아 둬요', costs: [0, 7000, 15000, 27500] },
+    { key: 'cartLv',     type: 'cart',   unit: '칸',   name: '🛒 마트 카트', desc: '더 많이 담고 덜 느려져요', costs: [0, 4500, 9500, 17500] }
   ],
 
   // ★ 설비·레시피 해금 5종 (state.js unlocks 키와 1:1 대응)
   UNLOCK_SPECS: [
-    { key: 'pizza',      name: '🍕 특선 피자붕어빵 레시피',      cost: 36000,  desc: '마트에서 피자앙금 구매 가능 + 붕어빵 피자 속재료 사용' },
-    { key: 'hotteok',    name: '🥞 겨울 호떡 철판 & 누르개 세트', cost: 60000, desc: '가을·겨울 호떡꿀설탕 구매 + 영업 중 호떡(8구) 판매' },
-    { key: 'bingsuPlus', name: '🍓 프리미엄 딸기·초코빙수 레시피', cost: 72000, desc: '봄·여름 딸기·초코 시럽 구매 + 과일빙수 3맛 판매' },
-    { key: 'takoyaki',   name: '🐙 타코야끼 8구 주물판 & 문어·새우', cost: 108000, desc: '손질문어·새우 구매 + 메인 철판을 타코야끼 판으로 교체 가능' },
-    { key: 'icecream',   name: '🍦 여름 소프트콘 급속냉각기',     cost: 132000, desc: '봄·여름 우유원액 구매 + 영업 중 소프트콘(8칸) 판매' }
+    { key: 'pizza',      name: '🍕 피자 붕어빵', cost: 36000,  desc: '언제나 팔아요' },
+    { key: 'hotteok',    name: '🥞 꿀 호떡', cost: 60000, desc: '가을·겨울에 팔아요' },
+    { key: 'bingsuPlus', name: '🍓 딸기·초코 빙수', cost: 72000, desc: '봄·여름에 팔아요' },
+    { key: 'takoyaki',   name: '🐙 타코야끼', cost: 108000, desc: '문어·새우 두 가지 맛' },
+    { key: 'icecream',   name: '🍦 소프트콘', cost: 132000, desc: '봄·여름에 팔아요' }
   ],
 
   // ★ 4대 도시 영업 허가증 (농촌은 기본 오픈)
   CITY_PERMIT_SPECS: [
-    { key: 'school',   name: '🏫 열정 학군지 대학가 허가증', reqRep: 35,  reqTier: 1, cost: 48000 },
-    { key: 'downtown', name: '🏢 번화가 오피스 도심 허가증', reqRep: 90,  reqTier: 2, cost: 132000 },
-    { key: 'beach',    name: '🏖️ 노을 해변 & 야시장 허가증', reqRep: 180, reqTier: 3, cost: 270000 }
+    { key: 'school',   name: '🏫 대학가 허가증', reqRep: 35,  reqTier: 1, cost: 48000 },
+    { key: 'downtown', name: '🏢 번화가 허가증', reqRep: 90,  reqTier: 2, cost: 132000 },
+    { key: 'beach',    name: '🏖️ 해변 허가증', reqRep: 180, reqTier: 3, cost: 270000 }
   ],
 
   COLOR_THEMES: [
@@ -256,106 +249,62 @@ const NightScene = {
     UIHeader.update();
   },
 
+  // 정산: 번 돈 · 쓴 돈 · 남은 돈만 크게, 나머지는 '자세히'를 눌렀을 때
   renderReceipt(stage) {
-    UIHeader.show('🧾 9단계: 오늘 장사 마감 & 일일 정산 영수증');
+    UIHeader.show('🧾 오늘 정산');
     const phaseBadge = document.getElementById('topPhaseText');
     if (phaseBadge) phaseBadge.style.display = 'none';
+    this.receiptDetail = false;
+    stage.innerHTML = `<div class="night-receipt-wrap"><div class="receipt-paper-card" id="receiptCard">${this.receiptHTML()}</div></div>`;
+  },
 
-    const d = GameState.date;
-    const season = CalendarManager.getCurrentSeason();
+  toggleReceiptDetail() {
+    SoundManager.playSFX('click');
+    this.receiptDetail = !this.receiptDetail;
+    const card = document.getElementById('receiptCard');
+    if (card) card.innerHTML = this.receiptHTML();
+  },
+
+  // ★ 유지비 차감은 영업 마감(settleDay)에서 이미 끝났으므로 여기서는 표시만 함 (다시 열어도 두 번 빠지지 않게)
+  receiptHTML() {
     const exp = GameState.dailyExpenses;
-    const isWarm = GameState.isWarmSeason();
+    const n = (v) => Math.round(v || 0);
+    const won = (v) => `${Math.abs(n(v)).toLocaleString()}원`;
+    const income = n(exp.salesRevenue) + n(exp.resellIncome);
+    const spent = n(exp.martCost) + n(exp.travelCost) + n(exp.maintenanceCost);
+    const net = income - spent;
+    const waste = n(exp.wasteCost) + n(exp.leftoverCost);
 
-    // ★ 폐기·유지비 차감은 영업 마감(ShopScene.closeShopAndGoNight → NightScene.settleDay)에서
-    //   이미 끝났으므로 여기서는 표시만 합니다. (새로고침/이어하기 시 중복 차감 방지)
-    const leftoverTotalCost = exp.leftoverCost || 0;
-    const maintenanceCost = exp.maintenanceCost || 0;
-    const cookAndTrayWaste = exp.wasteCost || 0;
-    const totalWastePenalty = cookAndTrayWaste + leftoverTotalCost;
+    let body;
+    if (this.receiptDetail) {
+      const spot = GameState.selectedSpot || {};
+      const rep = GameState.reputation || 0;
+      const repPct = Math.min(25, Math.floor(rep * 0.2));
+      const row = (label, value, cls = '') => `<div class="rc-row ${cls}"><span>${label}</span><b>${value}</b></div>`;
+      body = `<div class="rc-list">
+        ${row('🏠 장사한 곳', `${spot.buildingName || GameState.currentCity} ${spot.grade ? spot.grade + '급' : ''}`)}
+        ${row('⭐ 입소문', `${rep}${repPct ? ` (손님 +${repPct}%)` : ''}`)}
+        ${row('💰 음식 판 돈', `+${won(exp.salesRevenue)}`, 'plus')}
+        ${n(exp.resellIncome) ? row('♻️ 재료 되판 돈', `+${won(exp.resellIncome)}`, 'plus') : ''}
+        ${row('🛒 장본 돈', `-${won(exp.martCost)}`, 'minus')}
+        ${n(exp.travelCost) ? row('⛽ 기름값·통행료', `-${won(exp.travelCost)}`, 'minus') : ''}
+        ${n(exp.maintenanceCost) ? row('🚚 트럭 유지비', `-${won(exp.maintenanceCost)}`, 'minus') : ''}
+        ${waste ? row('🗑️ 버린 재료 <small>장본 돈에 들어 있어요</small>', `${won(waste)}어치`, 'waste') : ''}
+      </div>`;
+    } else {
+      body = `
+        <div class="rc-big plus"><span>번 돈</span><b>+${won(income)}</b></div>
+        <div class="rc-big minus"><span>쓴 돈</span><b>-${won(spent)}</b></div>`;
+    }
 
-    const totalIncome = exp.salesRevenue + (exp.resellIncome || 0);
-    const totalExpense = exp.martCost + exp.travelCost + maintenanceCost;
-    const netProfit = totalIncome - totalExpense;
-
-    const repBonusPct = Math.min(25, Math.floor((GameState.reputation || 0) * 0.2));
-    const leftoverLabel = isWarm
-      ? '🗑️ 남은 반죽 · 간 빙수얼음 · 소프트원액 폐기'
-      : '🗑️ 남은 반죽 · 손질 어묵 폐기';
-
-    stage.innerHTML = `
-      <div class="night-receipt-wrap">
-        <div class="receipt-paper-card">
-          <div class="receipt-title">🧾 [통산 ${d.dayCount}일차] 일일 마감 정산서</div>
-          <div class="receipt-date">
-            ${season.icon} ${d.year}년차 ${season.name} ${d.day}일 (${CalendarManager.getDayOfWeek()}요일) | 영업지: ${GameState.currentCity} (${GameState.selectedSpot.buildingName} [${GameState.selectedSpot.grade}급])
-          </div>
-
-          <div class="receipt-divider">--------------------------------------------------</div>
-
-          <div class="receipt-row">
-            <span>👥 오늘 서빙 완료한 손님</span>
-            <strong>${exp.servedCount}명 (입소문: ${GameState.reputation}pt / 손님유입 +${repBonusPct}%)</strong>
-          </div>
-          <div class="receipt-row plus">
-            <span>💰 오늘 푸드트럭 판매 매출액</span>
-            <strong>+${exp.salesRevenue.toLocaleString()}원</strong>
-          </div>
-          <div class="receipt-row plus">
-            <span>♻️ 마트 재료 되팔기 환급액</span>
-            <strong>+${(exp.resellIncome || 0).toLocaleString()}원</strong>
-          </div>
-
-          <div class="receipt-divider">--------------------------------------------------</div>
-
-          <div class="receipt-row minus">
-            <span>🛒 아침 마트 식재료 구매 지출</span>
-            <strong>-${exp.martCost.toLocaleString()}원</strong>
-          </div>
-          <div class="receipt-row minus">
-            <span>⛽ 도로 통행료 및 주유비 지출</span>
-            <strong>-${exp.travelCost.toLocaleString()}원</strong>
-          </div>
-          <div class="receipt-row minus">
-            <span>🚚 차량 일일 유지비 (Lv.${GameState.truck.tier})</span>
-            <strong>-${maintenanceCost.toLocaleString()}원</strong>
-          </div>
-
-          <div class="receipt-divider">--------------------------------------------------</div>
-
-          <div class="receipt-row waste">
-            <span>💥 조리 실패 · 트레이 미판매 (버려진 재료값)</span>
-            <strong>약 ${cookAndTrayWaste.toLocaleString()}원어치</strong>
-          </div>
-          <div class="receipt-row waste">
-            <span>${leftoverLabel}</span>
-            <strong>약 ${leftoverTotalCost.toLocaleString()}원어치</strong>
-          </div>
-          <div class="receipt-row" style="font-size:max(calc(11px * var(--fs, 1)), var(--tmin, 0px)); opacity:.8;">
-            <span>ℹ️ 버린 재료는 아침 장보기 비용에 이미 들어 있어서, 순수익에서 한 번 더 빼지 않아요</span>
-          </div>
-
-          <div class="receipt-divider">==================================================</div>
-
-          <div class="receipt-total-row">
-            <span>✨ 오늘 최종 순수익</span>
-            <strong style="color:${netProfit >= 0 ? 'var(--tx-good)' : 'var(--tx-bad)'};">
-              ${netProfit >= 0 ? '+' : ''}${netProfit.toLocaleString()}원
-            </strong>
-          </div>
-          <div class="receipt-row" style="margin-top:6px; font-size:calc(14px * var(--fs, 1));">
-            <span>🏦 정산 후 현재 총 보유 자금</span>
-            <strong style="color:#d95d39; font-size:calc(16px * var(--fs, 1));">🪙 ${GameState.money.toLocaleString()}원</strong>
-          </div>
-
-          <div style="margin-top:14px;">
-            <button class="pixel-btn primary" style="width:100%; font-size:calc(16px * var(--fs, 1)); padding:12px;"
-              onclick="SoundManager.playSFX('click'); StoryBook.closeDay(() => { NightScene.goToGarage(); NightScene.checkMasterEnding(); });">
-              🛠️ 심야 차고로 이동
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
+    return `
+      <div class="rc-head"><b>${GameState.date.dayCount}일차 장사 끝!</b><span>👥 손님 ${n(exp.servedCount)}명</span></div>
+      ${body}
+      <div class="rc-net ${net < 0 ? 'loss' : ''}"><span>${net < 0 ? '손해 본 돈' : '남은 돈'}</span><b>${net < 0 ? '-' : '+'}${won(net)}</b></div>
+      <div class="rc-btns">
+        <button class="pixel-btn" onclick="NightScene.toggleReceiptDetail()">${this.receiptDetail ? '간단히' : '자세히'}</button>
+        <button class="pixel-btn primary" onclick="SoundManager.playSFX('click'); StoryBook.closeDay(() => { NightScene.goToGarage(); NightScene.checkMasterEnding(); });">🛠️ 차고로 가기</button>
+      </div>`;
   },
 
   goToGarage() {
@@ -586,7 +535,7 @@ const NightScene = {
     if (curLv >= maxLv) return;
     if (GameState.money < cost) {
       SoundManager.playSFX('error');
-      ModalManager.alert('보유 자금이 부족합니다!\n내일 장사로 수익을 모아 다시 도전해 보세요.');
+      ModalManager.alert('돈이 모자라요!\n내일 장사로 수익을 모아 다시 도전해 보세요.');
       return;
     }
 
@@ -602,7 +551,7 @@ const NightScene = {
 
     const benefitLines = spec ? spec.getBenefit(curLv, newLv) : [`Lv.${curLv} ➔ Lv.${newLv} 업그레이드 완료!`];
     ModalManager.showUpgradeCelebration(
-      `${spec ? spec.name : '부품'} 튜닝 완료!`,
+      `${spec ? spec.name : '부품'} Lv.${newLv} 완료!`,
       GameState.truck.tier,
       benefitLines,
       () => this.checkMasterEnding()
@@ -612,7 +561,7 @@ const NightScene = {
   buyNextTierTruck(nextTier, cost) {
     if (GameState.money < cost) {
       SoundManager.playSFX('error');
-      ModalManager.alert('신차 출고 자금이 부족합니다!');
+      ModalManager.alert('돈이 모자라요!');
       return;
     }
 
@@ -638,16 +587,15 @@ const NightScene = {
     this.goToGarage();
 
     ModalManager.showUpgradeCelebration(
-      `🎊 축! [${nextSpec.name}] 신차 출고!`,
+      `🎊 ${nextSpec.name}`,
       nextTier,
       [
-        `차량 등급 승급: ${prevSpec.name} ➔ ${nextSpec.name}`,
-        `❄️ 트럭 냉장고 최대 용량 확장: ${oldFridge}g ➔ ${newFridge}g (+${newFridge - oldFridge}g 증가!)`,
-        `🔧 6대 차량 부품 튜닝 최대 한도 해제: Lv.${prevTier + 1} ➔ Lv.${nextTier + 1}`,
-        `🎨 지붕 도트 배너(간판) 크기 확장: ${oldSign} ➔ ${newSign} (기존 도트 그림 중앙 보존!)`,
+        `❄️ 냉장고 ${oldFridge}g → ${newFridge}g`,
+        nextTier < 4 ? `🔧 부품을 Lv.${nextTier + 1}까지 올려요` : '👑 가장 좋은 트럭이에요',
+        `🎨 간판 ${oldSign} → ${newSign}`,
         GameState.getDailyMaintenanceCost() > 0
-          ? `⛽ 차량 일일 유지비: ${GameState.getDailyMaintenanceCost().toLocaleString()}원 (매일 마감 정산 시 차감)`
-          : '⛽ 차량 유지비 없음'
+          ? `⛽ 유지비 하루 ${GameState.getDailyMaintenanceCost().toLocaleString()}원`
+          : '⛽ 유지비 없음'
       ],
       () => this.checkMasterEnding()
     );
@@ -763,7 +711,7 @@ const NightScene = {
     if (!spec || GameState.unlocks[key]) return;
     if (GameState.money < spec.cost) {
       SoundManager.playSFX('error');
-      ModalManager.alert('보유 자금이 부족합니다!');
+      ModalManager.alert('돈이 모자라요!');
       return;
     }
     GameState.money -= spec.cost;
@@ -774,7 +722,7 @@ const NightScene = {
     ModalManager.showUpgradeCelebration(
       `${spec.name} 해금!`,
       GameState.truck.tier,
-      [spec.desc, '내일 아침 마트에서 새 재료를 구매할 수 있습니다!'],
+      [spec.desc, '내일 마트에서 재료를 살 수 있어요'],
       () => this.checkMasterEnding()
     );
   },
@@ -789,7 +737,7 @@ const NightScene = {
     }
     if (GameState.money < spec.cost) {
       SoundManager.playSFX('error');
-      ModalManager.alert('보유 자금이 부족합니다!');
+      ModalManager.alert('돈이 모자라요!');
       return;
     }
     GameState.money -= spec.cost;
@@ -800,7 +748,7 @@ const NightScene = {
     ModalManager.showUpgradeCelebration(
       `${spec.name} 발급!`,
       GameState.truck.tier,
-      ['내일부터 운전석 GPS에서 이 도시로 출발할 수 있습니다!'],
+      ['내일부터 이 도시로 갈 수 있어요'],
       () => this.checkMasterEnding()
     );
   },
@@ -817,7 +765,7 @@ const NightScene = {
     if (curLv >= 4) return;
     if (GameState.money < cost) {
       SoundManager.playSFX('error');
-      ModalManager.alert('보유 자금이 부족합니다!');
+      ModalManager.alert('돈이 모자라요!');
       return;
     }
 
@@ -834,11 +782,10 @@ const NightScene = {
 
     if (spec) {
       ModalManager.showUpgradeCelebration(
-        `${spec.name} 완료!`,
+        `${spec.name} 늘리기 완료!`,
         GameState.truck.tier,
         [
-          `${spec.name} 등급 상승: Lv.${curLv} ➔ Lv.${curLv + 1}`,
-          `최대 적재 용량 증가: ${oldCap}${spec.unit} ➔ ${newCap}${spec.unit} (+${newCap - oldCap}${spec.unit} 확장!)`,
+          `${oldCap}${spec.unit} → ${newCap}${spec.unit}`,
           spec.desc
         ]
       );
@@ -864,66 +811,22 @@ const NightScene = {
   },
 
   renderSignboardTab(box) {
-    const paletteHTML = this.BASE_5_COLORS.map((col) => `
-      <button class="sign-color-swatch ${this.selectedColor === col ? 'active' : ''}"
-        style="background:${col}; width:20px; height:20px; flex-shrink:0;"
-        title="기본 색상"
-        onclick="NightScene.selectColor('${col}')"></button>
-    `).join('');
-
-    const customSlotsHTML = (this.customColors || []).map((col) => `
-      <button class="sign-color-swatch ${this.selectedColor === col ? 'active' : ''}"
-        style="background:${col}; width:20px; height:20px; border-radius:4px; flex-shrink:0;"
-        title="내가 고른 색상 (${col})"
-        onclick="NightScene.selectColor('${col}')"></button>
-    `).join('');
-
-    // ★ 간판 크기는 트럭 등급으로 정해짐 (트럭을 바꿀 때마다 자동으로 커짐)
-    const tierNames = { 1: '꼬마 밴', 2: '1톤', 3: '2.5톤', 4: '대형' };
-    const curTier = GameState.truck.tier;
-    const sizeBtnsHTML = [1, 2, 3, 4].map((t) => {
-      const sz = SignboardManager.sizeForTier(t);
-      const cls = t === curTier ? 'on' : (t < curTier ? 'past' : 'lock');
-      return `<span class="sign-size-chip ${cls}" title="Lv.${t} ${tierNames[t]} 트럭 간판">${t > curTier ? '🔒 ' : ''}${sz.w}×${sz.h}<small>Lv.${t}</small></span>`;
-    }).join('<i class="sign-size-arrow">›</i>');
+    const swatch = (col) => `<button class="sign-color-swatch ${this.selectedColor === col ? 'active' : ''}" style="background:${col};" onclick="NightScene.selectColor('${col}')"></button>`;
+    const brush = (sz, label) => `<button class="pixel-btn ${this.brushSize === sz ? 'primary' : ''}" onclick="NightScene.setBrush(${sz})">${label}</button>`;
     box.innerHTML = `
-      <div class="sign-top-toolbar">
-        <div style="display:flex; align-items:center; gap:4px;">
-          <span style="font-size:max(calc(12px * var(--fs, 1)), var(--tmin, 0px)); color:#5a3a22; white-space:nowrap;" title="새 트럭을 뽑으면 간판도 커져요">🚚 간판 크기 <small style="opacity:.7">(트럭 따라 커짐)</small></span>
-          ${sizeBtnsHTML}
-        </div>
-
-        <div style="display:flex; align-items:center; gap:4px;">
-          <button class="pixel-btn ${this.brushSize === 1 ? 'primary' : ''}" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:4px 7px; white-space:nowrap;"
-            onclick="NightScene.setBrush(1)">✏️ 1px</button>
-          <button class="pixel-btn ${this.brushSize === 2 ? 'primary' : ''}" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:4px 7px; white-space:nowrap;"
-            onclick="NightScene.setBrush(2)">🖌️ 2px</button>
-          <button class="pixel-btn ${this.brushSize === 4 ? 'primary' : ''}" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:4px 7px; white-space:nowrap;"
-            onclick="NightScene.setBrush(4)">🖍️ 4px</button>
-        </div>
+      <div class="sg-bar">
+        ${brush(1, '✏️ 얇게')}${brush(2, '🖌️ 보통')}${brush(4, '🖍️ 굵게')}
+        <i></i>
+        <button class="pixel-btn" onclick="NightScene.fillSignboard()">🪣 채우기</button>
+        <button class="pixel-btn" onclick="NightScene.restoreDefaultSignboard()">🐟 처음 그림</button>
+        <button class="pixel-btn" onclick="NightScene.clearSignboard()">🗑️ 지우기</button>
       </div>
-
-      <div class="sign-palette-bar" style="display:flex; align-items:center; gap:5px; flex-wrap:nowrap;">
-        <label style="display:flex; align-items:center; gap:4px; background:#fbf3e2; box-shadow:0 0 0 2px #3b2416; padding:2px 6px; cursor:pointer; font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); color:var(--tx-gold); white-space:nowrap; flex-shrink:0;"
-          title="원하는 색상을 직접 골라보세요!">
-          <span>🌈 직접선택</span>
-          <input type="color" value="${this.selectedColor}"
-            style="width:18px; height:18px; border:none; padding:0; background:none; cursor:pointer; flex-shrink:0;"
-            oninput="NightScene.selectedColor = this.value;"
-            onchange="NightScene.selectCustomColor(this.value)" />
+      <div class="sg-bar sg-colors">
+        ${this.BASE_5_COLORS.map(swatch).join('')}${(this.customColors || []).map(swatch).join('')}
+        <label class="sg-pick">🌈 색 고르기
+          <input type="color" value="${this.selectedColor}" oninput="NightScene.selectedColor = this.value;" onchange="NightScene.selectCustomColor(this.value)" />
         </label>
-
-        ${paletteHTML}
-        ${customSlotsHTML}
-
-        <button class="pixel-btn" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:4px 7px; margin-left:auto; white-space:nowrap; flex-shrink:0;"
-          onclick="NightScene.fillSignboard()">🪣 배경채우기</button>
-        <button class="pixel-btn" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:4px 7px; white-space:nowrap; flex-shrink:0;"
-          onclick="NightScene.restoreDefaultSignboard()">🐟 기본도안</button>
-        <button class="pixel-btn" style="font-size:max(calc(10px * var(--fs, 1)), var(--tmin, 0px)); padding:4px 7px; white-space:nowrap; flex-shrink:0;"
-          onclick="NightScene.clearSignboard()">🗑️ 지우기</button>
       </div>
-
       <div class="sign-canvas-wrap" id="signCanvasWrap">
         <canvas id="signEditorCanvas"></canvas>
       </div>
@@ -1174,4 +1077,4 @@ const NightScene = {
       }
     );
   }
-};
+};
